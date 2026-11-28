@@ -9,6 +9,7 @@ import {
   FolderKanban,
   Target,
 } from "lucide-react";
+import AssistantChat from "@/components/AssistantChat";
 import "./globals.css";
 
 const isPreview =
@@ -116,6 +117,8 @@ export default function RootLayout({
             })}
           </div>
         </nav>
+
+        <AssistantChat />
       </body>
     </html>
   );
