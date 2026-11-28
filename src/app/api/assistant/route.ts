@@ -150,7 +150,7 @@ async function geminiRequest(
           functionCallingConfig: { mode: "AUTO" },
         },
         generationConfig: {
-          temperature: 0.2,
+          thinkingConfig: { thinkingLevel: "LOW" },
           maxOutputTokens: 1400,
         },
       }),
@@ -255,6 +255,7 @@ export async function POST(request: NextRequest) {
           ) {
             functionResponses.push({
               functionResponse: {
+                ...(typeof call.id === "string" ? { id: call.id } : {}),
                 name,
                 response: { error: "Ferramenta não autorizada." },
               },
