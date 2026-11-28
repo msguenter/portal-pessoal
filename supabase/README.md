@@ -4,8 +4,8 @@
 
 | Environment | Supabase project | Git branch / Vercel target |
 |---|---|---|
-| Development | `portal-pessoal-dev` (`msuafsgrfxtmgvynsfrf`) | `dev` / Preview |
-| Production | `portal-pessoal-prod` (`lsdphztpyafolqleujdl`) | `main` / Production |
+| Development (expected mapping) | `portal-pessoal-dev` (`msuafsgrfxtmgvynsfrf`) | `dev` / Preview |
+| Production (expected mapping) | `portal-pessoal-prod` (`lsdphztpyafolqleujdl`) | `main` / Production |
 
 Preview deployments must use the Dev project URL and public anon key. Production deployments must use the Prod project URL and public anon key. Never put a service-role key or Supabase secret key in a `NEXT_PUBLIC_*` variable.
 
