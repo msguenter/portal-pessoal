@@ -224,7 +224,10 @@ export async function POST(request: NextRequest) {
     }));
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+      const geminiStartedAt = Date.now();
+      console.info(`[assistant] Gemini round ${round + 1} started; input messages=${contents.length}`);
       const result = await geminiRequest(contents, apiKey);
+      console.info(`[assistant] Gemini round ${round + 1} completed in ${Date.now() - geminiStartedAt}ms`);
       const candidate = result?.candidates?.[0];
       const parts = candidate?.content?.parts ?? [];
       if (!parts.length) {
@@ -263,9 +266,13 @@ export async function POST(request: NextRequest) {
             continue;
           }
 
+          const toolStartedAt = Date.now();
+          console.info(`[assistant] Tool ${name} started`);
           const toolResult = await executeTool(name, args);
+          console.info(`[assistant] Tool ${name} completed in ${Date.now() - toolStartedAt}ms`);
           functionResponses.push({
             functionResponse: {
+              ...(typeof call.id === "string" ? { id: call.id } : {}),
               name,
               response: { result: toolResult },
             },
