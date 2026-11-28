@@ -24,8 +24,8 @@ Aplicação pessoal para organizar projetos, finanças, saúde, investimentos e 
 
 | Ambiente | Git | Vercel | Supabase |
 |---|---|---|---|
-| Desenvolvimento | `dev` | Preview | `portal-pessoal-dev` |
-| Produção | `main` | Production | `portal-pessoal-prod` |
+| Desenvolvimento (mapeamento esperado) | `dev` | Preview | `portal-pessoal-dev` |
+| Produção (mapeamento esperado) | `main` | Production | `portal-pessoal-prod` |
 
 A branch `dev` deve ser usada para desenvolver e validar alterações. Só depois de testar é que as alterações devem ser promovidas para `main` e Production.
 
