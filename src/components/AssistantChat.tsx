@@ -79,7 +79,7 @@ export default function AssistantChat() {
       {open && (
         <section
           aria-label="Assistente IA do Portal"
-          className="fixed bottom-4 right-3 z-50 flex h-[min( min( 720px, calc(100dvh - 32px)), 82dvh)] max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl md:bottom-6 md:right-6"
+          className="fixed bottom-4 right-3 z-50 flex h-[min(720px,82dvh)] max-h-[calc(100dvh-32px)] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl md:bottom-6 md:right-6"
         >
           <header className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
             <div className="flex items-center gap-3">
