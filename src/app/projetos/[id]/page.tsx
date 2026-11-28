@@ -20,6 +20,7 @@ export default function ProjetoDetalhePage() {
   const [especialidades, setEspecialidades] = useState<any[]>([]);
   const [aprovacoes, setAprovacoes] = useState<any[]>([]);
   const [registos, setRegistos] = useState<any[]>([]);
+  const [expandedRegistos, setExpandedRegistos] = useState<string[]>([]);
   const [equipa, setEquipa] = useState<any[]>([]);
   const [tab, setTab] = useState<'registos' | 'bases' | 'trabalhos' | 'aprovacoes'>('registos');
 
@@ -347,9 +348,6 @@ export default function ProjetoDetalhePage() {
               <div key={r.id} className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 text-xs font-bold rounded bg-slate-100 text-slate-800">
-                      Ref. {r.ref || '—'}
-                    </span>
                     <span className="text-xs font-medium text-slate-500">{r.data_registo}</span>
                     {r.tipo_comunicacao && (
                       <span className="px-2 py-0.5 text-xs rounded bg-blue-50 text-blue-700">{r.tipo_comunicacao}</span>
@@ -391,11 +389,30 @@ export default function ProjetoDetalhePage() {
 
                 <div className="font-semibold text-slate-900">{r.assunto || '(Sem assunto)'}</div>
 
-                {r.resolucao_observacoes && (
-                  <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    {r.resolucao_observacoes}
-                  </pre>
-                )}
+                {r.resolucao_observacoes && (() => {
+                  const textoOriginal = r.resolucao_observacoes.trim();
+                  const resumo = textoOriginal.split(/(?<=[.!?])\s+/)[0] || textoOriginal;
+                  const expandido = expandedRegistos.includes(r.id);
+                  return (
+                    <div className="space-y-2">
+                      <p className="text-sm text-slate-700">{resumo}</p>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedRegistos((atual) =>
+                          expandido ? atual.filter((id) => id !== r.id) : [...atual, r.id]
+                        )}
+                        className="text-xs font-medium text-blue-700 hover:text-blue-900"
+                      >
+                        {expandido ? 'Ocultar texto original' : 'Exibir texto original'}
+                      </button>
+                      {expandido && (
+                        <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                          {r.resolucao_observacoes}
+                        </pre>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>
