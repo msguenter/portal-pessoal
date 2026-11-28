@@ -402,6 +402,16 @@ export default function ProjetosPage() {
       if (projErr || !projData) throw projErr || new Error('Erro ao guardar projeto.');
       const projetoId = projData.id;
 
+      // Preservar os responsáveis das fases quando um projeto é reimportado do Excel.
+      const { data: prazosExistentes, error: prazosExistentesError } = await supabase
+        .from('projeto_prazos')
+        .select('fase, tecnico_responsavel')
+        .eq('projeto_id', projetoId);
+      if (prazosExistentesError) throw prazosExistentesError;
+      const responsaveisPorFase = new Map(
+        (prazosExistentes || []).map((prazo: any) => [prazo.fase, prazo.tecnico_responsavel])
+      );
+
       await Promise.all([
         supabase.from('projeto_prazos').delete().eq('projeto_id', projetoId),
         supabase.from('projeto_especialidades').delete().eq('projeto_id', projetoId),
@@ -415,7 +425,13 @@ export default function ProjetosPage() {
 
       await Promise.all([
         parsed.prazos.length > 0
-          ? supabase.from('projeto_prazos').insert(parsed.prazos.map((i) => ({ ...i, projeto_id: projetoId })))
+          ? supabase.from('projeto_prazos').insert(
+              parsed.prazos.map((i) => ({
+                ...i,
+                projeto_id: projetoId,
+                tecnico_responsavel: responsaveisPorFase.get(i.fase) ?? null,
+              }))
+            )
           : Promise.resolve(),
         parsed.especialidades.length > 0
           ? supabase
