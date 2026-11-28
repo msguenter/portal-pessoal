@@ -133,6 +133,7 @@ export default function ProjetoDetalhePage() {
           data_fim: alvo.data_fim || null,
           prazo_contrato_dias: alvo.prazo_contrato_dias,
           prorrogacao_dias: alvo.prorrogacao_dias || 0,
+          tecnico_responsavel: alvo.tecnico_responsavel || null,
         })
         .eq('id', faseId);
     }
@@ -575,6 +576,7 @@ export default function ProjetoDetalhePage() {
               <thead className="bg-slate-50 text-slate-600 font-semibold">
                 <tr>
                   <th className="px-4 py-3 text-left">Fase</th>
+                  <th className="px-4 py-3 text-left">Responsável Equipa</th>
                   <th className="px-4 py-3 text-left">Prazo Contratual (dias)</th>
                   <th className="px-4 py-3 text-left">Prorrogação (dias)</th>
                   <th className="px-4 py-3 text-left">Data de Início</th>
@@ -585,6 +587,18 @@ export default function ProjetoDetalhePage() {
                 {prazos.map((pr) => (
                   <tr key={pr.id}>
                     <td className="px-4 py-3 font-medium text-slate-900">{pr.fase}</td>
+                    <td className="px-4 py-3">
+                      <select
+                        value={pr.tecnico_responsavel || ''}
+                        onChange={(e) => updateFase(pr.id, { tecnico_responsavel: e.target.value || null })}
+                        className="min-w-40 px-2 py-1 rounded border border-slate-300 bg-white"
+                      >
+                        <option value="">Selecionar...</option>
+                        {equipa.map((m) => (
+                          <option key={m.id} value={m.nome}>{m.nome}</option>
+                        ))}
+                      </select>
+                    </td>
                     <td className="px-4 py-3">
                       <input
                         type="number"
