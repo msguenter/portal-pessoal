@@ -13,7 +13,7 @@ const functionDeclarations = [
   {
     name: "list_projects",
     description:
-      "Lista todos os projetos e informação resumida sobre estado, fase, prazos, especialidades e aprovações. Usa esta ferramenta para perguntas globais ou comparações entre projetos.",
+      "Lista os projetos a que a conta autenticada tem acesso e informação resumida sobre estado, fase, prazos, especialidades e aprovações.",
     parameters: { type: "OBJECT", properties: {} },
   },
   {
