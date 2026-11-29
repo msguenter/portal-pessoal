@@ -4,10 +4,19 @@ import { createClient as createAuthClient } from '@/lib/supabase/server';
 import { Resend } from 'resend';
 import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+function createReportAdminClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey =
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !secretKey) {
+    throw new Error("SUPABASE_SECRET_KEY não está configurada no servidor.");
+  }
+
+  return createClient(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -97,6 +106,7 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
   }
 
   const resend = new Resend(process.env.RESEND_API_KEY);
+  const supabase = createReportAdminClient();
   const fromEmail = process.env.RESEND_FROM_EMAIL || 'ARCOS Projetos <onboarding@resend.dev>';
 
   // 1. Carregar equipa ativa e projetos não concluídos
