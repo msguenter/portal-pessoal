@@ -39,10 +39,8 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { claims },
-    error: claimsError,
-  } = await supabase.auth.getClaims();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+    const claims = claimsData?.claims;
 
   const pathname = request.nextUrl.pathname;
   const publicPath = isPublicPath(pathname);
