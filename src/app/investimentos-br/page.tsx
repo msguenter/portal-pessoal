@@ -40,13 +40,6 @@ function formatarBRL(valor: number) {
   }).format(valor);
 }
 
-function formatarEUR(valor: number) {
-  return new Intl.NumberFormat("pt-PT", {
-    style: "currency",
-    currency: "EUR",
-  }).format(valor);
-}
-
 export default function InvestimentosBRPage() {
   const [ativos, setAtivos] = useState<AtivoBR[]>([]);
   const [terceiros, setTerceiros] = useState<TerceiroCota[]>([]);
@@ -54,8 +47,10 @@ export default function InvestimentosBRPage() {
   const [saving, setSaving] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
 
-  // Cotação EUR/BRL editável (padrão ~5.263 da planilha)
-  const [cambioEurBrl, setCambioEurBrl] = useState("5.263");
+  // Cotação EUR/BRL obtida online (não altera os valores da carteira)
+  const [cotacaoEuro, setCotacaoEuro] = useState<{ rate: number; date: string } | null>(null);
+  const [loadingCotacao, setLoadingCotacao] = useState(false);
+  const [erroCotacao, setErroCotacao] = useState<string | null>(null);
 
   // Controle das Cotas de Terceiros
   const [cotaSelicInput, setCotaSelicInput] = useState("20120.75");
@@ -101,8 +96,26 @@ export default function InvestimentosBRPage() {
     setLoading(false);
   }
 
+  async function atualizarCotacaoEuro() {
+    setLoadingCotacao(true);
+    setErroCotacao(null);
+    try {
+      const response = await fetch("/api/exchange-rate", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Não foi possível obter a cotação.");
+      }
+      setCotacaoEuro({ rate: data.rate, date: data.date });
+    } catch (error) {
+      setErroCotacao(error instanceof Error ? error.message : "Erro ao consultar a cotação.");
+    } finally {
+      setLoadingCotacao(false);
+    }
+  }
+
   useEffect(() => {
     carregarDados();
+    atualizarCotacaoEuro();
   }, []);
 
   function limparForm() {
@@ -224,10 +237,6 @@ export default function InvestimentosBRPage() {
     );
 
     const patrimonioLiquidoBRL = totalBruto - totalTerceiros;
-    const taxaCambio = parseFloat(cambioEurBrl.replace(",", ".")) || 5.263;
-    const patrimonioLiquidoEUR = patrimonioLiquidoBRL / taxaCambio;
-    const totalBrutoEUR = totalBruto / taxaCambio;
-
     // Agrupamento por Indexador (já descontando terceiros do Selic para refletir a alocação líquida real)
     const porIndice: Record<string, number> = {};
     for (const a of ativos) {
@@ -251,11 +260,9 @@ export default function InvestimentosBRPage() {
       totalBruto,
       totalTerceiros,
       patrimonioLiquidoBRL,
-      patrimonioLiquidoEUR,
-      totalBrutoEUR,
       alocacaoIndices,
     };
-  }, [ativos, terceiros, cotaSelicInput, cambioEurBrl]);
+  }, [ativos, terceiros, cotaSelicInput]);
 
   return (
     <div className="space-y-6">
@@ -271,15 +278,30 @@ export default function InvestimentosBRPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 shadow-sm self-start">
-          <span className="text-xs font-medium text-slate-500">1 € = R$</span>
-          <input
-            type="number"
-            step="0.001"
-            value={cambioEurBrl}
-            onChange={(e) => setCambioEurBrl(e.target.value)}
-            className="w-16 text-xs font-bold text-slate-900 focus:outline-none"
-          />
+        <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm self-start">
+          <div>
+            <div className="text-xs font-medium text-slate-500">Cotação do euro</div>
+            <div className="text-sm font-bold text-slate-900">
+              {cotacaoEuro
+                ? `1 € = R$ ${cotacaoEuro.rate.toLocaleString("pt-PT", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`
+                : loadingCotacao ? "A consultar..." : "Indisponível"}
+            </div>
+            <div className="text-[10px] text-slate-400">
+              {cotacaoEuro
+                ? `Referência de ${new Date(`${cotacaoEuro.date}T12:00:00Z`).toLocaleDateString("pt-PT")}`
+                : erroCotacao || "Taxa de referência diária"}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={atualizarCotacaoEuro}
+            disabled={loadingCotacao}
+            className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg disabled:opacity-50"
+            title="Atualizar cotação"
+            aria-label="Atualizar cotação do euro"
+          >
+            <RefreshCw className={`w-4 h-4 ${loadingCotacao ? "animate-spin" : ""}`} />
+          </button>
         </div>
       </div>
 
@@ -299,9 +321,6 @@ export default function InvestimentosBRPage() {
           <div className="mt-2 text-lg sm:text-xl font-bold text-emerald-700">
             {formatarBRL(resumo.patrimonioLiquidoBRL)}
           </div>
-          <p className="text-[11px] font-medium text-slate-500 mt-1">
-            ≈ {formatarEUR(resumo.patrimonioLiquidoEUR)}
-          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -312,9 +331,6 @@ export default function InvestimentosBRPage() {
           <div className="mt-2 text-lg sm:text-xl font-bold text-slate-900">
             {formatarBRL(resumo.totalBruto)}
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            ≈ {formatarEUR(resumo.totalBrutoEUR)}
-          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
