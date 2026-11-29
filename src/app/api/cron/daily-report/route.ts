@@ -308,10 +308,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const authClient = await createAuthClient();
-    const {
-      data: { claims },
-      error: claimsError,
-    } = await authClient.auth.getClaims();
+    const { data: claimsData, error: claimsError } = await authClient.auth.getClaims();
+    const claims = claimsData?.claims;
 
     if (claimsError || !claims?.sub) {
       return NextResponse.json({ error: 'Autenticação necessária.' }, { status: 401 });
