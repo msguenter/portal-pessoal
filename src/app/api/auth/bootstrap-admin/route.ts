@@ -17,7 +17,8 @@ function matchesSecret(provided: string | null, expected: string) {
 
 export async function POST(request: NextRequest) {
   const expectedSecret = process.env.INITIAL_ADMIN_SETUP_SECRET;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleKey =
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
   if (!expectedSecret || !serviceRoleKey || !supabaseUrl) {
