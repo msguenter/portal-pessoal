@@ -6,6 +6,7 @@ const publicPaths = [
   "/auth/callback",
   "/auth/forgot-password",
   "/auth/update-password",
+  "/setup/initial-admin",
 ];
 
 function isPublicPath(pathname: string) {
