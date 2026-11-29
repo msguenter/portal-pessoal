@@ -186,10 +186,8 @@ async function geminiRequest(
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createServerClient();
-    const {
-      data: { claims },
-      error: claimsError,
-    } = await supabase.auth.getClaims();
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+    const claims = claimsData?.claims;
 
     if (claimsError || !claims?.sub) {
       return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
