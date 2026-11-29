@@ -227,7 +227,7 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
           return `
             <div style="margin-top:20px;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
               <h3 style="margin:0 0 6px 0;font-size:15px;color:#0f172a;">
-                ${outro.nome} <span style="font-weight:400;color:#64748b;font-size:13px;">(${listaOutro.length} pendentes)</span>
+                ${escapeHtml(outro.nome)} <span style="font-weight:400;color:#64748b;font-size:13px;">(${listaOutro.length} pendentes)</span>
               </h3>
               ${renderTabelaPendencias(listaOutro, baseUrl)}
             </div>`;
