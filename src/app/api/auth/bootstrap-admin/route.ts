@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   });
 
   try {
-    const [{ data: profiles, error: profilesError }, { data: users, error: usersError }] =
+    const [{ data: profiles, error: profilesError }, { data: userList, error: usersError }] =
       await Promise.all([
         admin.from("profiles").select("id").limit(1),
         admin.auth.admin.listUsers({ page: 1, perPage: 1 }),
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if ((profiles ?? []).length > 0 || (users ?? []).length > 0) {
+    if ((profiles ?? []).length > 0 || (userList?.users ?? []).length > 0) {
       return NextResponse.json(
         { error: "A configuração inicial já foi utilizada ou existem contas no projeto." },
         { status: 409 }
