@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { createClient as createAuthClient } from '@/lib/supabase/server';
 import { Resend } from 'resend';
 import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
@@ -7,6 +8,15 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 interface PendenciaItem {
   projetoId: string;
@@ -31,12 +41,12 @@ function calcularDiasRestantes(dataStr: string | null): number | null {
 function badgePrazoHtml(prazo: string | null, dias: number | null): string {
   if (!prazo) return '<span style="color:#64748b;">Sem data</span>';
   if (dias !== null && dias < 0) {
-    return `<span style="background:#fee2e2;color:#b91c1c;padding:2px 6px;border-radius:4px;font-weight:600;font-size:12px;">${prazo} (${Math.abs(dias)}d atraso)</span>`;
+    return `<span style="background:#fee2e2;color:#b91c1c;padding:2px 6px;border-radius:4px;font-weight:600;font-size:12px;">${escapeHtml(prazo)} (${Math.abs(dias)}d atraso)</span>`;
   }
   if (dias !== null && dias <= 7) {
-    return `<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:600;font-size:12px;">${prazo} (${dias}d)</span>`;
+    return `<span style="background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:600;font-size:12px;">${escapeHtml(prazo)} (${dias}d)</span>`;
   }
-  return `<span style="color:#334155;font-weight:500;">${prazo}</span>`;
+  return `<span style="color:#334155;font-weight:500;">${escapeHtml(prazo)}</span>`;
 }
 
 function renderTabelaPendencias(itens: PendenciaItem[], baseUrl: string): string {
@@ -50,12 +60,12 @@ function renderTabelaPendencias(itens: PendenciaItem[], baseUrl: string): string
       <tr style="border-bottom:1px solid #e2e8f0;">
         <td style="padding:10px 8px;font-weight:700;white-space:nowrap;">
           <a href="${baseUrl}/projetos/${item.projetoId}" style="color:#2563eb;text-decoration:none;">
-            ${item.projetoCodigo}
+            ${escapeHtml(item.projetoCodigo)}
           </a>
         </td>
         <td style="padding:10px 8px;">
-          <div style="font-weight:600;color:#0f172a;">${item.titulo}</div>
-          <div style="font-size:12px;color:#64748b;">${item.projetoDesignacao} • ${item.detalhe}</div>
+          <div style="font-weight:600;color:#0f172a;">${escapeHtml(item.titulo)}</div>
+          <div style="font-size:12px;color:#64748b;">${escapeHtml(item.projetoDesignacao)} • ${escapeHtml(item.detalhe)}</div>
         </td>
         <td style="padding:10px 8px;white-space:nowrap;">${badgePrazoHtml(item.prazo, item.diasRestantes)}</td>
         <td style="padding:10px 8px;white-space:nowrap;">
@@ -239,7 +249,7 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
           <p style="margin:4px 0 0 0;font-size:13px;color:#64748b;text-transform:capitalize;">${dataHojeFmt}</p>
         </div>
 
-        <p style="font-size:14px;">Olá <strong>${membro.nome}</strong>, segue o resumo do que tens pendente nos projetos ativos:</p>
+        <p style="font-size:14px;">Olá <strong>${escapeHtml(membro.nome)}</strong>, segue o resumo do que tens pendente nos projetos ativos:</p>
 
         <h2 style="font-size:16px;color:#0f172a;margin-top:20px;">As Tuas Pendências (${minhasPendencias.length})</h2>
         ${renderTabelaPendencias(minhasPendencias, baseUrl)}
@@ -277,7 +287,11 @@ export async function GET(req: NextRequest) {
   const authHeader = req.headers.get('authorization');
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret) {
+    return NextResponse.json({ error: 'CRON_SECRET não está configurado.' }, { status: 503 });
+  }
+
+  if (authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
   }
 
@@ -293,9 +307,31 @@ export async function GET(req: NextRequest) {
 // POST: Chamado manualmente pelo botão no Portal
 export async function POST(req: NextRequest) {
   try {
+    const authClient = await createAuthClient();
+    const {
+      data: { claims },
+      error: claimsError,
+    } = await authClient.auth.getClaims();
+
+    if (claimsError || !claims?.sub) {
+      return NextResponse.json({ error: 'Autenticação necessária.' }, { status: 401 });
+    }
+
+    const { data: profile, error: profileError } = await authClient
+      .from('profiles')
+      .select('role,is_active')
+      .eq('id', claims.sub)
+      .maybeSingle();
+
+    if (profileError || !profile || !profile.is_active || profile.role !== 'administrator') {
+      return NextResponse.json({ error: 'Apenas o Administrador pode executar o relatório manualmente.' }, { status: 403 });
+    }
+
     const body = await req.json().catch(() => ({}));
+    const filtroEmail =
+      typeof body?.emailUnico === 'string' ? body.emailUnico.trim().slice(0, 254) : undefined;
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
-    const result = await executarEnvioRelatorios(baseUrl, body.emailUnico || undefined);
+    const result = await executarEnvioRelatorios(baseUrl, filtroEmail || undefined);
     return NextResponse.json({ ok: true, ...result });
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
