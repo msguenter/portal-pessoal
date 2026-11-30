@@ -30,7 +30,6 @@ export default function ProjetoDetalhePage() {
   const [isCollaborator, setIsCollaborator] = useState(false);
 
   const [form, setForm] = useState({
-    ref: '',
     levantado_por: 'EP',
     especialidade: '',
     data_registo: new Date().toISOString().split('T')[0],
@@ -183,8 +182,7 @@ export default function ProjetoDetalhePage() {
     if (!error) {
       setNewOpen(false);
       setForm({
-        ref: '',
-        levantado_por: 'EP',
+            levantado_por: 'EP',
         especialidade: '',
         data_registo: new Date().toISOString().split('T')[0],
         tipo_comunicacao: 'Email',
@@ -294,12 +292,6 @@ export default function ProjetoDetalhePage() {
           {newOpen && (
             <form onSubmit={handleAddRegisto} className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-3">
               <div className="grid grid-cols-6 gap-3">
-                {!isCollaborator && <input
-                  placeholder="Ref. (ex: 5.3)"
-                  value={form.ref}
-                  onChange={(e) => setForm({ ...form, ref: e.target.value })}
-                  className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-                />}
                 <input
                   type="date"
                   value={form.data_registo}
