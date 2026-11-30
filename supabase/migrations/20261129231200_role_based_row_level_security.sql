@@ -61,6 +61,13 @@ grant execute on function public.has_project_access(uuid) to authenticated, serv
 grant execute on function public.has_module_access(text) to authenticated, service_role;
 
 -- Remove every legacy permissive policy.
+-- Production had four legacy policies with table-specific names. Remove these
+-- aliases as well so no permissive ALL policy survives the role-based model.
+drop policy if exists "Acesso total projeto_aprovacoes" on public.projeto_aprovacoes;
+drop policy if exists "Acesso total projeto_especialidades" on public.projeto_especialidades;
+drop policy if exists "Acesso total projeto_prazos" on public.projeto_prazos;
+drop policy if exists "Acesso total projeto_registos" on public.projeto_registos;
+
 drop policy if exists "Acesso total equipa" on public.equipa;
 drop policy if exists "Acesso total anon inv_ativos" on public.investimentos_br_ativos;
 drop policy if exists "Acesso total anon inv_terceiros" on public.investimentos_br_terceiros;
