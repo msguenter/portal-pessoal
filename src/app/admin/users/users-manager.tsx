@@ -38,6 +38,10 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
   const [displayName, setDisplayName] = useState("");
   const [newRole, setNewRole] = useState<Role>("collaborator");
   const [inviting, setInviting] = useState(false);
+  const [passwordUserId, setPasswordUserId] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [resettingPassword, setResettingPassword] = useState(false);
 
   async function loadUsers() {
     setLoading(true);
@@ -108,6 +112,33 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
       setError(err instanceof Error ? err.message : "Erro ao guardar alterações.");
     } finally {
       setSavingId("");
+    }
+  }
+
+  async function changePassword(user: UserRow) {
+    setError("");
+    setMessage("");
+    if (newPassword.length < 12 || newPassword !== confirmPassword) {
+      setError("A palavra-passe deve ter pelo menos 12 caracteres e ambas as entradas devem coincidir.");
+      return;
+    }
+    setResettingPassword(true);
+    try {
+      const response = await fetch("/api/admin/users/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, password: newPassword, confirmation: confirmPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Não foi possível alterar a palavra-passe.");
+      setMessage(result.message || "Palavra-passe alterada.");
+      setPasswordUserId("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erro ao alterar a palavra-passe.");
+    } finally {
+      setResettingPassword(false);
     }
   }
 
@@ -198,6 +229,32 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
                   <button onClick={() => void save(user)} disabled={savingId === user.id || !user.role || !user.displayName.trim()} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
                     {savingId === user.id ? "A guardar..." : "Guardar alterações"}
                   </button>
+                </div>
+
+                <div className="border-t border-slate-100 pt-3">
+                  {passwordUserId !== user.id ? (
+                    <button type="button" onClick={() => { setPasswordUserId(user.id); setNewPassword(""); setConfirmPassword(""); setError(""); setMessage(""); }} className="text-sm font-medium text-slate-700 underline underline-offset-4">
+                      Alterar palavra-passe
+                    </button>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-4 md:grid-cols-3">
+                      <label className="text-sm text-slate-600">Nova palavra-passe
+                        <input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+                      </label>
+                      <label className="text-sm text-slate-600">Confirmar palavra-passe
+                        <input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+                      </label>
+                      <div className="flex items-end gap-2">
+                        <button type="button" disabled={resettingPassword || newPassword.length < 12 || newPassword !== confirmPassword} onClick={() => void changePassword(user)} className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                          {resettingPassword ? "A alterar..." : "Guardar senha"}
+                        </button>
+                        <button type="button" disabled={resettingPassword} onClick={() => { setPasswordUserId(""); setNewPassword(""); setConfirmPassword(""); }} className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">
+                          Cancelar
+                        </button>
+                      </div>
+                      <p className="text-xs text-slate-500 md:col-span-3">Mínimo de 12 caracteres. A alteração é imediata e não envia email.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
