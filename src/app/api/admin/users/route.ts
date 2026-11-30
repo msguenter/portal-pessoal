@@ -138,7 +138,7 @@ export async function PATCH(request: NextRequest) {
     const moduleKeys = body.moduleKeys;
 
     if (!userId || !displayName || !ROLES.includes(role) || typeof isActive !== "boolean" ||
-      !Array.isArray(moduleKeys) || moduleKeys.some((key: unknown) => !MODULE_KEYS.includes(key))) {
+      !Array.isArray(moduleKeys) || moduleKeys.some((key: unknown) => !MODULE_KEYS.includes(key as (typeof MODULE_KEYS)[number]))) {
       return NextResponse.json({ error: "Os dados enviados são inválidos." }, { status: 400 });
     }
     if (userId === actor.id && (role !== "administrator" || !isActive)) {
