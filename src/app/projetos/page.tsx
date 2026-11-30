@@ -371,11 +371,13 @@ export default function ProjetosPage() {
     setImporting(true);
     try {
       const parsed = await parseProjetoExcel(file);
-      if (!parsed.projeto.codigo) throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      if (!parsed.projeto.codigo) {
+        throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      }
 
       let reqId: string | null = null;
       if (parsed.projeto.requerente_nome && parsed.projeto.requerente_nif) {
-        const { data: reqData } = await supabase
+        const { data: reqData, error: reqErr } = await supabase
           .from('requerentes')
           .upsert(
             {
@@ -390,22 +392,23 @@ export default function ProjetosPage() {
           )
           .select('id')
           .single();
+
+        if (reqErr) throw new Error(`Erro ao guardar requerente: ${reqErr.message}`);
         reqId = reqData?.id || null;
       }
 
       const { data: projData, error: projErr } = await supabase
         .from('projetos')
         .upsert(
-          {
-            ...parsed.projeto,
-            requerente_id: reqId,
-          },
+          { ...parsed.projeto, requerente_id: reqId },
           { onConflict: 'codigo' }
         )
         .select('id')
         .single();
 
-      if (projErr || !projData) throw projErr || new Error('Erro ao guardar projeto.');
+      if (projErr || !projData) {
+        throw projErr || new Error('Erro ao guardar projeto.');
+      }
       const projetoId = projData.id;
 
       // Preservar os responsáveis das fases quando um projeto é reimportado do Excel.
@@ -418,41 +421,53 @@ export default function ProjetosPage() {
         (prazosExistentes || []).map((prazo: any) => [prazo.fase, prazo.tecnico_responsavel])
       );
 
-      await Promise.all([
+      // Só inserir novamente depois de confirmar que as remoções terminaram.
+      const deleteResults = await Promise.all([
         supabase.from('projeto_prazos').delete().eq('projeto_id', projetoId),
         supabase.from('projeto_especialidades').delete().eq('projeto_id', projetoId),
         supabase.from('projeto_registos').delete().eq('projeto_id', projetoId),
       ]);
+      const deleteError = deleteResults.find((result) => result.error)?.error;
+      if (deleteError) {
+        throw new Error(`Erro ao limpar dados auxiliares: ${deleteError.message}`);
+      }
 
-      const { count: aprovCount } = await supabase
+      const { count: aprovCount, error: aprovCountError } = await supabase
         .from('projeto_aprovacoes')
         .select('*', { count: 'exact', head: true })
         .eq('projeto_id', projetoId);
 
-      await Promise.all([
+      if (aprovCountError) {
+        throw new Error(`Erro ao consultar aprovações: ${aprovCountError.message}`);
+      }
+
+      const insertResults = await Promise.all([
         parsed.prazos.length > 0
           ? supabase.from('projeto_prazos').insert(
-              parsed.prazos.map((i) => ({
-                ...i,
-                projeto_id: projetoId,
-                tecnico_responsavel: responsaveisPorFase.get(i.fase) ?? null,
-              }))
+              parsed.prazos.map((item) => ({ ...item, projeto_id: projetoId, tecnico_responsavel: responsaveisPorFase.get(item.fase) ?? null }))
             )
-          : Promise.resolve(),
+          : Promise.resolve({ error: null }),
         parsed.especialidades.length > 0
-          ? supabase
-              .from('projeto_especialidades')
-              .insert(parsed.especialidades.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_especialidades').insert(
+              parsed.especialidades.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
         parsed.registos.length > 0
-          ? supabase.from('projeto_registos').insert(parsed.registos.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_registos').insert(
+              parsed.registos.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
         (aprovCount || 0) === 0
-          ? supabase
-              .from('projeto_aprovacoes')
-              .insert(parsed.aprovacoes.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_aprovacoes').insert(
+              parsed.aprovacoes.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
       ]);
+
+      const insertError = insertResults.find((result) => result.error)?.error;
+      if (insertError) {
+        throw new Error(`Erro ao inserir tabelas auxiliares: ${insertError.message}`);
+      }
 
       await fetchAll();
       alert(`Projeto ${parsed.projeto.codigo} importado com sucesso (${parsed.registos.length} registos).`);
