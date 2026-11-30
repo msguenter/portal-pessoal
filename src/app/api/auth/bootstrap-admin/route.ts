@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
 
     const redirectTo = new URL(
-      "/auth/callback?next=/auth/update-password",
+      "/auth/confirm?next=/auth/update-password",
       request.nextUrl.origin
     ).toString();
 
