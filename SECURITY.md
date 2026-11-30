@@ -45,7 +45,7 @@ Não podem alterar identificação do projeto, código, contrato, designação, 
 
 ## Sessões — ponto por concluir
 
-A política acordada é terminar a sessão após 8 horas de inatividade. **A implementação atual do proxy valida a sessão e o estado ativo do perfil, mas não implementa ainda um temporizador de inatividade de 8 horas.** Este controlo deve ser concluído antes de se considerar a política de sessões totalmente implementada.
+A política acordada é terminar a sessão após 8 horas de inatividade. **A implementação atual do proxy valida a sessão e o estado ativo do perfil, mas não implementa ainda um temporizador de inatividade de 8 horas.** A gestão de utilizadores também ainda não revoga explicitamente todas as sessões existentes quando um Administrador desativa um utilizador ou altera o seu perfil/permissões. Estes dois controlos devem ser concluídos antes de se considerar a política de sessões totalmente implementada.
 
 ## Migrações e publicação
 
