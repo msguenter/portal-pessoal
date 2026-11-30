@@ -31,6 +31,10 @@ A branch `dev` deve ser usada para desenvolver e validar alterações. Só depoi
 
 Confirma no painel da Vercel que as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` de Preview apontam para o projeto Dev e as de Production para o projeto Prod. Os valores não devem ser copiados para o repositório.
 
+## Segurança
+
+Consulta [SECURITY.md](SECURITY.md) para conhecer os perfis de acesso, as permissões por módulo, os controlos de RLS e os pontos de segurança ainda por concluir.
+
 ## Desenvolvimento local
 
 Requisitos: Node.js e npm.

@@ -1,6 +1,6 @@
 {
   "name": "portal-pessoal",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,8 @@
     "react-dom": "19.3.0",
     "recharts": "^3.11.2",
     "resend": "^6.40.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "@supabase/ssr": "0.12.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
