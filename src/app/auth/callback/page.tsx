@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -12,7 +12,7 @@ function safeNextPath(value: string | null) {
 export default function AuthCallbackPage() {
   const router = useRouter();
   const started = useRef(false);
-  const [message, setMessage] = useState("A validar o convite...");
+  const message = "A validar o convite...";
 
   useEffect(() => {
     if (started.current) return;
