@@ -1,21 +1,30 @@
 # Roadmap do Projeto
 
-## Etapa 1: Inicialização e Estrutura Base 🏗️
-- [x] Inicializar projeto Next.js com TypeScript e Tailwind CSS.
-- [x] Criar layout base responsivo com menu lateral.
-- [x] Documentar arquitetura (GEMINI.md) e Roadmap (ROADMAP.md).
-- [ ] Configurar cliente Supabase e variáveis de ambiente.
-- [ ] Configurar Autenticação (Login/Signup).
+## Plataforma e infraestrutura
 
-## Etapa 2: Módulos Principais 📁
-- [ ] **Dashboard:** Widgets de resumo.
-- [ ] **Finanças:** Lançamentos, categorias e relatórios.
-- [ ] **Saúde:** Registro de exercícios, sono e métricas.
-- [ ] **Viagens:** Itinerários, checklists e gastos.
-- [ ] **Planos:** Quadro de metas e tarefas.
+- [x] Inicializar Next.js com TypeScript e Tailwind CSS.
+- [x] Configurar layout responsivo e menu lateral.
+- [x] Integrar GitHub e deploy automático na Vercel.
+- [x] Configurar Supabase para Dev e Production.
+- [x] Configurar envio de emails com Resend.
+- [x] Documentar variáveis de ambiente e workflow de desenvolvimento.
+- [x] Iniciar migrações SQL versionadas.
+- [ ] Criar baseline completo do schema legado (tabelas, índices, RLS, policies, grants e triggers).
+- [ ] Adicionar testes automatizados e validações de CI.
+- [ ] Rever e reforçar autenticação e políticas RLS antes de expor o portal.
 
-## Etapa 3: Refinamento e Deploy 🚀
-- [ ] Refinamento do design responsivo.
-- [ ] Otimização de performance.
-- [ ] Configurar CI/CD para deploy automatizado.
-- [ ] Lançamento oficial em produção.
+## Módulos
+
+- [x] Saúde.
+- [x] Obra / Apartamento.
+- [x] Investimentos Brasil.
+- [x] Projetos.
+- [ ] Finanças.
+- [ ] Planos.
+- [ ] Melhorar o Dashboard com widgets de resumo.
+
+## Qualidade e evolução
+
+- [ ] Refinar design responsivo.
+- [ ] Rever performance e acessibilidade.
+- [ ] Atualizar documentação funcional de cada módulo.
