@@ -8,6 +8,7 @@ import {
   TrendingUp,
   FolderKanban,
   Target,
+  ShieldCheck,
 } from "lucide-react";
 import AssistantChat from "@/components/AssistantChat";
 import { createClient } from "@/lib/supabase/server";
@@ -48,6 +49,13 @@ export default async function RootLayout({
   const { data: claimsData } = await supabase.auth.getClaims();
   const claims = claimsData?.claims;
   const isAuthenticated = Boolean(claims?.sub);
+  const { data: currentProfile } = claims?.sub
+    ? await supabase.from("profiles").select("role, is_active").eq("id", claims.sub).maybeSingle()
+    : { data: null };
+  const isAdministrator = Boolean(currentProfile?.is_active && currentProfile.role === "administrator");
+  const visibleNavItems = isAdministrator
+    ? [...navItems, { href: "/admin/users", label: "Utilizadores", icon: ShieldCheck }]
+    : navItems;
 
   return (
     <html lang="pt-PT">
@@ -76,7 +84,7 @@ export default async function RootLayout({
               </Link>
 
               <nav className="hidden md:flex items-center gap-1">
-                {navItems.map((item) => {
+                {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
@@ -112,8 +120,8 @@ export default async function RootLayout({
         {isAuthenticated && (
           <>
             <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 shadow-lg">
-              <div className="grid grid-cols-7 gap-0.5">
-                {navItems.map((item) => {
+              <div className={`grid ${isAdministrator ? "grid-cols-8" : "grid-cols-7"} gap-0.5`}>
+                {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
