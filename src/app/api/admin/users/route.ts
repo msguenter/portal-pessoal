@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     }
 
     const admin = getAdminClient();
-    const redirectTo = new URL("/auth/callback?next=/auth/update-password", request.nextUrl.origin).toString();
+    const redirectTo = new URL("/auth/confirm?next=/auth/update-password", request.nextUrl.origin).toString();
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
     if (error || !data.user) {
       const message = error?.message.toLowerCase().includes("rate limit")
