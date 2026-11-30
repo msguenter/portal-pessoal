@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
@@ -9,9 +9,17 @@ function safeNextPath(value: string | null) {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
+type CallbackDiagnostic = {
+  stage: string;
+  message: string;
+  code?: string;
+  status?: number;
+};
+
 export default function AuthCallbackPage() {
   const router = useRouter();
   const started = useRef(false);
+  const [diagnostic, setDiagnostic] = useState<CallbackDiagnostic | null>(null);
   const message = "A validar o convite...";
 
   useEffect(() => {
@@ -25,9 +33,14 @@ export default function AuthCallbackPage() {
       const next = safeNextPath(query.get("next"));
       const supabase = createClient();
 
+      let stage = "Leitura do link";
       const authError = fragment.get("error_description") || fragment.get("error");
       if (authError) {
-        router.replace("/login?error=link_invalid");
+        setDiagnostic({
+          stage,
+          message: authError,
+          code: fragment.get("error") || undefined,
+        });
         return;
       }
 
@@ -37,15 +50,18 @@ export default function AuthCallbackPage() {
       const type = query.get("type") || fragment.get("type");
 
       if (code) {
+        stage = "Troca do código PKCE por sessão";
         const result = await supabase.auth.exchangeCodeForSession(code);
         error = result.error;
       } else if (fragment.get("access_token") && fragment.get("refresh_token")) {
+        stage = "Validação da sessão recebida";
         const result = await supabase.auth.setSession({
           access_token: fragment.get("access_token")!,
           refresh_token: fragment.get("refresh_token")!,
         });
         error = result.error;
       } else if (tokenHash && type) {
+        stage = "Validação do token de email";
         const allowedTypes: EmailOtpType[] = [
           "invite",
           "recovery",
@@ -68,7 +84,13 @@ export default function AuthCallbackPage() {
       }
 
       if (error) {
-        router.replace("/login?error=link_invalid");
+        const authError = error as Error & { code?: string; status?: number };
+        setDiagnostic({
+          stage,
+          message: authError.message || "Erro sem mensagem devolvida pelo serviço.",
+          code: authError.code,
+          status: authError.status,
+        });
         return;
       }
 
@@ -80,17 +102,48 @@ export default function AuthCallbackPage() {
       router.refresh();
     }
 
-    void completeAuthentication().catch(() => {
-      router.replace("/login?error=link_invalid");
+    void completeAuthentication().catch((caught: unknown) => {
+      const error = caught instanceof Error ? caught : new Error("Erro inesperado no callback.");
+      setDiagnostic({
+        stage: "Execução do callback",
+        message: error.message,
+      });
     });
   }, [router]);
 
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md items-center justify-center px-4">
       <div className="w-full rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
-        <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-800" />
-        <h1 className="text-lg font-semibold text-slate-900">A autenticar</h1>
-        <p className="mt-2 text-sm text-slate-500">{message}</p>
+        {diagnostic ? (
+          <>
+            <h1 className="text-lg font-semibold text-red-700">Não foi possível validar o link</h1>
+            <p className="mt-3 text-sm font-medium text-slate-700">{diagnostic.stage}</p>
+            <p className="mt-2 break-words text-sm text-slate-600">{diagnostic.message}</p>
+            {(diagnostic.code || diagnostic.status) && (
+              <p className="mt-3 text-xs text-slate-500">
+                {diagnostic.code ? `Código: ${diagnostic.code}` : ""}
+                {diagnostic.code && diagnostic.status ? " · " : ""}
+                {diagnostic.status ? `HTTP: ${diagnostic.status}` : ""}
+              </p>
+            )}
+            <p className="mt-4 text-xs text-slate-500">
+              Envia-nos esta mensagem de erro. Não partilhes o link completo nem tokens.
+            </p>
+            <button
+              type="button"
+              onClick={() => router.replace("/login")}
+              className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+            >
+              Voltar ao início de sessão
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-800" />
+            <h1 className="text-lg font-semibold text-slate-900">A autenticar</h1>
+            <p className="mt-2 text-sm text-slate-500">{message}</p>
+          </>
+        )}
       </div>
     </main>
   );
