@@ -47,7 +47,6 @@ export interface ParsedProjeto {
     estado: string;
   }>;
   registos: Array<{
-    ref: string;
     levantado_por: string;
     especialidade: string;
     data_registo: string | null;
@@ -174,13 +173,13 @@ export async function parseProjetoExcel(file: File): Promise<ParsedProjeto> {
   const range = XLSX.utils.decode_range(wsRegistos['!ref'] || 'A1:Q50');
   const registos = [];
   for (let r = 5; r <= range.e.r + 1; r++) {
-    const ref = cellStr(wsRegistos, `A${r}`);
     const assunto = cellStr(wsRegistos, `G${r}`);
     const obs = cellStr(wsRegistos, `N${r}`);
-    if (!ref && !assunto && !obs) continue;
+    const hasData = Array.from({ length: 16 }, (_, index) => String.fromCharCode(66 + index))
+      .some((column) => cellStr(wsRegistos, `${column}${r}`));
+    if (!hasData) continue;
 
     registos.push({
-      ref,
       levantado_por: cellStr(wsRegistos, `B${r}`),
       especialidade: cellStr(wsRegistos, `C${r}`),
       data_registo: excelDateToISO(wsRegistos[`D${r}`]?.v),

@@ -74,6 +74,7 @@ export default function ProjetosPage() {
   const [requerentes, setRequerentes] = useState<Requerente[]>([]);
   const [equipa, setEquipa] = useState<MembroEquipa[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isCollaborator, setIsCollaborator] = useState(false);
   const [importing, setImporting] = useState(false);
 
   // Painéis recolhíveis e modais
@@ -146,6 +147,11 @@ export default function ProjetosPage() {
 
   async function fetchAll() {
     setLoading(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      setIsCollaborator(profile?.role === 'collaborator');
+    }
     const [{ data: projs }, { data: reqs }, { data: eq }] = await Promise.all([
       supabase
         .from('projetos')
@@ -365,11 +371,13 @@ export default function ProjetosPage() {
     setImporting(true);
     try {
       const parsed = await parseProjetoExcel(file);
-      if (!parsed.projeto.codigo) throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      if (!parsed.projeto.codigo) {
+        throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      }
 
       let reqId: string | null = null;
       if (parsed.projeto.requerente_nome && parsed.projeto.requerente_nif) {
-        const { data: reqData } = await supabase
+        const { data: reqData, error: reqErr } = await supabase
           .from('requerentes')
           .upsert(
             {
@@ -384,22 +392,23 @@ export default function ProjetosPage() {
           )
           .select('id')
           .single();
+
+        if (reqErr) throw new Error(`Erro ao guardar requerente: ${reqErr.message}`);
         reqId = reqData?.id || null;
       }
 
       const { data: projData, error: projErr } = await supabase
         .from('projetos')
         .upsert(
-          {
-            ...parsed.projeto,
-            requerente_id: reqId,
-          },
+          { ...parsed.projeto, requerente_id: reqId },
           { onConflict: 'codigo' }
         )
         .select('id')
         .single();
 
-      if (projErr || !projData) throw projErr || new Error('Erro ao guardar projeto.');
+      if (projErr || !projData) {
+        throw projErr || new Error('Erro ao guardar projeto.');
+      }
       const projetoId = projData.id;
 
       // Preservar os responsáveis das fases quando um projeto é reimportado do Excel.
@@ -412,41 +421,53 @@ export default function ProjetosPage() {
         (prazosExistentes || []).map((prazo: any) => [prazo.fase, prazo.tecnico_responsavel])
       );
 
-      await Promise.all([
+      // Só inserir novamente depois de confirmar que as remoções terminaram.
+      const deleteResults = await Promise.all([
         supabase.from('projeto_prazos').delete().eq('projeto_id', projetoId),
         supabase.from('projeto_especialidades').delete().eq('projeto_id', projetoId),
         supabase.from('projeto_registos').delete().eq('projeto_id', projetoId),
       ]);
+      const deleteError = deleteResults.find((result) => result.error)?.error;
+      if (deleteError) {
+        throw new Error(`Erro ao limpar dados auxiliares: ${deleteError.message}`);
+      }
 
-      const { count: aprovCount } = await supabase
+      const { count: aprovCount, error: aprovCountError } = await supabase
         .from('projeto_aprovacoes')
         .select('*', { count: 'exact', head: true })
         .eq('projeto_id', projetoId);
 
-      await Promise.all([
+      if (aprovCountError) {
+        throw new Error(`Erro ao consultar aprovações: ${aprovCountError.message}`);
+      }
+
+      const insertResults = await Promise.all([
         parsed.prazos.length > 0
           ? supabase.from('projeto_prazos').insert(
-              parsed.prazos.map((i) => ({
-                ...i,
-                projeto_id: projetoId,
-                tecnico_responsavel: responsaveisPorFase.get(i.fase) ?? null,
-              }))
+              parsed.prazos.map((item) => ({ ...item, projeto_id: projetoId, tecnico_responsavel: responsaveisPorFase.get(item.fase) ?? null }))
             )
-          : Promise.resolve(),
+          : Promise.resolve({ error: null }),
         parsed.especialidades.length > 0
-          ? supabase
-              .from('projeto_especialidades')
-              .insert(parsed.especialidades.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_especialidades').insert(
+              parsed.especialidades.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
         parsed.registos.length > 0
-          ? supabase.from('projeto_registos').insert(parsed.registos.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_registos').insert(
+              parsed.registos.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
         (aprovCount || 0) === 0
-          ? supabase
-              .from('projeto_aprovacoes')
-              .insert(parsed.aprovacoes.map((i) => ({ ...i, projeto_id: projetoId })))
-          : Promise.resolve(),
+          ? supabase.from('projeto_aprovacoes').insert(
+              parsed.aprovacoes.map((item) => ({ ...item, projeto_id: projetoId }))
+            )
+          : Promise.resolve({ error: null }),
       ]);
+
+      const insertError = insertResults.find((result) => result.error)?.error;
+      if (insertError) {
+        throw new Error(`Erro ao inserir tabelas auxiliares: ${insertError.message}`);
+      }
 
       await fetchAll();
       alert(`Projeto ${parsed.projeto.codigo} importado com sucesso (${parsed.registos.length} registos).`);
@@ -559,35 +580,39 @@ export default function ProjetosPage() {
             <span className="text-xs">{columnsOpen ? '▲' : '▼'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setReportLogs([]);
-              setEquipaModalOpen(true);
-            }}
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800"
-          >
-            Equipa & Emails
-          </button>
+          {!isCollaborator && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setReportLogs([]);
+                  setEquipaModalOpen(true);
+                }}
+                className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800"
+              >
+                Equipa & Emails
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setNewModalOpen(true)}
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900"
-          >
-            + Novo Projeto
-          </button>
+              <button
+                type="button"
+                onClick={() => setNewModalOpen(true)}
+                className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900"
+              >
+                + Novo Projeto
+              </button>
 
-          <label className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
-            {importing ? 'A importar...' : '+ Importar .xlsx'}
-            <input
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={handleImportExcel}
-              disabled={importing}
-              className="hidden"
-            />
-          </label>
+              <label className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+                {importing ? 'A importar...' : '+ Importar .xlsx'}
+                <input
+                  type="file"
+                  accept=".xlsx,.xls"
+                  onChange={handleImportExcel}
+                  disabled={importing}
+                  className="hidden"
+                />
+              </label>
+            </>
+          )}
         </div>
       </div>
 
@@ -1014,6 +1039,7 @@ export default function ProjetosPage() {
                       <select
                         value={p.coordenador || ''}
                         onChange={(e) => updateProjetoInline(p.id, { coordenador: e.target.value })}
+                        disabled={isCollaborator}
                         className="px-2 py-1 text-xs rounded-md border border-slate-200 bg-white text-slate-700"
                       >
                         <option value="">Definir...</option>
@@ -1067,6 +1093,7 @@ export default function ProjetosPage() {
                               key={op}
                               type="button"
                               onClick={() => toggleComQuemInline(p, op)}
+                              disabled={isCollaborator}
                               className={`px-2 py-0.5 text-[11px] font-medium rounded-md border transition ${
                                 ativo
                                   ? 'bg-slate-900 text-white border-slate-900'

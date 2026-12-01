@@ -27,9 +27,9 @@ export default function ProjetoDetalhePage() {
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   const [savingBase, setSavingBase] = useState(false);
+  const [isCollaborator, setIsCollaborator] = useState(false);
 
   const [form, setForm] = useState({
-    ref: '',
     levantado_por: 'EP',
     especialidade: '',
     data_registo: new Date().toISOString().split('T')[0],
@@ -45,6 +45,11 @@ export default function ProjetoDetalhePage() {
   }, [id]);
 
   async function loadAll() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      setIsCollaborator(profile?.role === 'collaborator');
+    }
     const [{ data: p }, { data: pr }, { data: esp }, { data: aprov }, { data: reg }, { data: eq }] =
       await Promise.all([
         supabase.from('projetos').select('*').eq('id', id).single(),
@@ -71,28 +76,38 @@ export default function ProjetoDetalhePage() {
   async function handleSaveIdentificacao(e: React.FormEvent) {
     e.preventDefault();
     setSavingBase(true);
-    await supabase
-      .from('projetos')
-      .update({
-        designacao: projeto.designacao,
-        coordenador: projeto.coordenador,
-        morada: projeto.morada,
-        num_processo: projeto.num_processo,
-        data_inicio: projeto.data_inicio || null,
-        data_fim: projeto.data_fim || null,
-        fase_atual: projeto.fase_atual,
-        estado: projeto.estado,
-        com_quem_esta: projeto.com_quem_esta,
-        requerente_nome: projeto.requerente_nome,
-        requerente_sede: projeto.requerente_sede,
-        requerente_nif: projeto.requerente_nif,
-        requerente_responsavel: projeto.requerente_responsavel,
-        requerente_telemovel: projeto.requerente_telemovel,
-        requerente_email: projeto.requerente_email,
-      })
-      .eq('id', id);
+    const projectPatch = isCollaborator
+      ? {
+          data_inicio: projeto.data_inicio || null,
+          data_fim: projeto.data_fim || null,
+          fase_atual: projeto.fase_atual,
+          estado: projeto.estado,
+        }
+      : {
+          designacao: projeto.designacao,
+          coordenador: projeto.coordenador,
+          morada: projeto.morada,
+          num_processo: projeto.num_processo,
+          data_inicio: projeto.data_inicio || null,
+          data_fim: projeto.data_fim || null,
+          fase_atual: projeto.fase_atual,
+          estado: projeto.estado,
+          com_quem_esta: projeto.com_quem_esta,
+          requerente_nome: projeto.requerente_nome,
+          requerente_sede: projeto.requerente_sede,
+          requerente_nif: projeto.requerente_nif,
+          requerente_responsavel: projeto.requerente_responsavel,
+          requerente_telemovel: projeto.requerente_telemovel,
+          requerente_email: projeto.requerente_email,
+        };
+    const { error: projectError } = await supabase.from('projetos').update(projectPatch).eq('id', id);
+    if (projectError) {
+      setSavingBase(false);
+      alert(`Não foi possível guardar as alterações: ${projectError.message}`);
+      return;
+    }
 
-    if (projeto.requerente_id) {
+    if (!isCollaborator && projeto.requerente_id) {
       await supabase
         .from('requerentes')
         .update({
@@ -152,15 +167,22 @@ export default function ProjetoDetalhePage() {
 
   async function handleAddRegisto(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await supabase.from('projeto_registos').insert({
-      ...form,
-      projeto_id: id,
-    });
+    const registoPayload = isCollaborator
+      ? {
+          projeto_id: id,
+          data_registo: form.data_registo || null,
+          tipo_comunicacao: form.tipo_comunicacao,
+          assunto: form.assunto,
+          atribuido_a: form.atribuido_a,
+          responsavel_equipa: form.responsavel_equipa,
+          resolucao_observacoes: form.resolucao_observacoes,
+        }
+      : { ...form, projeto_id: id };
+    const { error } = await supabase.from('projeto_registos').insert(registoPayload);
     if (!error) {
       setNewOpen(false);
       setForm({
-        ref: '',
-        levantado_por: 'EP',
+            levantado_por: 'EP',
         especialidade: '',
         data_registo: new Date().toISOString().split('T')[0],
         tipo_comunicacao: 'Email',
@@ -271,12 +293,6 @@ export default function ProjetoDetalhePage() {
             <form onSubmit={handleAddRegisto} className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-3">
               <div className="grid grid-cols-6 gap-3">
                 <input
-                  placeholder="Ref. (ex: 5.3)"
-                  value={form.ref}
-                  onChange={(e) => setForm({ ...form, ref: e.target.value })}
-                  className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-                />
-                <input
                   type="date"
                   value={form.data_registo}
                   onChange={(e) => setForm({ ...form, data_registo: e.target.value })}
@@ -292,12 +308,12 @@ export default function ProjetoDetalhePage() {
                   <option value="Reunião">Reunião</option>
                   <option value="Nota">Nota Interna</option>
                 </select>
-                <input
+                {!isCollaborator && <input
                   placeholder="De (ex: EP_RM)"
                   value={form.levantado_por}
                   onChange={(e) => setForm({ ...form, levantado_por: e.target.value })}
                   className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-                />
+                />}
                 <input
                   placeholder="Para (ex: DO)"
                   value={form.atribuido_a}
@@ -323,12 +339,12 @@ export default function ProjetoDetalhePage() {
                   onChange={(e) => setForm({ ...form, assunto: e.target.value })}
                   className="px-3 py-2 text-sm rounded-lg border border-slate-300"
                 />
-                <input
+                {!isCollaborator && <input
                   placeholder="Especialidade / Tema"
                   value={form.especialidade}
                   onChange={(e) => setForm({ ...form, especialidade: e.target.value })}
                   className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-                />
+                />}
               </div>
               <textarea
                 rows={4}
@@ -429,6 +445,7 @@ export default function ProjetoDetalhePage() {
                   <label className="block text-xs text-slate-500 mb-1">Designação</label>
                   <input
                     value={projeto.designacao || ''}
+                    disabled={isCollaborator}
                     onChange={(e) => setProjeto({ ...projeto, designacao: e.target.value })}
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                   />
@@ -438,6 +455,7 @@ export default function ProjetoDetalhePage() {
                     <label className="block text-xs text-slate-500 mb-1">Coordenador</label>
                     <select
                       value={projeto.coordenador || ''}
+                      disabled={isCollaborator}
                       onChange={(e) => setProjeto({ ...projeto, coordenador: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
                     >
@@ -461,6 +479,7 @@ export default function ProjetoDetalhePage() {
                   <label className="block text-xs text-slate-500 mb-1">Morada do Projeto</label>
                   <input
                     value={projeto.morada || ''}
+                    disabled={isCollaborator}
                     onChange={(e) => setProjeto({ ...projeto, morada: e.target.value })}
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                   />
@@ -500,6 +519,7 @@ export default function ProjetoDetalhePage() {
                         <button
                           key={op}
                           type="button"
+                          disabled={isCollaborator}
                           onClick={() => {
                             const atual = projeto.com_quem_esta || [];
                             const proximo = ativo ? atual.filter((x: string) => x !== op) : [...atual, op];
@@ -523,6 +543,7 @@ export default function ProjetoDetalhePage() {
                   <label className="block text-xs text-slate-500 mb-1">Dono de Obra</label>
                   <input
                     value={projeto.requerente_nome || ''}
+                    disabled={isCollaborator}
                     onChange={(e) => setProjeto({ ...projeto, requerente_nome: e.target.value })}
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                   />
@@ -532,6 +553,7 @@ export default function ProjetoDetalhePage() {
                     <label className="block text-xs text-slate-500 mb-1">Pessoa Responsável</label>
                     <input
                       value={projeto.requerente_responsavel || ''}
+                    disabled={isCollaborator}
                       onChange={(e) => setProjeto({ ...projeto, requerente_responsavel: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                     />
@@ -540,6 +562,7 @@ export default function ProjetoDetalhePage() {
                     <label className="block text-xs text-slate-500 mb-1">NIF</label>
                     <input
                       value={projeto.requerente_nif || ''}
+                    disabled={isCollaborator}
                       onChange={(e) => setProjeto({ ...projeto, requerente_nif: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                     />
@@ -550,6 +573,7 @@ export default function ProjetoDetalhePage() {
                     <label className="block text-xs text-slate-500 mb-1">Telefone</label>
                     <input
                       value={projeto.requerente_telemovel || ''}
+                    disabled={isCollaborator}
                       onChange={(e) => setProjeto({ ...projeto, requerente_telemovel: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                     />
@@ -558,6 +582,7 @@ export default function ProjetoDetalhePage() {
                     <label className="block text-xs text-slate-500 mb-1">Email</label>
                     <input
                       value={projeto.requerente_email || ''}
+                    disabled={isCollaborator}
                       onChange={(e) => setProjeto({ ...projeto, requerente_email: e.target.value })}
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                     />
@@ -567,6 +592,7 @@ export default function ProjetoDetalhePage() {
                   <label className="block text-xs text-slate-500 mb-1">Morada / Sede</label>
                   <input
                     value={projeto.requerente_sede || ''}
+                    disabled={isCollaborator}
                     onChange={(e) => setProjeto({ ...projeto, requerente_sede: e.target.value })}
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                   />
@@ -579,7 +605,7 @@ export default function ProjetoDetalhePage() {
               disabled={savingBase}
               className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800"
             >
-              {savingBase ? 'A guardar...' : 'Guardar Identificação e Requerente'}
+              {savingBase ? 'A guardar...' : isCollaborator ? 'Guardar alterações operacionais' : 'Guardar Identificação e Requerente'}
             </button>
           </form>
 
@@ -620,6 +646,7 @@ export default function ProjetoDetalhePage() {
                       <input
                         type="number"
                         value={pr.prazo_contrato_dias ?? ''}
+                        disabled={isCollaborator}
                         onChange={(e) =>
                           updateFase(pr.id, {
                             prazo_contrato_dias: e.target.value === '' ? null : Number(e.target.value),
@@ -685,6 +712,7 @@ export default function ProjetoDetalhePage() {
                     <input
                       type="checkbox"
                       checked={!!esp.aplicavel}
+                      disabled={isCollaborator}
                       onChange={(e) => updateEspecialidade(esp.id, { aplicavel: e.target.checked })}
                       className="w-4 h-4 rounded border-slate-300 text-slate-900"
                     />
@@ -763,6 +791,7 @@ export default function ProjetoDetalhePage() {
                     <input
                       type="checkbox"
                       checked={!!ap.aplicavel}
+                      disabled={isCollaborator}
                       onChange={(e) => updateAprovacao(ap.id, { aplicavel: e.target.checked })}
                       className="w-4 h-4 rounded border-slate-300 text-slate-900"
                     />

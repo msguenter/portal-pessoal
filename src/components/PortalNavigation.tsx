@@ -1,0 +1,222 @@
+'use client';
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ChevronDown,
+  FolderKanban,
+  Hammer,
+  HeartPulse,
+  LayoutGrid,
+  Plane,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  UserCircle,
+  Wallet,
+} from "lucide-react";
+
+type ModuleKey =
+  | "saude"
+  | "obra"
+  | "investimentos_br"
+  | "financas"
+  | "planos"
+  | "viagens";
+
+type PortalNavigationProps = {
+  displayName: string;
+  role: "administrator" | "manager" | "collaborator" | null;
+  allowedModuleKeys: string[];
+  isPreview: boolean;
+};
+
+const personalItems = [
+  { key: "saude", href: "/saude", label: "Saúde", icon: HeartPulse },
+  { key: "obra", href: "/obra", label: "Obra", icon: Hammer },
+  {
+    key: "investimentos_br",
+    href: "/investimentos-br",
+    label: "Investimentos BR",
+    icon: TrendingUp,
+  },
+  { key: "financas", href: "/financas", label: "Finanças", icon: Wallet },
+  { key: "planos", href: "/planos", label: "Planos", icon: Target },
+  { key: "viagens", href: "/viagens", label: "Viagens", icon: Plane },
+] satisfies Array<{
+  key: ModuleKey;
+  href: string;
+  label: string;
+  icon: typeof HeartPulse;
+}>;
+
+function Dropdown({
+  label,
+  active,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details className="group relative">
+      <summary
+        className={`flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-slate-100 hover:text-slate-900 [&::-webkit-details-marker]:hidden ${
+          active ? "bg-slate-100 text-slate-900" : "text-slate-600"
+        }`}
+      >
+        {label}
+        <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
+      </summary>
+      <div className="absolute left-0 top-full z-50 mt-2 min-w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+export default function PortalNavigation({
+  displayName,
+  role,
+  allowedModuleKeys,
+  isPreview,
+}: PortalNavigationProps) {
+  const pathname = usePathname();
+  const visiblePersonalItems = personalItems.filter((item) =>
+    allowedModuleKeys.includes(item.key),
+  );
+  const canAccessProjects =
+    role === "administrator" ||
+    role === "manager" ||
+    role === "collaborator";
+  const isPersonalActive = visiblePersonalItems.some(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+  const isArcosActive =
+    pathname === "/projetos" || pathname.startsWith("/projetos/");
+  const isConfigurationActive = pathname.startsWith("/admin/");
+
+  const closeDropdown = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.currentTarget.closest("details")?.removeAttribute("open");
+  };
+
+  const linkClass = (active: boolean) =>
+    `flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+      active
+        ? "bg-slate-100 font-semibold text-slate-900"
+        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+    }`;
+
+  return (
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur ${
+        isPreview
+          ? "border-amber-300 bg-amber-50/95"
+          : "border-slate-200 bg-white/95"
+      }`}
+    >
+      <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
+        >
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-white ${
+              isPreview ? "bg-amber-600" : "bg-slate-900"
+            }`}
+          >
+            PP
+          </span>
+          <span className="text-base">Portal Pessoal</span>
+        </Link>
+
+        <nav
+          aria-label="Navegação principal"
+          className="order-3 flex w-full items-center gap-1 overflow-visible md:order-2 md:w-auto"
+        >
+          <Link
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={linkClass(pathname === "/")}
+          >
+            <LayoutGrid className="h-4 w-4" />
+            Início
+          </Link>
+
+          {visiblePersonalItems.length > 0 && (
+            <Dropdown label="Pessoal" active={isPersonalActive}>
+              {visiblePersonalItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    onClick={closeDropdown}
+                    aria-current={active ? "page" : undefined}
+                    className={linkClass(active)}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </Dropdown>
+          )}
+
+          {canAccessProjects && (
+            <Dropdown label="Arcos" active={isArcosActive}>
+              <Link
+                href="/projetos"
+                onClick={closeDropdown}
+                aria-current={isArcosActive ? "page" : undefined}
+                className={linkClass(isArcosActive)}
+              >
+                <FolderKanban className="h-4 w-4" />
+                Projetos
+              </Link>
+            </Dropdown>
+          )}
+
+          {role === "administrator" && (
+            <Dropdown label="Configuração" active={isConfigurationActive}>
+              <Link
+                href="/admin/users"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/admin/users") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/admin/users"))}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Gestão de utilizadores
+              </Link>
+            </Dropdown>
+          )}
+        </nav>
+
+        <div className="order-2 flex min-w-0 items-center gap-2 md:order-3">
+          {isPreview && (
+            <span className="hidden rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white sm:inline">
+              DEV
+            </span>
+          )}
+          <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
+            <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
+            <span className="max-w-36 truncate" title={displayName}>
+              {displayName}
+            </span>
+          </div>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+            >
+              Sair
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+  );
+}

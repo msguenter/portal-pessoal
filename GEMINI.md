@@ -1,35 +1,43 @@
 # Portal Pessoal - Arquitetura e Convenções
 
-## Stack Tecnológica
-- **Framework:** [Next.js](https://nextjs.org/) (App Router)
-- **Linguagem:** [TypeScript](https://www.typescriptlang.org/)
-- **Estilização:** [Tailwind CSS](https://tailwindcss.com/)
-- **Backend/Banco de Dados:** [Supabase](https://supabase.com/) (PostgreSQL + Auth)
+## Stack tecnológica
 
-## Ambientes e Fluxo de Trabalho
-O projeto utiliza dois ambientes distintos no Supabase para garantir a estabilidade da produção:
+- **Framework:** Next.js 16 (App Router)
+- **UI:** React 19, TypeScript e Tailwind CSS 4
+- **Base de dados:** Supabase (PostgreSQL e Data API)
+- **Gráficos:** Recharts
+- **Email:** Resend
+- **Deploy:** Vercel
+- **Repositório:** GitHub
 
-1. **Desenvolvimento (dev):**
-   - Projeto Supabase: `portal-pessoal-dev`
-   - Branch Git: `dev`
-2. **Produção (prod):**
-   - Projeto Supabase: `portal-pessoal-prod`
-   - Branch Git: `main`
+## Ambientes e fluxo de trabalho
 
-### Regra de Ouro
-Toda alteração de código e migração de banco deve ser feita e testada primeiro em **dev**. Somente após a validação, as alterações são promovidas para **main/prod**.
+| Ambiente | Branch | Vercel | Supabase |
+|---|---|---|---|
+| Desenvolvimento | `dev` | Preview | `portal-pessoal-dev` |
+| Produção | `main` | Production | `portal-pessoal-prod` |
 
-## Organização Modular
-O projeto é organizado de forma modular. Cada funcionalidade principal ("planilha") é um módulo independente acessível via menu lateral:
+### Regra de ouro
 
-- **Dashboard:** Visão geral de todos os módulos.
-- **Finanças:** Gestão financeira pessoal.
-- **Saúde:** Acompanhamento de indicadores de saúde.
-- **Viagens:** Planejamento e histórico de viagens.
-- **Planos:** Metas e planos de curto/longo prazo.
+Toda alteração de código e de base de dados deve ser feita e testada primeiro em Dev. Depois de validada, é promovida para `main` / Production.
 
-## Convenções de Código
-- Utilize `lucide-react` para ícones.
-- Siga os padrões do App Router do Next.js para rotas e layouts.
-- Mantenha componentes pequenos, reutilizáveis e modulares.
-- Mudanças no banco de dados devem ser feitas via migrações do Supabase.
+As alterações de schema devem ser registadas em ficheiros SQL em `supabase/migrations/`. Não fazer alterações manuais ao schema sem criar a migração correspondente. Ver [supabase/README.md](supabase/README.md) para os comandos e limitações da migração inicial.
+
+## Organização modular
+
+- Dashboard
+- Saúde
+- Obra / Apartamento
+- Investimentos Brasil
+- Projetos
+- Finanças (em desenvolvimento)
+- Planos (planeado)
+
+## Convenções de código
+
+- Utilizar `lucide-react` para ícones.
+- Seguir os padrões do Next.js App Router.
+- Manter componentes pequenos, reutilizáveis e modulares.
+- Validar erros retornados pelo Supabase em operações de leitura e escrita.
+- Não expor chaves service-role ou secret keys em variáveis `NEXT_PUBLIC_*`.
+- Manter segredos fora do Git; usar Vercel Environment Variables e `.env.local` para desenvolvimento local.

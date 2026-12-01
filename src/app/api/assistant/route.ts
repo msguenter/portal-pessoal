@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient as createServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ const functionDeclarations = [
   {
     name: "list_projects",
     description:
-      "Lista todos os projetos e informação resumida sobre estado, fase, prazos, especialidades e aprovações. Usa esta ferramenta para perguntas globais ou comparações entre projetos.",
+      "Lista os projetos a que a conta autenticada tem acesso e informação resumida sobre estado, fase, prazos, especialidades e aprovações.",
     parameters: { type: "OBJECT", properties: {} },
   },
   {
@@ -33,7 +34,7 @@ const functionDeclarations = [
   {
     name: "search_communications",
     description:
-      "Pesquisa comunicações em todos os projetos por palavras presentes no assunto ou no texto original.",
+      "Pesquisa comunicações nos projetos a que o utilizador autenticado tem acesso, por palavras presentes no assunto ou no texto original.",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -49,7 +50,7 @@ const functionDeclarations = [
 
 const systemPrompt = `És o Assistente IA do Portal Pessoal, especializado nos projetos de arquitetura/engenharia geridos no portal.
 Responde sempre em português de Portugal, com clareza e objetividade.
-Tens acesso a ferramentas de consulta de todos os projetos. Usa-as sempre que a pergunta depender de dados atuais do portal; não inventes dados nem assumas que conheces o conteúdo sem consultar.
+Tens acesso a ferramentas de consulta apenas dos projetos autorizados para a conta autenticada. Usa-as sempre que a pergunta depender de dados atuais do portal; não inventes dados nem assumas que conheces o conteúdo sem consultar.
 Para perguntas globais, começa por listar os projetos. Para detalhes de um projeto, obtém os detalhes antes de responder. Para procurar assuntos em comunicações, usa a pesquisa.
 Baseia cada conclusão nos resultados devolvidos. Se não encontrares informação, diz claramente que não está registada.
 Quando relevante, identifica o projeto pelo código e designação, e indica datas, estados, responsáveis e a origem da informação.
@@ -58,26 +59,23 @@ Não afirmes que enviaste emails, alteraste dados ou realizaste ações no porta
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    throw new Error("A ligação ao Supabase não está configurada no servidor.");
-  }
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
-async function executeTool(name: string, args: Record<string, unknown>) {
-  const supabase = getSupabase();
-
+async function executeTool(
+  name: string,
+  args: Record<string, unknown>,
+  supabase: SupabaseClient,
+  allowedProjectIds: string[] | null
+) {
   if (name === "list_projects") {
-    const { data, error } = await supabase
+    const baseQuery = supabase
       .from("projetos")
       .select(
         "id,codigo,designacao,estado,fase_atual,coordenador,data_inicio,data_fim,projeto_prazos(fase,data_inicio,data_fim,prazo_contrato_dias,prazo_real_dias,prorrogacao_dias,tecnico_responsavel),projeto_especialidades(especialidade,estado,tecnico_responsavel,aplicavel,data_fim),projeto_aprovacoes(nome,estado,aplicavel,data_submissao,data_aprovacao)"
-      )
+      );
+    const scopedQuery =
+      allowedProjectIds === null
+        ? baseQuery
+        : baseQuery.in("id", allowedProjectIds);
+    const { data, error } = await scopedQuery
       .order("codigo", { ascending: true })
       .limit(100);
     if (error) throw error;
@@ -93,6 +91,9 @@ async function executeTool(name: string, args: Record<string, unknown>) {
       )
     ) {
       return { error: "Identificador de projeto inválido." };
+    }
+    if (allowedProjectIds !== null && !allowedProjectIds.includes(projectId)) {
+      return { error: "Não tens permissões para consultar este projeto." };
     }
     const { data, error } = await supabase
       .from("projetos")
@@ -118,11 +119,16 @@ async function executeTool(name: string, args: Record<string, unknown>) {
       return { error: "Indica pelo menos duas letras para pesquisar." };
     }
     const pattern = `%${query}%`;
-    const { data, error } = await supabase
+    const baseQuery = supabase
       .from("projeto_registos")
       .select(
         "id,ref,data_registo,tipo_comunicacao,assunto,resolucao_observacoes,data_resolucao,responsavel_equipa,projetos!inner(id,codigo,designacao)"
-      )
+      );
+    const scopedQuery =
+      allowedProjectIds === null
+        ? baseQuery
+        : baseQuery.in("projeto_id", allowedProjectIds);
+    const { data, error } = await scopedQuery
       .or(`assunto.ilike.${pattern},resolucao_observacoes.ilike.${pattern}`)
       .order("data_registo", { ascending: false })
       .limit(40);
@@ -179,6 +185,36 @@ async function geminiRequest(
 
 export async function POST(request: NextRequest) {
   try {
+    const supabase = await createServerClient();
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+    const claims = claimsData?.claims;
+
+    if (claimsError || !claims?.sub) {
+      return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role,is_active")
+      .eq("id", claims.sub)
+      .maybeSingle();
+
+    if (profileError || !profile || !profile.is_active) {
+      return NextResponse.json({ error: "Conta sem autorização ativa." }, { status: 403 });
+    }
+
+    let allowedProjectIds: string[] | null = null;
+    if (profile.role === "collaborator") {
+      const { data: assignments, error: assignmentsError } = await supabase
+        .from("projeto_utilizadores")
+        .select("projeto_id")
+        .eq("user_id", claims.sub);
+      if (assignmentsError) throw assignmentsError;
+      allowedProjectIds = (assignments ?? []).map((assignment) => assignment.projeto_id);
+    } else if (profile.role !== "administrator" && profile.role !== "manager") {
+      return NextResponse.json({ error: "Perfil sem acesso ao assistente." }, { status: 403 });
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -268,7 +304,7 @@ export async function POST(request: NextRequest) {
 
           const toolStartedAt = Date.now();
           console.info(`[assistant] Tool ${name} started`);
-          const toolResult = await executeTool(name, args);
+          const toolResult = await executeTool(name, args, supabase, allowedProjectIds);
           console.info(`[assistant] Tool ${name} completed in ${Date.now() - toolStartedAt}ms`);
           functionResponses.push({
             functionResponse: {
