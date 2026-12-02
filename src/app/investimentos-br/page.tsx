@@ -239,23 +239,40 @@ export default function InvestimentosBRPage() {
       const result = await supabase.from("investimentos_br_ativos").update(payload).eq("id", editId);
       error = result.error;
     } else {
-      const result = await supabase.from("investimentos_br_ativos").insert(payload).select("id").single();
-      error = result.error;
-      if (!error && result.data) {
-        const valor = parseFloat(aplicadoForm.replace(",", ".")) || 0;
-        const qtd = parseFloat(quantidadeCotasForm.replace(",", ".")) || 0;
+      const valor = parseFloat(aplicadoForm.replace(",", ".")) || 0;
+      const qtd = parseFloat(quantidadeCotasForm.replace(",", ".")) || 0;
+      const { data: existente, error: erroBusca } = await supabase
+        .from("investimentos_br_ativos").select("id, valor_atual")
+        .ilike("ativo", ativoForm.trim()).ilike("conta", contaForm.trim()).maybeSingle();
+      if (erroBusca) error = erroBusca;
+      else if (existente) {
         const aporte = await supabase.from("investimentos_br_aportes").insert({
-          ativo_id: result.data.id, data_aporte: dataForm, valor_aportado: valor,
+          ativo_id: existente.id, data_aporte: dataForm, valor_aportado: valor,
           quantidade_cotas: qtd, observacoes: obsForm.trim() || null,
         });
         error = aporte.error;
+        if (!error) {
+          const saldo = await supabase.from("investimentos_br_ativos")
+            .update({ valor_atual: Number(existente.valor_atual) + valor }).eq("id", existente.id);
+          error = saldo.error;
+        }
+      } else {
+        const result = await supabase.from("investimentos_br_ativos").insert(payload).select("id").single();
+        error = result.error;
+        if (!error && result.data) {
+          const aporte = await supabase.from("investimentos_br_aportes").insert({
+            ativo_id: result.data.id, data_aporte: dataForm, valor_aportado: valor,
+            quantidade_cotas: qtd, observacoes: obsForm.trim() || null,
+          });
+          error = aporte.error;
+        }
       }
     }
 
     if (error) {
       setMensagem(`Erro: ${error.message}`);
     } else {
-      setMensagem(editId ? "Posição atualizada!" : "Ativo e primeiro aporte adicionados!");
+      setMensagem(editId ? "Posição atualizada!" : "Ativo existente atualizado com novo aporte, ou nova posição criada!");
       limparForm();
       await carregarDados();
       setTimeout(() => setMensagem(null), 3000);
@@ -539,7 +556,8 @@ export default function InvestimentosBRPage() {
                 const isSelic = a.indice.toLowerCase() === "selic";
 
                 return (
-                  <tr key={a.id} className="hover:bg-slate-50">
+                  <React.Fragment key={a.id}>
+                  <tr className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <div>{a.ativo}</div>
                       {isSelic && (
@@ -601,6 +619,7 @@ export default function InvestimentosBRPage() {
                       ))}</div>
                     </td></tr>
                   )}
+                  </React.Fragment>
                 );
               })}
             </tbody>
