@@ -175,6 +175,24 @@ export default async function HomePage() {
       liquidoProprioBRL = totalBruto - totalTerceiros;
     }
   }
+  // O Saldo Projetado usa a mesma regra do módulo Obra:
+  // todas as entradas (executadas + previstas) menos todas as saídas.
+  let saldoProjetadoObra: number | null = null;
+  if (allowedModuleKeys.includes("obra")) {
+    const { data: movimentosObra } = await supabase
+      .from("obra_fluxo_caixa")
+      .select("tipo, valor");
+    if (movimentosObra) {
+      saldoProjetadoObra = movimentosObra.reduce(
+        (saldo, movimento) =>
+          saldo +
+          (movimento.tipo === "entrada" ? 1 : -1) *
+            Number(movimento.valor || 0),
+        0,
+      );
+    }
+  }
+
   const canViewArcos =
     role === "administrator" ||
     role === "manager" ||
@@ -229,7 +247,9 @@ export default async function HomePage() {
                 metric={
                   module.key === "investimentos_br" && liquidoProprioBRL !== null
                     ? `Líquido Próprio: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(liquidoProprioBRL)}`
-                    : undefined
+                    : module.key === "obra" && saldoProjetadoObra !== null
+                      ? `Saldo Projetado: ${new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(saldoProjetadoObra)}`
+                      : undefined
                 }
               />
             ))}
