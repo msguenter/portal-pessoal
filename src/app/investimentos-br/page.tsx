@@ -14,6 +14,8 @@ import {
   Wallet,
 } from "lucide-react";
 
+interface AporteBR { id: string; ativo_id: string; data_aporte: string; valor_aportado: number; quantidade_cotas: number; observacoes: string | null; }
+
 interface AtivoBR {
   id: string;
   ativo: string;
@@ -24,6 +26,7 @@ interface AtivoBR {
   valor_atual: number;
   quantidade_cotas: number;
   observacoes: string | null;
+  aportes?: AporteBR[];
 }
 
 interface TerceiroCota {
@@ -99,10 +102,17 @@ export default function InvestimentosBRPage() {
   const [atualForm, setAtualForm] = useState("");
   const [quantidadeCotasForm, setQuantidadeCotasForm] = useState("0");
   const [obsForm, setObsForm] = useState("");
+  const [aporteAtivoId, setAporteAtivoId] = useState<string | null>(null);
+  const [editAporteId, setEditAporteId] = useState<string | null>(null);
+  const [aporteDataForm, setAporteDataForm] = useState(new Date().toISOString().slice(0, 10));
+  const [aporteValorForm, setAporteValorForm] = useState("");
+  const [aporteCotasForm, setAporteCotasForm] = useState("0");
+  const [aporteObsForm, setAporteObsForm] = useState("");
+  const [historicoAbertoId, setHistoricoAbertoId] = useState<string | null>(null);
 
   async function carregarDados() {
     setLoading(true);
-    const [resAtivos, resTerceiros] = await Promise.all([
+    const [resAtivos, resTerceiros, resAportes] = await Promise.all([
       supabase
         .from("investimentos_br_ativos")
         .select("*")
@@ -111,12 +121,21 @@ export default function InvestimentosBRPage() {
         .from("investimentos_br_terceiros")
         .select("*")
         .order("quantidade_cotas", { ascending: false }),
+      supabase.from("investimentos_br_aportes").select("*").order("data_aporte", { ascending: true }),
     ]);
 
     if (resAtivos.error) {
       setMensagem(`Erro ativos: ${resAtivos.error.message}`);
     } else if (resAtivos.data) {
-      setAtivos(resAtivos.data);
+      const aportes = resAportes.data || [];
+      const ativosComAportes = resAtivos.data.map((ativo: AtivoBR) => {
+        const historico = aportes.filter((ap: AporteBR) => ap.ativo_id === ativo.id);
+        const totalAplicado = historico.reduce((sum: number, ap: AporteBR) => sum + Number(ap.valor_aportado), 0);
+        const totalCotas = historico.reduce((sum: number, ap: AporteBR) => sum + Number(ap.quantidade_cotas), 0);
+        return { ...ativo, aportes: historico, valor_aplicado: totalAplicado, quantidade_cotas: totalCotas,
+          data_aplicacao: historico[0]?.data_aporte || ativo.data_aplicacao };
+      });
+      setAtivos(ativosComAportes);
     }
 
     if (resTerceiros.error) {
@@ -180,6 +199,10 @@ export default function InvestimentosBRPage() {
     setAtualForm("");
     setQuantidadeCotasForm("0");
     setObsForm("");
+    setAporteAtivoId(null);
+    setAporteValorForm("");
+    setAporteCotasForm("0");
+    setAporteObsForm("");
   }
 
   function carregarParaEdicao(item: AtivoBR) {
@@ -206,23 +229,145 @@ export default function InvestimentosBRPage() {
       indice: indiceForm.trim(),
       conta: contaForm.trim(),
       data_aplicacao: dataForm || null,
-      valor_aplicado: parseFloat(aplicadoForm.replace(",", ".")) || 0,
+      valor_aplicado: 0,
       valor_atual: parseFloat(atualForm.replace(",", ".")) || 0,
-      quantidade_cotas: parseFloat(quantidadeCotasForm.replace(",", ".")) || 0,
+      quantidade_cotas: 0,
       observacoes: obsForm.trim() || null,
     };
 
-    const { error } = editId
-      ? await supabase.from("investimentos_br_ativos").update(payload).eq("id", editId)
-      : await supabase.from("investimentos_br_ativos").insert(payload);
+    let error: { message: string } | null = null;
+    if (editId) {
+      const result = await supabase.from("investimentos_br_ativos").update(payload).eq("id", editId);
+      error = result.error;
+    } else {
+      const valor = parseFloat(aplicadoForm.replace(",", ".")) || 0;
+      const qtd = parseFloat(quantidadeCotasForm.replace(",", ".")) || 0;
+      const { data: existente, error: erroBusca } = await supabase
+        .from("investimentos_br_ativos").select("id, valor_atual")
+        .ilike("ativo", ativoForm.trim()).ilike("conta", contaForm.trim()).maybeSingle();
+      if (erroBusca) error = erroBusca;
+      else if (existente) {
+        const aporte = await supabase.from("investimentos_br_aportes").insert({
+          ativo_id: existente.id, data_aporte: dataForm, valor_aportado: valor,
+          quantidade_cotas: qtd, observacoes: obsForm.trim() || null,
+        });
+        error = aporte.error;
+        if (!error) {
+          const saldo = await supabase.from("investimentos_br_ativos")
+            .update({ valor_atual: Number(existente.valor_atual) + valor }).eq("id", existente.id);
+          error = saldo.error;
+        }
+      } else {
+        const result = await supabase.from("investimentos_br_ativos").insert(payload).select("id").single();
+        error = result.error;
+        if (!error && result.data) {
+          const aporte = await supabase.from("investimentos_br_aportes").insert({
+            ativo_id: result.data.id, data_aporte: dataForm, valor_aportado: valor,
+            quantidade_cotas: qtd, observacoes: obsForm.trim() || null,
+          });
+          error = aporte.error;
+        }
+      }
+    }
 
     if (error) {
       setMensagem(`Erro: ${error.message}`);
     } else {
-      setMensagem(editId ? "Ativo atualizado!" : "Ativo adicionado!");
+      setMensagem(editId ? "Posição atualizada!" : "Ativo existente atualizado com novo aporte, ou nova posição criada!");
       limparForm();
       await carregarDados();
       setTimeout(() => setMensagem(null), 3000);
+    }
+    setSaving(false);
+  }
+
+  function iniciarEdicaoAporte(ativoId: string, aporte: AporteBR) {
+    setAporteAtivoId(ativoId);
+    setEditAporteId(aporte.id);
+    setAporteDataForm(aporte.data_aporte);
+    setAporteValorForm(String(aporte.valor_aportado));
+    setAporteCotasForm(String(aporte.quantidade_cotas));
+    setAporteObsForm(aporte.observacoes || "");
+  }
+
+  function cancelarEdicaoAporte() {
+    setAporteAtivoId(null);
+    setEditAporteId(null);
+    setAporteValorForm("");
+    setAporteCotasForm("0");
+    setAporteObsForm("");
+  }
+
+  async function handleAdicionarAporte(e: React.FormEvent) {
+    e.preventDefault();
+    const novoValor = Number(aporteValorForm.replace(",", "."));
+    const novaQtd = Number(aporteCotasForm.replace(",", ".")) || 0;
+    if (!aporteAtivoId || !aporteDataForm || !Number.isFinite(novoValor) || novoValor <= 0) return;
+    setSaving(true);
+    setMensagem(null);
+
+    let error: { message: string } | null = null;
+    if (editAporteId) {
+      const ativo = ativos.find((item) => item.id === aporteAtivoId);
+      const anterior = ativo?.aportes?.find((item) => item.id === editAporteId);
+      if (!anterior) error = { message: "Não foi possível localizar o aporte selecionado." };
+      else {
+        const atualizacao = await supabase.from("investimentos_br_aportes").update({
+          data_aporte: aporteDataForm,
+          valor_aportado: novoValor,
+          quantidade_cotas: novaQtd,
+          observacoes: aporteObsForm.trim() || null,
+        }).eq("id", editAporteId).eq("ativo_id", aporteAtivoId);
+        error = atualizacao.error;
+        if (!error) {
+          const diferenca = novoValor - Number(anterior.valor_aportado);
+          const saldo = await supabase.from("investimentos_br_ativos")
+            .update({ valor_atual: Math.max(0, Number(ativo?.valor_atual || 0) + diferenca) })
+            .eq("id", aporteAtivoId);
+          error = saldo.error;
+        }
+      }
+    } else {
+      const insercao = await supabase.from("investimentos_br_aportes").insert({
+        ativo_id: aporteAtivoId, data_aporte: aporteDataForm,
+        valor_aportado: novoValor, quantidade_cotas: novaQtd,
+        observacoes: aporteObsForm.trim() || null,
+      });
+      error = insercao.error;
+      if (!error) {
+        const ativo = ativos.find((item) => item.id === aporteAtivoId);
+        const saldo = await supabase.from("investimentos_br_ativos")
+          .update({ valor_atual: Number(ativo?.valor_atual || 0) + novoValor })
+          .eq("id", aporteAtivoId);
+        error = saldo.error;
+      }
+    }
+
+    if (error) setMensagem(`Erro ao guardar aporte: ${error.message}`);
+    else {
+      setMensagem(editAporteId ? "Aporte atualizado com sucesso!" : "Aporte registado com sucesso!");
+      cancelarEdicaoAporte();
+      await carregarDados();
+    }
+    setSaving(false);
+  }
+
+  async function handleExcluirAporte(ativoId: string, aporte: AporteBR) {
+    const confirmar = window.confirm(`Excluir o aporte de ${formatarBRL(Number(aporte.valor_aportado))} em ${formatarData(aporte.data_aporte)}? Esta ação não pode ser desfeita.`);
+    if (!confirmar) return;
+    setSaving(true);
+    setMensagem(null);
+    const { error } = await supabase.from("investimentos_br_aportes").delete().eq("id", aporte.id).eq("ativo_id", ativoId);
+    if (error) setMensagem(`Erro ao excluir aporte: ${error.message}`);
+    else {
+      const ativo = ativos.find((item) => item.id === ativoId);
+      const saldo = await supabase.from("investimentos_br_ativos")
+        .update({ valor_atual: Math.max(0, Number(ativo?.valor_atual || 0) - Number(aporte.valor_aportado)) })
+        .eq("id", ativoId);
+      if (saldo.error) setMensagem(`Aporte excluído, mas ocorreu um erro ao ajustar o saldo: ${saldo.error.message}`);
+      else setMensagem("Aporte excluído com sucesso.");
+      if (editAporteId === aporte.id) cancelarEdicaoAporte();
+      await carregarDados();
     }
     setSaving(false);
   }
@@ -473,7 +618,7 @@ export default function InvestimentosBRPage() {
                 <th className="px-4 py-3 text-right">Rendimento total</th>
                 <th className="px-4 py-3 text-right">Média mensal</th>
                 <th className="px-4 py-3 text-right">Média anual</th>
-                <th className="px-4 py-3 text-right">Editar</th>
+                <th className="px-4 py-3 text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -484,7 +629,8 @@ export default function InvestimentosBRPage() {
                 const isSelic = a.indice.toLowerCase() === "selic";
 
                 return (
-                  <tr key={a.id} className="hover:bg-slate-50">
+                  <React.Fragment key={a.id}>
+                  <tr className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <div>{a.ativo}</div>
                       {isSelic && (
@@ -521,7 +667,9 @@ export default function InvestimentosBRPage() {
                     <td className="px-4 py-3 text-right text-xs text-slate-600 whitespace-nowrap">
                       {rendimento.mediaAnual === null ? "—" : formatarBRL(rendimento.mediaAnual)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <button type="button" onClick={() => { setAporteAtivoId(a.id); setAporteDataForm(new Date().toISOString().slice(0, 10)); }} className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg" title="Adicionar aporte"><PlusCircle className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => setHistoricoAbertoId(historicoAbertoId === a.id ? null : a.id)} className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg" title="Ver histórico de aportes"><Users className="w-4 h-4" /></button>
                       <button
                         type="button"
                         onClick={() => carregarParaEdicao(a)}
@@ -532,6 +680,27 @@ export default function InvestimentosBRPage() {
                       </button>
                     </td>
                   </tr>
+                  {historicoAbertoId === a.id && (
+                    <tr><td colSpan={10} className="px-5 py-3 bg-slate-50">
+                      <div className="text-xs font-semibold text-slate-600 mb-2">Histórico de aportes — {a.aportes?.length || 0}</div>
+                      <div className="space-y-2">{(a.aportes || []).map((ap) => (
+                        <div key={ap.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600">
+                          <div className="flex flex-wrap gap-x-5 gap-y-1">
+                            <span className="font-medium">{formatarData(ap.data_aporte)}</span>
+                            <span>{formatarBRL(Number(ap.valor_aportado))}</span>
+                            <span>{Number(ap.quantidade_cotas).toLocaleString("pt-BR", { maximumFractionDigits: 8 })} cotas</span>
+                            {ap.observacoes && <span>{ap.observacoes}</span>}
+                            {a.aportes?.[0]?.id === ap.id && <span className="font-semibold text-emerald-700">Início da posição</span>}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button type="button" disabled={saving} onClick={() => iniciarEdicaoAporte(a.id, ap)} className="rounded-md px-2 py-1 font-medium text-blue-700 hover:bg-blue-50 disabled:opacity-50">Editar</button>
+                            <button type="button" disabled={saving} onClick={() => handleExcluirAporte(a.id, ap)} className="rounded-md px-2 py-1 font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50">Excluir</button>
+                          </div>
+                        </div>
+                      ))}</div>
+                    </td></tr>
+                  )}
+                  </React.Fragment>
                 );
               })}
             </tbody>
@@ -545,7 +714,7 @@ export default function InvestimentosBRPage() {
         >
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
-              {editId ? `Atualizando: ${ativoForm}` : "Adicionar Novo Ativo"}
+              {editId ? `Atualizando posição: ${ativoForm}` : "Adicionar Novo Ativo e Primeiro Aporte"}
             </h3>
             {editId && (
               <button
@@ -608,6 +777,7 @@ export default function InvestimentosBRPage() {
               <input
                 type="date"
                 required
+                disabled={Boolean(editId)}
                 value={dataForm}
                 onChange={(e) => setDataForm(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
@@ -623,6 +793,7 @@ export default function InvestimentosBRPage() {
                 step="0.01"
                 required
                 value={aplicadoForm}
+                disabled={Boolean(editId)}
                 onChange={(e) => setAplicadoForm(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
               />
@@ -638,6 +809,7 @@ export default function InvestimentosBRPage() {
                 step="0.00000001"
                 required
                 value={quantidadeCotasForm}
+                disabled={Boolean(editId)}
                 onChange={(e) => setQuantidadeCotasForm(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
               />
@@ -665,10 +837,24 @@ export default function InvestimentosBRPage() {
               className="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-xl text-sm font-medium transition disabled:opacity-50"
             >
               <Plus className="w-4 h-4" />
-              {saving ? "A guardar..." : editId ? "Salvar Alteração" : "Adicionar Ativo"}
+              {saving ? "A guardar..." : editId ? "Guardar Posição" : "Adicionar Ativo e Aporte"}
             </button>
           </div>
         </form>
+        {aporteAtivoId && (
+          <form onSubmit={handleAdicionarAporte} className="p-5 border-t border-emerald-200 bg-emerald-50/60 space-y-3">
+            <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-slate-800">{editAporteId ? "Editar aporte" : "Novo aporte"} — {ativos.find(a => a.id === aporteAtivoId)?.ativo}</h3>
+              <button type="button" onClick={cancelarEdicaoAporte} className="text-xs text-slate-500">Cancelar</button></div>
+            {editAporteId && <p className="text-xs text-slate-600">Se este for o aporte mais antigo, a alteração da data também atualiza a data de início e o cálculo da rentabilidade da posição.</p>}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label className="text-xs text-slate-600">Data<input type="date" required value={aporteDataForm} onChange={e => setAporteDataForm(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm bg-white"/></label>
+              <label className="text-xs text-slate-600">Valor (R$)<input type="number" min="0.01" step="0.01" required value={aporteValorForm} onChange={e => setAporteValorForm(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm bg-white"/></label>
+              <label className="text-xs text-slate-600">Quantidade de cotas<input type="number" min="0" step="0.00000001" value={aporteCotasForm} onChange={e => setAporteCotasForm(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm bg-white"/></label>
+              <label className="text-xs text-slate-600">Observações<input value={aporteObsForm} onChange={e => setAporteObsForm(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm bg-white"/></label>
+            </div>
+            <div className="flex justify-end"><button type="submit" disabled={saving} className="rounded-xl bg-emerald-700 text-white px-4 py-2 text-sm font-medium disabled:opacity-50">{saving ? "A guardar..." : editAporteId ? "Guardar alterações" : "Registar aporte"}</button></div>
+          </form>
+        )}
       </div>
 
       {/* Seção Cotas de Terceiros (Automação Mensal R$ 50) */}
