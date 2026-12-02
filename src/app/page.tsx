@@ -84,6 +84,7 @@ function ModuleCard({
   icon: Icon,
   color,
   active,
+  metric,
 }: {
   href: string;
   title: string;
@@ -91,6 +92,7 @@ function ModuleCard({
   icon: React.ElementType;
   color: string;
   active: boolean;
+  metric?: string | null;
 }) {
   return (
     <Link
@@ -111,6 +113,9 @@ function ModuleCard({
             )}
           </div>
           <p className="mt-1 text-xs text-slate-500">{description}</p>
+          {metric && (
+            <p className="mt-2 text-sm font-bold text-emerald-700">{metric}</p>
+          )}
         </div>
       </div>
       <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:text-slate-700" />
@@ -153,6 +158,41 @@ export default async function HomePage() {
   const personalVisibleModules = personalModules.filter((module) =>
     allowedModuleKeys.includes(module.key),
   );
+
+  // O resumo financeiro só é consultado para utilizadores com acesso ao módulo.
+  let liquidoProprioBRL: number | null = null;
+  if (allowedModuleKeys.includes("investimentos_br")) {
+    const [{ data: ativos }, { data: terceiros }] = await Promise.all([
+      supabase.from("investimentos_br_ativos").select("indice, valor_atual"),
+      supabase.from("investimentos_br_terceiros").select("quantidade_cotas, valor_cota_atual"),
+    ]);
+    if (ativos && terceiros) {
+      const totalBruto = ativos.reduce((sum, ativo) => sum + Number(ativo.valor_atual || 0), 0);
+      const totalTerceiros = terceiros.reduce(
+        (sum, terceiro) => sum + Number(terceiro.quantidade_cotas || 0) * Number(terceiro.valor_cota_atual || 0),
+        0,
+      );
+      liquidoProprioBRL = totalBruto - totalTerceiros;
+    }
+  }
+  // O Saldo Projetado usa a mesma regra do módulo Obra:
+  // todas as entradas (executadas + previstas) menos todas as saídas.
+  let saldoProjetadoObra: number | null = null;
+  if (allowedModuleKeys.includes("obra")) {
+    const { data: movimentosObra } = await supabase
+      .from("obra_fluxo_caixa")
+      .select("tipo, valor");
+    if (movimentosObra) {
+      saldoProjetadoObra = movimentosObra.reduce(
+        (saldo, movimento) =>
+          saldo +
+          (movimento.tipo === "entrada" ? 1 : -1) *
+            Number(movimento.valor || 0),
+        0,
+      );
+    }
+  }
+
   const canViewArcos =
     role === "administrator" ||
     role === "manager" ||
@@ -204,6 +244,13 @@ export default async function HomePage() {
                 icon={module.icon}
                 color={module.color}
                 active={module.active}
+                metric={
+                  module.key === "investimentos_br" && liquidoProprioBRL !== null
+                    ? `Líquido Próprio: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(liquidoProprioBRL)}`
+                    : module.key === "obra" && saldoProjetadoObra !== null
+                      ? `Saldo Projetado: ${new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(saldoProjetadoObra)}`
+                      : undefined
+                }
               />
             ))}
           </div>
