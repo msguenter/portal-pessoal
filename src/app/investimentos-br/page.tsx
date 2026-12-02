@@ -376,6 +376,11 @@ export default function InvestimentosBRPage() {
           <div className="mt-2 text-lg sm:text-xl font-bold text-emerald-700">
             {formatarBRL(resumo.patrimonioLiquidoBRL)}
           </div>
+          <div className="mt-1 text-sm font-semibold text-slate-600">
+            {cotacaoEuro
+              ? new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(resumo.patrimonioLiquidoBRL / cotacaoEuro.rate)
+              : loadingCotacao ? "A calcular EUR..." : "EUR indisponível"}
+          </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
