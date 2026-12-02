@@ -84,6 +84,7 @@ function ModuleCard({
   icon: Icon,
   color,
   active,
+  metric,
 }: {
   href: string;
   title: string;
@@ -91,6 +92,7 @@ function ModuleCard({
   icon: React.ElementType;
   color: string;
   active: boolean;
+  metric?: string | null;
 }) {
   return (
     <Link
@@ -111,6 +113,9 @@ function ModuleCard({
             )}
           </div>
           <p className="mt-1 text-xs text-slate-500">{description}</p>
+          {metric && (
+            <p className="mt-2 text-sm font-bold text-emerald-700">{metric}</p>
+          )}
         </div>
       </div>
       <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:text-slate-700" />
@@ -196,15 +201,6 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {liquidoProprioBRL !== null && (
-        <section aria-label="Património líquido próprio" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
-          <p className="text-sm font-medium text-emerald-800">Líquido Próprio — Investimentos Brasil</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-emerald-900">
-            {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(liquidoProprioBRL)}
-          </p>
-        </section>
-      )}
-
       {personalVisibleModules.length > 0 && (
         <section aria-labelledby="personal-heading" className="space-y-4">
           <div className="flex items-center gap-3">
@@ -230,6 +226,11 @@ export default async function HomePage() {
                 icon={module.icon}
                 color={module.color}
                 active={module.active}
+                metric={
+                  module.key === "investimentos_br" && liquidoProprioBRL !== null
+                    ? `Líquido Próprio: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(liquidoProprioBRL)}`
+                    : undefined
+                }
               />
             ))}
           </div>
