@@ -41,6 +41,35 @@ function formatarBRL(valor: number) {
   }).format(valor);
 }
 
+function calcularRendimento(dataInicio: string | null, aplicado: number, atual: number) {
+  const rendimento = atual - aplicado;
+  const rendimentoPercentual = aplicado > 0 ? (rendimento / aplicado) * 100 : 0;
+
+  if (!dataInicio) {
+    return { rendimento, rendimentoPercentual, mediaMensal: null as number | null, mediaAnual: null as number | null };
+  }
+
+  const inicio = new Date(`${dataInicio}T00:00:00Z`).getTime();
+  const hoje = new Date();
+  const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const dias = Math.max(0, Math.floor((hojeUTC - inicio) / 86400000));
+  const meses = dias / 30.4375;
+  const anos = dias / 365.25;
+
+  return {
+    rendimento,
+    rendimentoPercentual,
+    mediaMensal: meses > 0 ? rendimento / meses : null,
+    mediaAnual: anos > 0 ? rendimento / anos : null,
+  };
+}
+
+function formatarData(data: string | null) {
+  return data
+    ? new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR")
+    : "—";
+}
+
 export default function InvestimentosBRPage() {
   const [ativos, setAtivos] = useState<AtivoBR[]>([]);
   const [terceiros, setTerceiros] = useState<TerceiroCota[]>([]);
@@ -411,10 +440,13 @@ export default function InvestimentosBRPage() {
               <tr>
                 <th className="px-4 py-3">Ativo</th>
                 <th className="px-4 py-3">Índice / Conta</th>
+                <th className="px-4 py-3">Data início</th>
                 <th className="px-4 py-3 text-right">Aplicado</th>
                 <th className="px-4 py-3 text-right">Qtd. Cotas</th>
                 <th className="px-4 py-3 text-right">Atual</th>
-                <th className="px-4 py-3 text-right">Var.</th>
+                <th className="px-4 py-3 text-right">Rendimento total</th>
+                <th className="px-4 py-3 text-right">Média mensal</th>
+                <th className="px-4 py-3 text-right">Média anual</th>
                 <th className="px-4 py-3 text-right">Editar</th>
               </tr>
             </thead>
@@ -422,7 +454,7 @@ export default function InvestimentosBRPage() {
               {ativos.map((a) => {
                 const aplicado = Number(a.valor_aplicado);
                 const atual = Number(a.valor_atual);
-                const varPerc = aplicado > 0 ? ((atual - aplicado) / aplicado) * 100 : 0;
+                const rendimento = calcularRendimento(a.data_aplicacao, aplicado, atual);
                 const isSelic = a.indice.toLowerCase() === "selic";
 
                 return (
@@ -441,6 +473,9 @@ export default function InvestimentosBRPage() {
                       </span>{" "}
                       <span className="text-slate-400 ml-1">{a.conta}</span>
                     </td>
+                    <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                      {formatarData(a.data_aplicacao)}
+                    </td>
                     <td className="px-4 py-3 text-right text-slate-600 whitespace-nowrap">
                       {formatarBRL(aplicado)}
                     </td>
@@ -450,13 +485,15 @@ export default function InvestimentosBRPage() {
                     <td className="px-4 py-3 text-right font-semibold text-slate-900 whitespace-nowrap">
                       {formatarBRL(atual)}
                     </td>
-                    <td
-                      className={`px-4 py-3 text-right text-xs font-semibold whitespace-nowrap ${
-                        varPerc >= 0 ? "text-emerald-600" : "text-rose-600"
-                      }`}
-                    >
-                      {varPerc >= 0 ? "+" : ""}
-                      {varPerc.toFixed(1)}%
+                    <td className={`px-4 py-3 text-right text-xs font-semibold whitespace-nowrap ${rendimento.rendimento >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                      <div>{rendimento.rendimento >= 0 ? "+" : ""}{formatarBRL(rendimento.rendimento)}</div>
+                      <div className="text-[11px] font-normal">{rendimento.rendimentoPercentual >= 0 ? "+" : ""}{rendimento.rendimentoPercentual.toFixed(2)}%</div>
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs text-slate-600 whitespace-nowrap">
+                      {rendimento.mediaMensal === null ? "—" : formatarBRL(rendimento.mediaMensal)}
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs text-slate-600 whitespace-nowrap">
+                      {rendimento.mediaAnual === null ? "—" : formatarBRL(rendimento.mediaAnual)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
@@ -495,7 +532,7 @@ export default function InvestimentosBRPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-8 gap-3">
             <div className="col-span-2">
               <label className="block text-xs font-medium text-slate-600 mb-1">
                 Nome do Ativo
@@ -534,6 +571,19 @@ export default function InvestimentosBRPage() {
                 placeholder="C6, XP, Inter..."
                 value={contaForm}
                 onChange={(e) => setContaForm(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Data de Início
+              </label>
+              <input
+                type="date"
+                required
+                value={dataForm}
+                onChange={(e) => setDataForm(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 bg-white"
               />
             </div>
