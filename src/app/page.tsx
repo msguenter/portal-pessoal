@@ -153,6 +153,23 @@ export default async function HomePage() {
   const personalVisibleModules = personalModules.filter((module) =>
     allowedModuleKeys.includes(module.key),
   );
+
+  // O resumo financeiro só é consultado para utilizadores com acesso ao módulo.
+  let liquidoProprioBRL: number | null = null;
+  if (allowedModuleKeys.includes("investimentos_br")) {
+    const [{ data: ativos }, { data: terceiros }] = await Promise.all([
+      supabase.from("investimentos_br_ativos").select("indice, valor_atual"),
+      supabase.from("investimentos_br_terceiros").select("quantidade_cotas, valor_cota_atual"),
+    ]);
+    if (ativos && terceiros) {
+      const totalBruto = ativos.reduce((sum, ativo) => sum + Number(ativo.valor_atual || 0), 0);
+      const totalTerceiros = terceiros.reduce(
+        (sum, terceiro) => sum + Number(terceiro.quantidade_cotas || 0) * Number(terceiro.valor_cota_atual || 0),
+        0,
+      );
+      liquidoProprioBRL = totalBruto - totalTerceiros;
+    }
+  }
   const canViewArcos =
     role === "administrator" ||
     role === "manager" ||
@@ -178,6 +195,15 @@ export default async function HomePage() {
           Aqui tens um resumo das tuas áreas e acesso rápido aos respetivos módulos.
         </p>
       </section>
+
+      {liquidoProprioBRL !== null && (
+        <section aria-label="Património líquido próprio" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+          <p className="text-sm font-medium text-emerald-800">Líquido Próprio — Investimentos Brasil</p>
+          <p className="mt-1 text-2xl font-bold tracking-tight text-emerald-900">
+            {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(liquidoProprioBRL)}
+          </p>
+        </section>
+      )}
 
       {personalVisibleModules.length > 0 && (
         <section aria-labelledby="personal-heading" className="space-y-4">
