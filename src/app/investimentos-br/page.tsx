@@ -84,6 +84,9 @@ export default function InvestimentosBRPage() {
 
   // Controle das Cotas de Terceiros
   const [cotaSelicInput, setCotaSelicInput] = useState("20120.75");
+  const [cotacaoSelicData, setCotacaoSelicData] = useState<{ pu: number; dataBase: string; vencimento: string } | null>(null);
+  const [loadingCotacaoSelic, setLoadingCotacaoSelic] = useState(false);
+  const [erroCotacaoSelic, setErroCotacaoSelic] = useState<string | null>(null);
   const [valorAporteMensal, setValorAporteMensal] = useState("50");
 
   // Formulário de Ativo Próprio
@@ -127,6 +130,24 @@ export default function InvestimentosBRPage() {
     setLoading(false);
   }
 
+  async function atualizarCotacaoSelic() {
+    setLoadingCotacaoSelic(true);
+    setErroCotacaoSelic(null);
+    try {
+      const response = await fetch("/api/tesouro-selic-2031", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || typeof data.pu !== "number" || !Number.isFinite(data.pu) || data.pu <= 0) {
+        throw new Error(data.error || "Não foi possível obter o PU do Tesouro Selic 2031.");
+      }
+      setCotaSelicInput(String(data.pu));
+      setCotacaoSelicData({ pu: data.pu, dataBase: data.dataBase, vencimento: data.vencimento });
+    } catch (error) {
+      setErroCotacaoSelic(error instanceof Error ? error.message : "Erro ao consultar o Tesouro Transparente.");
+    } finally {
+      setLoadingCotacaoSelic(false);
+    }
+  }
+
   async function atualizarCotacaoEuro() {
     setLoadingCotacao(true);
     setErroCotacao(null);
@@ -145,7 +166,7 @@ export default function InvestimentosBRPage() {
   }
 
   useEffect(() => {
-    carregarDados();
+    carregarDados().then(() => atualizarCotacaoSelic());
     atualizarCotacaoEuro();
   }, []);
 
@@ -354,6 +375,11 @@ export default function InvestimentosBRPage() {
           </div>
           <div className="mt-2 text-lg sm:text-xl font-bold text-emerald-700">
             {formatarBRL(resumo.patrimonioLiquidoBRL)}
+          </div>
+          <div className="mt-1 text-sm font-semibold text-slate-600">
+            {cotacaoEuro
+              ? new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(resumo.patrimonioLiquidoBRL / cotacaoEuro.rate)
+              : loadingCotacao ? "A calcular EUR..." : "EUR indisponível"}
           </div>
         </div>
 
@@ -676,9 +702,15 @@ export default function InvestimentosBRPage() {
                 type="number"
                 step="0.01"
                 value={cotaSelicInput}
+                readOnly={Boolean(cotacaoSelicData)}
                 onChange={(e) => setCotaSelicInput(e.target.value)}
-                className="w-full rounded-xl border border-amber-300 px-3 py-2 text-sm font-semibold text-slate-900 bg-white"
+                className="w-full rounded-xl border border-amber-300 px-3 py-2 text-sm font-semibold text-slate-900 bg-white read-only:bg-slate-50"
               />
+              <p className="mt-1 text-[10px] text-slate-500">
+                {cotacaoSelicData
+                  ? `PU Base Manhã · referência ${cotacaoSelicData.dataBase}`
+                  : erroCotacaoSelic || "Valor manual de contingência; a consultar fonte oficial."}
+              </p>
             </div>
 
             <div className="sm:col-span-3">
@@ -695,6 +727,16 @@ export default function InvestimentosBRPage() {
             </div>
 
             <div className="sm:col-span-5 flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                disabled={loadingCotacaoSelic || saving}
+                onClick={atualizarCotacaoSelic}
+                className="flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-2.5 rounded-xl text-xs font-medium transition disabled:opacity-50"
+                title="Consultar o PU Base Manhã oficial do Tesouro Selic 2031"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingCotacaoSelic ? "animate-spin" : ""}`} />
+                {loadingCotacaoSelic ? "A consultar..." : "Atualizar PU"}
+              </button>
               <button
                 type="button"
                 disabled={saving}
