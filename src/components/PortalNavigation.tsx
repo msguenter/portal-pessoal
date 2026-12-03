@@ -169,6 +169,15 @@ export default function PortalNavigation({
 
           {canAccessProjects && (
             <Dropdown label="Arcos" active={isArcosActive}>
+              {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/data-quality"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/data-quality"))}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Data Quality
+              </Link>}
               <Link
                 href="/projetos"
                 onClick={closeDropdown}
