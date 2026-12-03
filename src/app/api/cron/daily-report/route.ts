@@ -299,7 +299,6 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
       const phases = proj.projeto_prazos || [];
       const works = proj.projeto_especialidades || [];
       const approvals = proj.projeto_aprovacoes || [];
-      const taskIdsIncluidos = new Set<string>();
 
       for (const task of tasks) {
         const work = works.find((x: any) => x.id === task.especialidade_id);
@@ -308,7 +307,6 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
         const assignedToContact = task.contacto_externo_id === contacto.id ||
           parent?.contacto_externo_id === contacto.id;
         if (!assignedToContact) continue;
-        taskIdsIncluidos.add(task.id);
         const phase = phases.find((x: any) => x.id === task.fase_id);
         const parentName = work?.especialidade || approval?.nome || 'Item do projeto';
         linhas.push(`<tr>
