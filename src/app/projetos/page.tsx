@@ -95,12 +95,6 @@ export default function ProjetosPage() {
   // Estado do disparo manual de emails
   const [sendingReport, setSendingReport] = useState(false);
   const [reportLogs, setReportLogs] = useState<string[]>([]);
-  const [novoMembro, setNovoMembro] = useState({
-    nome: '',
-    email: '',
-    papel: 'tecnico' as 'coordenador' | 'tecnico',
-  });
-
   // Filtros
   const [search, setSearch] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('TODOS');
@@ -203,23 +197,6 @@ export default function ProjetosPage() {
     setLoading(false);
   }
 
-  // Gestão de Equipa
-  async function handleAddMembro(e: React.FormEvent) {
-    e.preventDefault();
-    if (!novoMembro.nome.trim() || !novoMembro.email.trim()) return;
-    const { error } = await supabase.from('equipa').insert({
-      nome: novoMembro.nome.trim(),
-      email: novoMembro.email.trim(),
-      papel: novoMembro.papel,
-      ativo: true,
-    });
-    if (error) {
-      alert(`Erro ao adicionar membro: ${error.message}`);
-    } else {
-      setNovoMembro({ nome: '', email: '', papel: 'tecnico' });
-      fetchAll();
-    }
-  }
 
   async function toggleMembroAtivo(m: MembroEquipa) {
     await supabase.from('equipa').update({ ativo: !m.ativo }).eq('id', m.id);
@@ -812,34 +789,7 @@ export default function ProjetosPage() {
               </div>
             )}
 
-            <form onSubmit={handleAddMembro} className="grid grid-cols-4 gap-2">
-              <input
-                required
-                placeholder="Nome (ex: Roberta Marquardt)"
-                value={novoMembro.nome}
-                onChange={(e) => setNovoMembro({ ...novoMembro, nome: e.target.value })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email"
-                value={novoMembro.email}
-                onChange={(e) => setNovoMembro({ ...novoMembro, email: e.target.value })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-              />
-              <select
-                value={novoMembro.papel}
-                onChange={(e) => setNovoMembro({ ...novoMembro, papel: e.target.value as any })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white"
-              >
-                <option value="tecnico">Técnico</option>
-                <option value="coordenador">Coordenador (Recebe tudo)</option>
-              </select>
-              <button type="submit" className="px-3 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white">
-                + Adicionar
-              </button>
-            </form>
+
 
             <div className="border rounded-xl overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
