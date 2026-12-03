@@ -83,8 +83,6 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
       const projectLabel = `${project.codigo} · ${project.designacao}`;
       const phaseDeadline = project.entrega_fase_atual || null;
       const phaseDays = dateDistance(phaseDeadline);
-      const projectIsMine = String(project.coordenador || '').trim().toLowerCase() === currentName;
-
       if (!isCollaborator && project.estado === 'Aguarda resposta DO') {
         result.push({
           id: `decision-${project.id}`,
@@ -162,27 +160,23 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
             tipo: 'Aprovação',
           });
         }
-
-        for (const communication of project.projeto_registos || []) {
-          if (communication.data_resolucao) continue;
-          const assigned = String(communication.responsavel_equipa || '').trim().toLowerCase();
-          if (isCollaborator && (!currentName || assigned !== currentName)) continue;
-          result.push({
-            id: `communication-${communication.id}`,
-            projetoId: project.id,
-            codigo: project.codigo,
-            designacao: project.designacao,
-            titulo: communication.assunto || 'Comunicação por resolver',
-            detalhe: `Comunicação aberta${assigned ? ` · Responsável: ${communication.responsavel_equipa}` : ''}`,
-            data: null,
-            prioridade: 'atencao',
-            tipo: 'Comunicação',
-          });
-        }
       }
 
-      if (isCollaborator && projectIsMine) {
-        // A coordenação não é atribuída ao colaborador; não criar itens sem ação operacional.
+      for (const communication of project.projeto_registos || []) {
+        if (communication.data_resolucao) continue;
+        const assigned = String(communication.responsavel_equipa || '').trim().toLowerCase();
+        if (isCollaborator && (!currentName || assigned !== currentName)) continue;
+        result.push({
+          id: `communication-${communication.id}`,
+          projetoId: project.id,
+          codigo: project.codigo,
+          designacao: project.designacao,
+          titulo: communication.assunto || 'Comunicação por resolver',
+          detalhe: `Comunicação aberta${assigned ? ` · Responsável: ${communication.responsavel_equipa}` : ''}`,
+          data: null,
+          prioridade: 'atencao',
+          tipo: 'Comunicação',
+        });
       }
     }
 
