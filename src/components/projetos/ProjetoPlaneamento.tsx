@@ -28,14 +28,12 @@ export default function ProjetoPlaneamento({
   const [tarefas, setTarefas] = useState<Task[]>([]);
   const [contactos, setContactos] = useState<Contact[]>([]);
   const [faseAtiva, setFaseAtiva] = useState(prazosIniciais[0]?.id ?? '');
-  const [novoContacto, setNovoContacto] = useState({ nome: '', email: '', empresa: '' });
   const [novoTrabalho, setNovoTrabalho] = useState('');
   const [novaAprovacao, setNovaAprovacao] = useState('');
   const [novasTarefas, setNovasTarefas] = useState<Record<string, string>>({});
   const [emailContactoId, setEmailContactoId] = useState('');
   const [mensagemEmail, setMensagemEmail] = useState('');
   const [aEnviar, setAEnviar] = useState(false);
-  const [aGuardarContacto, setAGuardarContacto] = useState(false);
   const [erro, setErro] = useState('');
 
   async function carregar() {
@@ -141,17 +139,6 @@ export default function ProjetoPlaneamento({
     if (error) setErro(error.message); else await carregar();
   }
 
-  async function adicionarContacto(e: React.FormEvent) {
-    e.preventDefault();
-    setAGuardarContacto(true); setErro('');
-    const { error } = await supabase.from('projeto_contactos_externos').insert({
-      nome: novoContacto.nome.trim(), email: novoContacto.email.trim().toLowerCase(),
-      empresa: novoContacto.empresa.trim() || null,
-    });
-    if (error) setErro(error.code === '23505' ? 'Já existe um contacto com este email.' : error.message);
-    else { setNovoContacto({ nome: '', email: '', empresa: '' }); await carregar(); }
-    setAGuardarContacto(false);
-  }
 
   async function enviarEmail() {
     if (!emailContactoId || !contactoEmail) return;
@@ -198,6 +185,42 @@ export default function ProjetoPlaneamento({
     [internoField]: value.startsWith('int:') ? value.slice(4) : null,
     contacto_externo_id: value.startsWith('ext:') ? value.slice(4) : null,
   });
+  const isCompleteState = (state: string | null | undefined) =>
+    ['concluída', 'concluida', 'concluído', 'concluido', 'entregue', 'aprovado'].includes((state || '').trim().toLowerCase());
+  const progressForItem = (itemId: string, taskField: 'especialidade_id' | 'aprovacao_id', state: string | null | undefined) => {
+    const children = tarefas.filter((t) => t[taskField] === itemId);
+    if (!children.length) return isCompleteState(state) ? 100 : 0;
+    return Math.round(children.filter((t) => isCompleteState(t.estado)).length / children.length * 100);
+  };
+  const progressForPhase = (phaseId: string) => {
+    const children = [
+      ...trabalhos.filter((x) => x.fase_id === phaseId).map((x) => progressForItem(x.id, 'especialidade_id', x.estado)),
+      ...aprovacoes.filter((x) => x.fase_id === phaseId).map((x) => progressForItem(x.id, 'aprovacao_id', x.estado)),
+    ];
+    return children.length ? Math.round(children.reduce((sum, value) => sum + value, 0) / children.length) : 0;
+  };
+  const formatDate = (value: string | null | undefined) =>
+    value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-PT') : 'Por definir';
+  const deadlineMeta = (date: string | null | undefined, progress: number) => {
+    if (progress >= 100) return { label: 'Concluído', className: 'text-emerald-700 bg-emerald-50' };
+    if (!date) return { label: 'Sem data fim', className: 'text-slate-500 bg-slate-100' };
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const due = new Date(`${date}T00:00:00`);
+    return due < today
+      ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
+      : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
+  };
+  const renderSummaryMeta = (date: string | null | undefined, progress: number) => {
+    const meta = deadlineMeta(date, progress);
+    return (
+      <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
+        <span className="text-slate-500">Fim: {formatDate(date)}</span>
+        <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
+        <span className="font-semibold tabular-nums text-slate-700">{progress}%</span>
+        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-blue-600" style={{ width: `${progress}%` }} /></span>
+      </span>
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -212,11 +235,12 @@ export default function ProjetoPlaneamento({
           const phaseWorks = trabalhos.filter((x) => x.fase_id === p.id);
           const phaseApprovals = aprovacoes.filter((x) => x.fase_id === p.id);
           const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
+          const phaseProgress = progressForPhase(p.id);
           return (
             <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
               <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-sm"><span className="text-slate-400 mr-2">▸</span>{p.fase}</span>
-                <span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseApprovals.length} aprovações · {phaseTaskCount} tarefas</span>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseApprovals.length} aprovações · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3">
@@ -241,7 +265,7 @@ export default function ProjetoPlaneamento({
                     <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-blue-200 rounded-r-lg border-y border-r border-slate-200">
                       <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
                         <span className="text-sm font-medium">▸ {item.especialidade}</span>
-                        <span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>
+                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_fim, progressForItem(item.id, 'especialidade_id', item.estado))}</span>
                       </summary>
                       <div className="p-3 space-y-3 bg-slate-50/60">
                         <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.especialidade} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { especialidade: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
@@ -282,7 +306,7 @@ export default function ProjetoPlaneamento({
                     <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-amber-200 rounded-r-lg border-y border-r border-slate-200">
                       <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
                         <span className="text-sm font-medium">▸ {item.nome}</span>
-                        <span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>
+                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_aprovacao, progressForItem(item.id, 'aprovacao_id', item.estado))}</span>
                       </summary>
                       <div className="p-3 space-y-3 bg-slate-50/60">
                         <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.nome} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { nome: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
@@ -316,19 +340,6 @@ export default function ProjetoPlaneamento({
             </details>
           );
         })}
-      </section>
-
-      <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <div className="font-bold text-sm">Contactos externos</div>
-        {!isCollaborator && <form onSubmit={adicionarContacto} className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <input required className={inputClass} placeholder="Nome" value={novoContacto.nome} onChange={(e) => setNovoContacto({ ...novoContacto, nome: e.target.value })}/>
-          <input required type="email" className={inputClass} placeholder="Email" value={novoContacto.email} onChange={(e) => setNovoContacto({ ...novoContacto, email: e.target.value })}/>
-          <input className={inputClass} placeholder="Empresa (opcional)" value={novoContacto.empresa} onChange={(e) => setNovoContacto({ ...novoContacto, empresa: e.target.value })}/>
-          <button disabled={aGuardarContacto} className={buttonClass + ' bg-slate-900 text-white'}>Adicionar contacto</button>
-        </form>}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {contactos.map((c) => <div key={c.id} className="border border-slate-200 rounded-lg p-3 text-xs"><strong>{c.nome}</strong><div>{c.email}</div><div className="text-slate-500">{c.empresa || ''}</div></div>)}
-        </div>
       </section>
 
       {!isCollaborator && <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
