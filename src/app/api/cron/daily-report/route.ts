@@ -135,7 +135,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
   // 2. Mapear pendências por nome do membro
   const pendenciasPorPessoa: Record<string, PendenciaItem[]> = {};
   equipaAtiva.forEach((m) => {
-    pendenciasPorPessoa[m.nome.toLowerCase()] = [];
+    pendenciasPorPessoa[m.nome.trim().toLowerCase()] = [];
   });
 
   for (const proj of projetosAtivos) {
@@ -184,6 +184,32 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
           detalhe: `Estado: ${esp.estado || 'Pendente'} • Fase: ${proj.fase_atual}`,
           prazo: prazoEsp,
           diasRestantes: calcularDiasRestantes(prazoEsp),
+        });
+      }
+    }
+
+    // C) Responsáveis internos definidos diretamente nas fases e aprovações
+    for (const phase of proj.projeto_prazos || []) {
+      const resp = String(phase.tecnico_responsavel || '').trim().toLowerCase();
+      if (resp && pendenciasPorPessoa[resp]) {
+        pendenciasPorPessoa[resp].push({
+          projetoId: proj.id, projetoCodigo: proj.codigo, projetoDesignacao: proj.designacao,
+          tipo: 'Coordenação', titulo: `Fase: ${phase.fase}`,
+          detalhe: `Estado do projeto: ${proj.estado || 'Em curso'}`,
+          prazo: phase.data_fim || null, diasRestantes: calcularDiasRestantes(phase.data_fim || null),
+        });
+      }
+    }
+    for (const approval of proj.projeto_aprovacoes || []) {
+      if (!approval.aplicavel || String(approval.estado || '').trim().toLowerCase() === 'aprovado') continue;
+      const resp = String(approval.tecnico_responsavel || '').trim().toLowerCase();
+      if (resp && pendenciasPorPessoa[resp]) {
+        pendenciasPorPessoa[resp].push({
+          projetoId: proj.id, projetoCodigo: proj.codigo, projetoDesignacao: proj.designacao,
+          tipo: 'Especialidade', titulo: approval.nome,
+          detalhe: `Aprovação: ${approval.estado || 'Pendente'} • Fase: ${proj.fase_atual}`,
+          prazo: approval.data_aprovacao || prazoFaseAtual,
+          diasRestantes: calcularDiasRestantes(approval.data_aprovacao || prazoFaseAtual),
         });
       }
     }
@@ -239,7 +265,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
   let enviados = 0;
 
   for (const membro of equipaAtiva) {
-    const minhasPendencias = pendenciasPorPessoa[membro.nome.toLowerCase()] || [];
+    const minhasPendencias = pendenciasPorPessoa[membro.nome.trim().toLowerCase()] || [];
     const isCoordenador = membro.papel === 'coordenador';
 
     // Membros técnicos só recebem se tiverem algo pendente (coordenador recebe sempre o resumo geral)
