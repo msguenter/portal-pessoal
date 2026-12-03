@@ -445,8 +445,8 @@ export async function POST(req: NextRequest) {
       .eq('id', claims.sub)
       .maybeSingle();
 
-    if (profileError || !profile || !profile.is_active || profile.role !== 'administrator') {
-      return NextResponse.json({ error: 'Apenas o Administrador pode executar o relatório manualmente.' }, { status: 403 });
+    if (profileError || !profile || !profile.is_active || !['administrator', 'manager'].includes(profile.role || '')) {
+      return NextResponse.json({ error: 'Apenas Administradores ou Gestores podem executar o relatório manualmente.' }, { status: 403 });
     }
 
     await req.json().catch(() => ({}));
