@@ -226,16 +226,23 @@ export default function ProjetosPage() {
     fetchAll();
   }
 
+  async function guardarPreferencia(tipo: 'interno' | 'externo', id: string, field: 'enviar_mail_diario' | 'enviar_mail_avulso', ativo: boolean) {
+    const response = await fetch('/api/projetos/email-preferencias', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, id, campo: field, ativo }),
+    });
+    const result = await response.json();
+    if (!response.ok) alert(result.error || 'Não foi possível guardar a preferência.');
+    else await fetchAll();
+  }
+
   async function togglePreferenciaInterna(m: MembroEquipa, field: 'enviar_mail_diario' | 'enviar_mail_avulso') {
-    const { error } = await supabase.from('equipa').update({ [field]: !m[field] }).eq('id', m.id);
-    if (error) alert('Não foi possível guardar a preferência: ' + error.message);
-    else fetchAll();
+    await guardarPreferencia('interno', m.id, field, !m[field]);
   }
 
   async function togglePreferenciaExterna(c: ContactoExterno, field: 'enviar_mail_diario' | 'enviar_mail_avulso') {
-    const { error } = await supabase.from('projeto_contactos_externos').update({ [field]: !c[field] }).eq('id', c.id);
-    if (error) alert('Não foi possível guardar a preferência: ' + error.message);
-    else fetchAll();
+    await guardarPreferencia('externo', c.id, field, !c[field]);
   }
 
   async function handleDispararEmails() {
