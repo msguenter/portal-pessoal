@@ -72,15 +72,12 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
   }, []);
 
   const items = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
     const isCollaborator = role === 'collaborator';
     const currentName = responsavelAtual.trim().toLowerCase();
     const result: AttentionItem[] = [];
 
     for (const project of projetos) {
       if (project.estado === 'Concluído') continue;
-      const projectLabel = `${project.codigo} · ${project.designacao}`;
       const phaseDeadline = project.entrega_fase_atual || null;
       const phaseDays = dateDistance(phaseDeadline);
       if (!isCollaborator && project.estado === 'Aguarda resposta DO') {
