@@ -176,7 +176,7 @@ export default function ProjetoPlaneamento({
   }
 
   const responsavelOptions = [
-    ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa` })),
+    ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa`, disabled: false })),
     ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email}${c.ativo ? ' · Externo' : ' · Inativo'}`, disabled: !c.ativo })),
   ];
   const responsavelValue = (interno: string | null, externo: string | null) =>
@@ -247,7 +247,7 @@ export default function ProjetoPlaneamento({
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
                       onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
-                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={'disabled' in o && o.disabled}>{o.label}</option>)}
+                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
                     </select>
                   </label>
                   <label className="text-xs">Prazo contratual (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prazo_contrato_dias ?? ''} onChange={(e) => atualizarFase(p.id, { prazo_contrato_dias: e.target.value === '' ? null : Number(e.target.value) })}/></label>
