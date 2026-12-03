@@ -238,10 +238,8 @@ export default function ProjetosPage() {
     else fetchAll();
   }
 
-  async function handleDispararEmails(emailUnico?: string) {
-    const msg = emailUnico
-      ? `Enviar relatório de teste agora para ${emailUnico}?`
-      : 'Disparar agora os emails de relatório diário para toda a equipa ativa?';
+  async function handleDispararEmails() {
+    const msg = 'Enviar agora os relatórios às pessoas com «Enviar mail avulso» ativo?';
     if (!confirm(msg)) return;
 
     setSendingReport(true);
@@ -250,7 +248,7 @@ export default function ProjetosPage() {
       const res = await fetch('/api/cron/daily-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emailUnico }),
+        body: JSON.stringify({ tipoEnvio: 'avulso' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
