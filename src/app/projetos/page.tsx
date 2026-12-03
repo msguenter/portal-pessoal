@@ -869,7 +869,7 @@ export default function ProjetosPage() {
                       <td className="px-3 py-2 text-right"><button type="button" onClick={() => toggleMembroAtivo(m)} className="text-xs text-slate-500 hover:underline">{m.ativo ? 'Desativar' : 'Ativar'}</button></td>
                     </tr>
                   ))}
-                  {equipa.length === 0 && (
+                  {envolvidosInternos.length === 0 && (
                     <tr>
                       <td colSpan={6} className="px-3 py-6 text-center text-slate-400">Nenhum utilizador interno envolvido em projetos.</td>
                     </tr>
