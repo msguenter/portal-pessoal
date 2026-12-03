@@ -141,7 +141,9 @@ export default function FinancasManager() {
   useEffect(() => { void loadData(); }, [month]);
   useEffect(() => {
     if (!formCategory) {
-      const first = categories.find((category) => categoryMatchesType(category, formType));
+      const first = formType === "rendimento"
+        ? categories.find((category) => category.nome_subcategoria === "Salário") ?? categories.find((category) => categoryMatchesType(category, formType))
+        : categories.find((category) => categoryMatchesType(category, formType));
       if (first) setFormCategory(first.id);
     }
   }, [categories, formType, formCategory]);
