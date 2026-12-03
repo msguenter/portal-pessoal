@@ -226,6 +226,7 @@ export default function FinancasManager() {
       if (!rows.length) throw new Error("Não encontrei movimentos na primeira folha do ficheiro.");
       const get = (row: Record<string, unknown>, names: string[]) => Object.entries(row).find(([key]) => names.includes(normalize(key)))?.[1] ?? null;
       const parsed: PreviewRow[] = [];
+      const hasAccountColumn = Object.keys(rows[0] ?? {}).some((key) => ["conta", "account", "cartao", "cartão"].includes(normalize(key)));
       const occurrences = new Map<string, number>();
       for (let index = 0; index < rows.length; index += 1) {
         const row = rows[index];
@@ -245,6 +246,7 @@ export default function FinancasManager() {
           ?? categories.find((item) => normalize(item.nome_categoria) === normalize(categoryName) && item.nome_subcategoria === item.nome_categoria);
         const flow = String(get(row, ["fluxo", "tipo", "type"]) ?? "");
         const fileAccount = String(get(row, ["conta", "account", "cartao", "cartão"]) ?? "").trim();
+        if (hasAccountColumn && !fileAccount) continue;
         const matchedAccount = accounts.find((item) => normalize(item.nome) === normalize(fileAccount));
         if (defaultImportAccount && matchedAccount && matchedAccount.id !== defaultImportAccount) continue;
         const accountId = matchedAccount?.id || defaultImportAccount;
