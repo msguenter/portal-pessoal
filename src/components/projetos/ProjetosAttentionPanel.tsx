@@ -187,6 +187,52 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
     });
   }, [projetos, role, responsavelAtual]);
 
+  const riskRows = useMemo(() => {
+    return projetos
+      .filter((project) => project.estado !== 'Concluído')
+      .map((project) => {
+        const phaseDays = dateDistance(project.entrega_fase_atual || null);
+        const overdueTasks = (project.projeto_tarefas || []).filter((task: any) => {
+          if (isDone(task.estado) || !task.data_fim) return false;
+          const days = dateDistance(task.data_fim);
+          return days !== null && days < 0;
+        }).length;
+        const pendingApprovals = (project.projeto_aprovacoes || []).filter((approval: any) =>
+          approval.aplicavel && !isDone(approval.estado)
+        ).length;
+        const openCommunications = (project.projeto_registos || []).filter((communication: any) =>
+          !communication.data_resolucao
+        ).length;
+
+        let level: 'critico' | 'atencao' | 'normal' = 'normal';
+        const reasons: string[] = [];
+        if (phaseDays !== null && phaseDays < 0) reasons.push('Fase atual atrasada');
+        if (overdueTasks > 0) reasons.push(`${overdueTasks} tarefa(s) atrasada(s)`);
+        if (reasons.length > 0) level = 'critico';
+        else {
+          if (project.estado === 'Aguarda resposta DO') reasons.push('Aguarda resposta do Dono de Obra');
+          if (phaseDays !== null && phaseDays <= 7) reasons.push('Prazo da fase próximo');
+          if (pendingApprovals > 0) reasons.push(`${pendingApprovals} aprovação(ões) pendente(s)`);
+          if (openCommunications > 0) reasons.push(`${openCommunications} comunicação(ões) aberta(s)`);
+          if (reasons.length > 0) level = 'atencao';
+        }
+
+        return {
+          id: project.id,
+          codigo: project.codigo,
+          designacao: project.designacao,
+          fase: project.fase_atual,
+          level,
+          reason: reasons.join(' · ') || 'Sem alertas identificados',
+          deadline: project.entrega_fase_atual || null,
+        };
+      })
+      .sort((a, b) => {
+        const order = { critico: 0, atencao: 1, normal: 2 };
+        return order[a.level] - order[b.level];
+      });
+  }, [projetos]);
+
   const criticalCount = items.filter((item) => item.prioridade === 'critica').length;
   const attentionCount = items.filter((item) => item.prioridade === 'atencao').length;
   const title = role === 'collaborator' ? 'As minhas tarefas' : 'A minha atenção';
@@ -206,6 +252,56 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
           <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">{attentionCount} a acompanhar</span>
         </div>
       </div>
+
+      {role !== 'collaborator' && !loadingIdentity && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Semáforo da carteira</h4>
+            <div className="flex gap-3 text-[11px] text-slate-600">
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-500" />{riskRows.filter((row) => row.level === 'critico').length} críticos</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" />{riskRows.filter((row) => row.level === 'atencao').length} atenção</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />{riskRows.filter((row) => row.level === 'normal').length} normais</span>
+            </div>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-slate-100">
+            <table className="w-full min-w-[620px] text-left text-xs">
+              <thead className="bg-slate-50 text-slate-500">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Projeto</th>
+                  <th className="px-3 py-2 font-semibold">Fase</th>
+                  <th className="px-3 py-2 font-semibold">Estado de risco</th>
+                  <th className="px-3 py-2 font-semibold">Motivo</th>
+                  <th className="px-3 py-2" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {riskRows.slice(0, 6).map((row) => (
+                  <tr key={row.id}>
+                    <td className="px-3 py-2">
+                      <span className="font-semibold text-slate-800">{row.codigo}</span>
+                      <span className="ml-1 text-slate-500">{row.designacao}</span>
+                    </td>
+                    <td className="px-3 py-2 text-slate-600">{row.fase || '—'}</td>
+                    <td className="px-3 py-2">
+                      <span className={`rounded-full px-2 py-1 font-semibold ${row.level === 'critico' ? 'bg-rose-100 text-rose-700' : row.level === 'atencao' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>
+                        {row.level === 'critico' ? 'Crítico' : row.level === 'atencao' ? 'Atenção' : 'Normal'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-slate-600">{row.reason}</td>
+                    <td className="px-3 py-2 text-right">
+                      <Link href={`/projetos/${row.id}`} className="font-semibold text-blue-700 hover:underline">Abrir</Link>
+                    </td>
+                  </tr>
+                ))}
+                {riskRows.length === 0 && (
+                  <tr><td colSpan={5} className="px-3 py-4 text-center text-slate-400">Não existem projetos ativos.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {riskRows.length > 6 && <p className="text-[11px] text-slate-500">A mostrar 6 de {riskRows.length} projetos ativos.</p>}
+        </div>
+      )}
 
       {loadingIdentity ? (
         <p className="text-sm text-slate-400 py-3">A carregar prioridades…</p>
