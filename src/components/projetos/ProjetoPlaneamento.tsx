@@ -171,7 +171,24 @@ export default function ProjetoPlaneamento({
 
   function resumoTarefasHtmlPreview() {
     if (!contactoEmail) return null;
-    const responsavelOptions = [
+    return (
+      <div className="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
+        <p><strong>Assunto:</strong> Projeto {projetoCodigo} · {projetoDesignacao} • Tarefas atribuídas – {contactoEmail.nome}</p>
+        <p className="font-semibold">Resumo automático das tarefas ({tarefasContacto.length})</p>
+        {tarefasContacto.map((task) => {
+          const trabalho = trabalhos.find((x) => x.id === task.especialidade_id);
+          const aprov = aprovacoes.find((x) => x.id === task.aprovacao_id);
+          return <div key={task.id} className="border-t border-slate-200 pt-2">
+            <strong>{prazos.find((p) => p.id === task.fase_id)?.fase || 'Fase'} · {trabalho?.especialidade || aprov?.nome || 'Item do projeto'}</strong> — {task.nome}
+            <div>Estado: {task.estado} • Início: {task.data_inicio || 'Por definir'} • Fim: {task.data_fim || 'Por definir'}</div>
+          </div>;
+        })}
+        {mensagemEmail && <p className="whitespace-pre-wrap border-t border-slate-200 pt-2"><strong>Mensagem adicional:</strong> {mensagemEmail}</p>}
+      </div>
+    );
+  }
+
+  const responsavelOptions = [
     ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa` })),
     ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email} · Externo` })),
   ];
@@ -283,7 +300,7 @@ export default function ProjetoPlaneamento({
                             <div key={t.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end bg-white border border-slate-200 p-2 rounded">
                               <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
                               <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
-                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa') as Partial<Task>)}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
                               {!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar tarefa</button>}
                               <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
                               <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
