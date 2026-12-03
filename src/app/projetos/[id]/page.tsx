@@ -186,9 +186,9 @@ export default function ProjetoDetalhePage() {
       </div>
 
       <div className="flex flex-wrap border-b border-slate-200 gap-6 text-sm font-medium">
-        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação do Projeto / 02 • Requerente / DO</button>
+        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação do Projeto / 02 • Identificação do Requerente / DO</button>
         <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>03 • Fases, Trabalhos & Aprovações</button>
-        <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>03 • Comunicações ({registos.length})</button>
+        <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Comunicações ({registos.length})</button>
       </div>
 
       {tab === 'registos' && (
