@@ -158,7 +158,7 @@ export default function ProjetosPage() {
     const [{ data: projs }, { data: reqs }, { data: eq }, { data: contacts }] = await Promise.all([
       supabase
         .from('projetos')
-        .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_aprovacoes(*), projeto_tarefas(*), projeto_registos(*)')
+        .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_aprovacoes(*), projeto_tarefas(*), projeto_registos(*), projeto_bloqueios_decisoes(*)')
         .order('codigo', { ascending: false }),
       supabase.from('requerentes').select('*').order('nome'),
       supabase.from('equipa').select('*').order('nome'),
