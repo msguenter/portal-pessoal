@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { parseProjetoExcel } from '@/lib/projetos/parseExcel';
 import ProjetosCharts from '@/components/projetos/ProjetosCharts';
 import ProjetosGlobalGantt from '@/components/projetos/ProjetosGlobalGantt';
+import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 import {
   APROVACOES_PADRAO,
   COM_QUEM_ESTA_OPCOES,
@@ -651,6 +652,8 @@ export default function ProjetosPage() {
           <ProjetosGlobalGantt projetos={filteredProjetos} />
         </div>
       )}
+
+      {!loading && <ProjetosAttentionPanel projetos={projetos} />}
 
       {/* Painel Recolhível: Filtros */}
       {filtersOpen && (
