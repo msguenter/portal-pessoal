@@ -93,6 +93,7 @@ export default function FinancasManager() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [movements, setMovements] = useState<Movement[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
+  const [monthlyBudgets, setMonthlyBudgets] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -120,22 +121,24 @@ export default function FinancasManager() {
   async function loadData() {
     setLoading(true);
     setError("");
-    const [cats, accts, moves, savedRules] = await Promise.all([
+    const [cats, accts, moves, savedRules, monthBudgets] = await Promise.all([
       supabase.from("financas_categorias").select("*").eq("ativa", true).order("nome_categoria").order("nome_subcategoria"),
       supabase.from("financas_contas").select("*").eq("ativo", true).order("nome"),
       supabase.from("financas_movimentos").select("*, categoria:financas_categorias(nome_categoria,nome_subcategoria,tipo_categoria), conta:financas_contas(nome)").order("data", { ascending: false }).limit(5000),
       supabase.from("financas_regras_classificacao").select("padrao,categoria_id,prioridade").eq("ativa", true).order("prioridade"),
+      supabase.from("financas_orcamentos").select("categoria_id,valor_limite").eq("mes", `${month}-01`),
     ]);
-    const firstError = cats.error || accts.error || moves.error || savedRules.error;
+    const firstError = cats.error || accts.error || moves.error || savedRules.error || monthBudgets.error;
     if (firstError) setError(firstError.message);
     setCategories((cats.data ?? []) as Category[]);
     setAccounts((accts.data ?? []) as Account[]);
     setMovements((moves.data ?? []) as Movement[]);
     setRules((savedRules.data ?? []) as Rule[]);
+    setMonthlyBudgets(Object.fromEntries((monthBudgets.data ?? []).map((item) => [item.categoria_id, Number(item.valor_limite)])));
     setLoading(false);
   }
 
-  useEffect(() => { void loadData(); }, []);
+  useEffect(() => { void loadData(); }, [month]);
   useEffect(() => {
     if (!formCategory) {
       const first = categories.find((category) => categoryMatchesType(category, formType));
@@ -165,8 +168,8 @@ export default function FinancasManager() {
         if (item.tipo_movimento === "reembolso") return sum - Number(item.valor);
         return sum;
       }, 0);
-      return { ...category, spent: Math.max(0, spent), limit: Number(category.limite_mensal) };
-    }).sort((a, b) => b.spent / b.limit - a.spent / a.limit), [categories, selectedMonth]);
+      return { ...category, spent: Math.max(0, spent), limit: Number(monthlyBudgets[category.id] ?? category.limite_mensal) };
+    }).sort((a, b) => (b.limit ? b.spent / b.limit : 0) - (a.limit ? a.spent / a.limit : 0)), [categories, selectedMonth, monthlyBudgets]);
 
   const availableCategories = categories.filter((category) => categoryMatchesType(category, formType));
 
@@ -199,6 +202,20 @@ export default function FinancasManager() {
       .eq("id", movementId);
     if (updateError) setError(updateError.message);
     else await loadData();
+  }
+
+  async function saveMonthlyBudget(categoryId: string, value: string) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount) || amount < 0) return;
+    const { error: saveError } = await supabase.from("financas_orcamentos").upsert(
+      { categoria_id: categoryId, mes: `${month}-01`, valor_limite: amount },
+      { onConflict: "categoria_id,mes" },
+    );
+    if (saveError) setError(saveError.message);
+    else {
+      setMonthlyBudgets((current) => ({ ...current, [categoryId]: amount }));
+      setMessage("Limite mensal atualizado.");
+    }
   }
 
   async function addAccount(event: React.FormEvent<HTMLFormElement>) {
@@ -349,7 +366,7 @@ export default function FinancasManager() {
           <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold text-slate-900">Orçamento por categoria</h2><p className="text-sm text-slate-500">Despesas do mês face aos limites mensais.</p></div><Wallet className="h-5 w-5 text-slate-400" /></div>
-              {budgets.length ? <div className="space-y-4">{budgets.map((item) => { const ratio = item.limit > 0 ? item.spent / item.limit : 0; return <div key={item.id}><div className="mb-1.5 flex items-center justify-between gap-3 text-sm"><span className="font-medium text-slate-700">{item.nome_categoria}</span><span className={ratio > 1 ? "font-semibold text-red-700" : "text-slate-500"}>{money(item.spent)} / {money(item.limit)}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${ratio > 1 ? "bg-red-500" : ratio > 0.8 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(ratio * 100, 100)}%` }} /></div></div>; })}</div> : <EmptyState text="Ainda não existem limites orçamentais configurados." />}
+              {budgets.length ? <div className="space-y-4">{budgets.map((item) => { const ratio = item.limit > 0 ? item.spent / item.limit : 0; return <div key={item.id}><div className="mb-1.5 flex items-center justify-between gap-3 text-sm"><span className="font-medium text-slate-700">{item.nome_categoria}</span><div className="flex items-center gap-1.5"><span className={ratio > 1 ? "font-semibold text-red-700" : "text-slate-500"}>{money(item.spent)} /</span><input key={`${item.id}-${month}`} type="number" min="0" step="0.01" defaultValue={item.limit} aria-label={`Limite mensal de ${item.nome_categoria}`} onBlur={(event) => void saveMonthlyBudget(item.id, event.target.value)} className="w-24 rounded-md border border-slate-200 bg-white px-2 py-1 text-right text-xs text-slate-700" /></div></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${ratio > 1 ? "bg-red-500" : ratio > 0.8 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(ratio * 100, 100)}%` }} /></div></div>; })}</div> : <EmptyState text="Ainda não existem limites orçamentais configurados." />}
             </section>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="font-semibold text-slate-900">Movimentos recentes</h2><p className="mb-4 text-sm text-slate-500">Últimos registos do agregado.</p><div className="space-y-3">{movements.slice(0, 6).map((item) => <div key={item.id} className="flex items-center gap-3"><div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.tipo_movimento === "rendimento" ? "bg-emerald-50 text-emerald-700" : item.tipo_movimento === "transferencia" || item.tipo_movimento === "investimento" ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"}`}>{item.tipo_movimento === "rendimento" ? <ArrowDownLeft className="h-4 w-4" /> : item.tipo_movimento === "transferencia" || item.tipo_movimento === "investimento" ? <ArrowLeftRight className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-slate-800">{item.descricao}</p><p className="text-xs text-slate-500">{dateLabel(item.data)} · {item.categoria?.nome_subcategoria ?? "Sem categoria"}</p></div><span className={`shrink-0 text-sm font-semibold ${item.tipo_movimento === "rendimento" ? "text-emerald-700" : "text-slate-800"}`}>{item.tipo_movimento === "rendimento" ? "+" : item.tipo_movimento === "despesa" || item.tipo_movimento === "reembolso" ? "−" : ""}{money(Number(item.valor))}</span></div>)}{!movements.length && <EmptyState text="Ainda não existem movimentos. Podes registar um ou importar um extrato." />}</div></section>
           </div>
