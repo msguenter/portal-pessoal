@@ -65,7 +65,7 @@ export default function DataQualityPage() {
         const project: any = projectById.get(projectId);
         if (!project) return;
         found.push({
-          id: `${projectId}-${anchor}-${regra}`,
+          id: `${projectId}-${anchor}-${found.length}`,
           projetoId: projectId,
           codigo: project.codigo || '—',
           projeto: project.designacao || '',
