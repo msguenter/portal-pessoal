@@ -36,7 +36,7 @@ begin
       select p.id, p.fase
       from public.projeto_prazos p
       where p.projeto_id = r.projeto_id
-        and (coalesce(cardinality(r.fases_aplicaveis), 0) = 0 or p.fase = any(r.fases_aplicaveis))
+        -- All legacy work items are carried into every phase by default.
       order by p.ordem
     loop
       if first_phase is null then
