@@ -220,7 +220,7 @@ insert into public.financas_categorias (nome_categoria, nome_subcategoria, tipo_
   ('Bares / Restaurantes', 'Bares / Restaurantes', 'despesa_orcamentada', 250),
   ('Contas Residenciais', 'Contas Residenciais', 'despesa_orcamentada', 110),
   ('Cuidados Pessoais', 'Cuidados Pessoais', 'despesa_orcamentada', 55),
-  ('Farmácia', 'Farmácia', 'despesa_eventual', 10),
+  ('Farmácia', 'Farmácia', 'despesa_eventual', 0),
   ('Moradia', 'Moradia', 'despesa_orcamentada', 969),
   ('Presentes / Doações', 'Presentes / Doações', 'despesa_orcamentada', 20),
   ('Super', 'Super', 'despesa_orcamentada', 400),
