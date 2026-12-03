@@ -12,7 +12,6 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { COM_QUEM_ESTA_OPCOES, FASES_PADRAO } from '@/lib/projetos/constants';
-import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 
 interface ProjetosChartsProps {
   projetos: any[];
@@ -148,7 +147,6 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
         </div>
       </div>
 
-      <ProjetosAttentionPanel projetos={projetos} />
 
       {/* Grelha Desktop 3 Colunas */}
       <div className="grid grid-cols-3 gap-4">
