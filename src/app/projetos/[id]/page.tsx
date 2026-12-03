@@ -186,15 +186,9 @@ export default function ProjetoDetalhePage() {
       </div>
 
       <div className="flex flex-wrap border-b border-slate-200 gap-6 text-sm font-medium">
-        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>
-          01 • Identificação & Requerente / DO
-        </button>
-        <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>
-          02 • Planeamento e Execução
-        </button>
-        <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>
-          03 • Comunicações ({registos.length})
-        </button>
+        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação & Requerente / DO</button>
+        <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>02 • Planeamento e Execução</button>
+        <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>03 • Comunicações ({registos.length})</button>
       </div>
 
       {tab === 'registos' && (
@@ -541,76 +535,7 @@ export default function ProjetoDetalhePage() {
         </div>
       )}
 
-      {tab === 'trabalhos' && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <div className="px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-900">
-            04 • Trabalhos Envolvidos (Marcação das Especialidades Necessárias)
-          </div>
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-slate-600 font-semibold">
-              <tr>
-                <th className="px-4 py-3 text-center w-16">Incluir</th>
-                <th className="px-4 py-3 text-left">Especialidade</th>
-                <th className="px-4 py-3 text-left">Estado</th>
-                <th className="px-4 py-3 text-left">Responsável Equipa</th>
-                <th className="px-4 py-3 text-left">Prazo Específico</th>
-                <th className="px-4 py-3 text-left">Notas</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {especialidades.map((esp) => (
-                <tr key={esp.id} className={esp.aplicavel ? '' : 'bg-slate-50/70 opacity-60'}>
-                  <td className="px-4 py-3 text-center">
-                    <input
-                      type="checkbox"
-                      checked={!!esp.aplicavel}
-                      disabled={isCollaborator}
-                      onChange={(e) => updateEspecialidade(esp.id, { aplicavel: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-300 text-slate-900"
-                    />
-                  </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{esp.especialidade}</td>
-                  <td className="px-4 py-3">
-                    <select
-                      disabled={!esp.aplicavel}
-                      value={esp.estado || 'Pendente'}
-                      onChange={(e) => updateEspecialidade(esp.id, { estado: e.target.value })}
-                      className="px-2 py-1 text-xs rounded border border-slate-300 bg-white"
-                    >
-                      <option value="Pendente">Pendente</option>
-                      <option value="Em curso">Em curso</option>
-                      <option value="Entregue">Entregue</option>
-                    </select>
-                  </td>
-                  <td className="px-4 py-3">
-                    <select
-                      disabled={!esp.aplicavel}
-                      value={esp.tecnico_responsavel || ''}
-                      onChange={(e) => updateEspecialidade(esp.id, { tecnico_responsavel: e.target.value })}
-                      className="px-2 py-1 text-xs rounded border border-slate-300 bg-white w-44"
-                    >
-                      <option value="">Selecionar...</option>
-                      {equipa.map((m) => (
-                        <option key={m.id} value={m.nome}>{m.nome}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="px-4 py-3">
-                    <input
-                      type="date"
-                      disabled={!esp.aplicavel}
-                      value={esp.data_fim || ''}
-                      onChange={(e) => updateEspecialidade(esp.id, { data_fim: e.target.value || null })}
-                      className="px-2 py-1 text-xs rounded border border-slate-300"
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input
-                      disabled={!esp.aplicavel}
-                      placeholder="Observações..."
-                      value={esp.notas || ''}
-                      onChange={(e) => updateEspecialidade(esp.id, { notas: e.target.value })}
-                      className="px-2 py-1 text-xs rounded border border-slate-300 w-      {tab === 'planeamento' && (
+      {tab === 'planeamento' && (
         <ProjetoPlaneamento
           projetoId={id}
           projetoCodigo={projeto.codigo}
