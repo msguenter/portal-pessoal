@@ -17,7 +17,7 @@ type AttentionItem = {
 };
 
 function isDone(value: unknown) {
-  return ['concluida', 'concluído', 'concluido', 'entregue', 'aprovado', 'resolvido'].includes(
+  return ['concluida', 'concluída', 'concluído', 'concluido', 'entregue', 'aprovado', 'resolvido'].includes(
     String(value ?? '').trim().toLowerCase(),
   );
 }
@@ -128,7 +128,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
         const assigned = String(task.responsavel_equipa || '').trim().toLowerCase();
         if (isCollaborator && (!currentName || assigned !== currentName)) continue;
         const days = dateDistance(task.data_fim || null);
-        if (days !== null && days > 7) continue;
+        if (days === null || days > 7) continue;
         if (isCollaborator && !assigned) continue;
 
         const phase = (project.projeto_prazos || []).find((p: any) => p.id === task.fase_id);
