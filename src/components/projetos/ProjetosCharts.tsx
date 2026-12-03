@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { COM_QUEM_ESTA_OPCOES, FASES_PADRAO } from '@/lib/projetos/constants';
+import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 
 interface ProjetosChartsProps {
   projetos: any[];
@@ -32,12 +33,27 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
     }).length;
 
     const totalComAbertas = ativos.reduce((acc, p) => acc + (p.pendentes_count || 0), 0);
+    const projetosEmRisco = ativos.filter((p) => {
+      const prazo = p.entrega_fase_atual ? new Date(`${p.entrega_fase_atual}T00:00:00`) : null;
+      return p.estado === 'Aguarda resposta DO' || Boolean(prazo && prazo < hoje);
+    }).length;
+    const tarefasAtrasadas = ativos.reduce((acc, p) => acc + (p.projeto_tarefas || []).filter((t: any) => {
+      const estado = String(t.estado || '').trim().toLowerCase();
+      if (['concluída', 'concluida', 'entregue', 'aprovado'].includes(estado) || !t.data_fim) return false;
+      return new Date(`${t.data_fim}T00:00:00`) < hoje;
+    }).length, 0);
+    const aprovacoesPendentes = ativos.reduce((acc, p) => acc + (p.projeto_aprovacoes || []).filter((a: any) =>
+      a.aplicavel && !['aprovado', 'concluído', 'concluido'].includes(String(a.estado || '').trim().toLowerCase())
+    ).length, 0);
 
     return {
       totalAtivos: ativos.length,
       aguardaDO,
       atrasados,
       totalComAbertas,
+      projetosEmRisco,
+      tarefasAtrasadas,
+      aprovacoesPendentes,
     };
   }, [projetos]);
 
@@ -101,7 +117,7 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
   return (
     <div className="space-y-4">
       {/* Faixa de KPIs */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-500 uppercase">Projetos Ativos</div>
           <div className="text-2xl font-bold text-slate-900 mt-1">{kpis.totalAtivos}</div>
@@ -118,7 +134,21 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
           <div className="text-xs font-semibold text-slate-500 uppercase">Comunicações Pendentes</div>
           <div className="text-2xl font-bold text-blue-600 mt-1">{kpis.totalComAbertas}</div>
         </div>
+        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="text-xs font-semibold text-slate-500 uppercase">Projetos em Risco</div>
+          <div className="text-2xl font-bold text-rose-600 mt-1">{kpis.projetosEmRisco}</div>
+        </div>
+        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="text-xs font-semibold text-slate-500 uppercase">Tarefas Atrasadas</div>
+          <div className="text-2xl font-bold text-rose-600 mt-1">{kpis.tarefasAtrasadas}</div>
+        </div>
+        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="text-xs font-semibold text-slate-500 uppercase">Aprovações Pendentes</div>
+          <div className="text-2xl font-bold text-amber-600 mt-1">{kpis.aprovacoesPendentes}</div>
+        </div>
       </div>
+
+      <ProjetosAttentionPanel projetos={projetos} />
 
       {/* Grelha Desktop 3 Colunas */}
       <div className="grid grid-cols-3 gap-4">
