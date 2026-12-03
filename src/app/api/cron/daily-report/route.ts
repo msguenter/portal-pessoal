@@ -275,6 +275,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
       continue;
     }
 
+    const tituloRelatorio = tipoEnvio === 'diario' ? 'Relatório Diário de Projetos' : 'Relatório de Projetos';
     let htmlSecaoEquipa = '';
     if (isCoordenador) {
       const outrosMembros = equipaAtiva.filter((m) => m.id !== membro.id);
@@ -302,7 +303,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:720px;margin:0 auto;color:#1e293b;padding:20px;">
         <div style="border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:20px;">
-          <h1 style="margin:0;font-size:20px;color:#0f172a;">ARCOS • Relatório Diário de Projetos</h1>
+          <h1 style="margin:0;font-size:20px;color:#0f172a;">ARCOS • ${tituloRelatorio}</h1>
           <p style="margin:4px 0 0 0;font-size:13px;color:#64748b;text-transform:capitalize;">${dataHojeFmt}</p>
         </div>
 
@@ -324,7 +325,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
     const { error: sendError } = await resend.emails.send({
       from: fromEmail,
       to: membro.email,
-      subject: `[ARCOS] Report Diário • ${minhasPendencias.length} pendência(s) — ${new Date().toLocaleDateString('pt-PT')}`,
+      subject: `[ARCOS] ${tipoEnvio === 'diario' ? 'Relatório Diário' : 'Relatório Avulso'} • ${minhasPendencias.length} pendência(s) — ${new Date().toLocaleDateString('pt-PT')}`,
       html,
     });
 
