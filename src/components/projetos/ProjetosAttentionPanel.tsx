@@ -120,6 +120,22 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
         });
       }
 
+      for (const blocker of project.projeto_bloqueios_decisoes || []) {
+        if (['Resolvido', 'Cancelado'].includes(blocker.estado)) continue;
+        const days = dateDistance(blocker.data_limite || null);
+        result.push({
+          id: `blocker-${blocker.id}`,
+          projetoId: project.id,
+          codigo: project.codigo,
+          designacao: project.designacao,
+          titulo: `${blocker.tipo === 'decisao' ? 'Decisão pendente' : 'Bloqueio'}: ${blocker.titulo}`,
+          detalhe: `${blocker.responsavel ? `Responsável: ${blocker.responsavel}` : 'Sem responsável'} · ${blocker.estado}`,
+          data: blocker.data_limite || null,
+          prioridade: days !== null && days < 0 ? 'critica' : 'atencao',
+          tipo: blocker.tipo === 'decisao' ? 'Decisão' : 'Bloqueio',
+        });
+      }
+
       for (const task of project.projeto_tarefas || []) {
         if (isDone(task.estado)) continue;
         const assigned = String(task.responsavel_equipa || '').trim().toLowerCase();
@@ -203,6 +219,9 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
         const openCommunications = (project.projeto_registos || []).filter((communication: any) =>
           !communication.data_resolucao
         ).length;
+        const openBlockers = (project.projeto_bloqueios_decisoes || []).filter((item: any) =>
+          !['Resolvido', 'Cancelado'].includes(item.estado)
+        ).length;
 
         let level: 'critico' | 'atencao' | 'normal' = 'normal';
         const reasons: string[] = [];
@@ -214,6 +233,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
           if (phaseDays !== null && phaseDays <= 7) reasons.push('Prazo da fase próximo');
           if (pendingApprovals > 0) reasons.push(`${pendingApprovals} aprovação(ões) pendente(s)`);
           if (openCommunications > 0) reasons.push(`${openCommunications} comunicação(ões) aberta(s)`);
+          if (openBlockers > 0) reasons.push(`${openBlockers} bloqueio(s)/decisão(ões) em aberto`);
           if (reasons.length > 0) level = 'atencao';
         }
 
