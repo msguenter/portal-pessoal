@@ -41,7 +41,7 @@ export default function ProjetoPlaneamento({
       supabase.from('projeto_especialidades').select('*').eq('projeto_id', projetoId).order('ordem'),
       supabase.from('projeto_aprovacoes').select('*').eq('projeto_id', projetoId).order('ordem'),
       supabase.from('projeto_tarefas').select('*').eq('projeto_id', projetoId).order('ordem'),
-      supabase.from('projeto_contactos_externos').select('*').eq('ativo', true).order('nome'),
+      supabase.from('projeto_contactos_externos').select('*').order('nome'),
       supabase.from('projeto_prazos').select('*').eq('projeto_id', projetoId).order('ordem'),
     ]);
     setTrabalhos(esp ?? []);
@@ -177,7 +177,7 @@ export default function ProjetoPlaneamento({
 
   const responsavelOptions = [
     ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa` })),
-    ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email} · Externo` })),
+    ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email}${c.ativo ? ' · Externo' : ' · Inativo'}`, disabled: !c.ativo })),
   ];
   const responsavelValue = (interno: string | null, externo: string | null) =>
     externo ? `ext:${externo}` : interno ? `int:${interno}` : '';
@@ -247,7 +247,7 @@ export default function ProjetoPlaneamento({
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
                       onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
-                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={'disabled' in o && o.disabled}>{o.label}</option>)}
                     </select>
                   </label>
                   <label className="text-xs">Prazo contratual (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prazo_contrato_dias ?? ''} onChange={(e) => atualizarFase(p.id, { prazo_contrato_dias: e.target.value === '' ? null : Number(e.target.value) })}/></label>
@@ -282,7 +282,7 @@ export default function ProjetoPlaneamento({
                           <div className="font-semibold text-xs">Tarefas</div>
                           {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
                             <div key={t.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end bg-white border border-slate-200 p-2 rounded">
-                              <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
+                              <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/><span className="mt-1 block">{renderSummaryMeta(t.data_fim, isCompleteState(t.estado) ? 100 : 0)}</span></label>
                               <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
                               <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa') as Partial<Task>)}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
                               {!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar tarefa</button>}
@@ -345,7 +345,7 @@ export default function ProjetoPlaneamento({
       {!isCollaborator && <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="font-bold text-sm">Email individual a contacto externo</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <label className="text-sm">Contacto<select className={inputClass} value={emailContactoId} onChange={(e) => setEmailContactoId(e.target.value)}><option value="">Selecionar contacto...</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {c.email}</option>)}</select></label>
+          <label className="text-sm">Contacto<select className={inputClass} value={emailContactoId} onChange={(e) => setEmailContactoId(e.target.value)}><option value="">Selecionar contacto...</option>{contactos.filter((c) => c.ativo).map((c) => <option key={c.id} value={c.id}>{c.nome} · {c.email}</option>)}</select></label>
           <label className="text-sm">Mensagem adicional<textarea className={inputClass} rows={3} value={mensagemEmail} onChange={(e) => setMensagemEmail(e.target.value)} placeholder="Escreve uma mensagem opcional para acompanhar o resumo automático."/></label>
         </div>
         {emailContactoId && (tarefasContacto.length ? resumoTarefasHtmlPreview() : <p className="text-xs text-amber-700">Este contacto não tem tarefas atribuídas neste projeto.</p>)}
