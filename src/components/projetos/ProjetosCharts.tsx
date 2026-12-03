@@ -34,7 +34,18 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
     const totalComAbertas = ativos.reduce((acc, p) => acc + (p.pendentes_count || 0), 0);
     const projetosEmRisco = ativos.filter((p) => {
       const prazo = p.entrega_fase_atual ? new Date(`${p.entrega_fase_atual}T00:00:00`) : null;
-      return p.estado === 'Aguarda resposta DO' || Boolean(prazo && prazo < hoje);
+      const prazoProximo = Boolean(prazo && prazo >= hoje && prazo.getTime() - hoje.getTime() <= 7 * 86400000);
+      const tarefaAtrasada = (p.projeto_tarefas || []).some((t: any) => {
+        const estado = String(t.estado || '').trim().toLowerCase();
+        if (['concluída', 'concluida', 'concluído', 'concluido', 'entregue', 'aprovado'].includes(estado) || !t.data_fim) return false;
+        return new Date(`${t.data_fim}T00:00:00`) < hoje;
+      });
+      const aprovacaoPendente = (p.projeto_aprovacoes || []).some((a: any) =>
+        a.aplicavel && !['aprovado', 'concluído', 'concluido'].includes(String(a.estado || '').trim().toLowerCase())
+      );
+      const comunicacaoPendente = (p.projeto_registos || []).some((r: any) => !r.data_resolucao);
+      return p.estado === 'Aguarda resposta DO' || Boolean(prazo && prazo < hoje) ||
+        prazoProximo || tarefaAtrasada || aprovacaoPendente || comunicacaoPendente;
     }).length;
     const tarefasAtrasadas = ativos.reduce((acc, p) => acc + (p.projeto_tarefas || []).filter((t: any) => {
       const estado = String(t.estado || '').trim().toLowerCase();
