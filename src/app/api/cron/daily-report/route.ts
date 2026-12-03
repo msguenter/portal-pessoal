@@ -112,7 +112,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
   // 1. Carregar equipa ativa e projetos não concluídos
   const campoPreferencia = tipoEnvio === 'diario' ? 'enviar_mail_diario' : 'enviar_mail_avulso';
   const [{ data: membros, error: errEq }, { data: projetos, error: errPr }, { data: contactos, error: errContactos }] = await Promise.all([
-    supabase.from('equipa').select('*').eq('ativo', true).eq(campoPreferencia, true).order('nome'),
+    supabase.from('equipa').select('*').eq('ativo', true).order('nome'),
     supabase
       .from('projetos')
       .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_aprovacoes(*), projeto_tarefas(*), projeto_registos(*)')
@@ -125,10 +125,11 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
   if (errContactos) throw errContactos;
 
   const equipaAtiva = membros || [];
+  const destinatariosInternos = equipaAtiva.filter((m: any) => m[campoPreferencia] === true);
   const contactosAtivos = contactos || [];
   const projetosAtivos = projetos || [];
 
-  if (equipaAtiva.length === 0 && contactosAtivos.length === 0) {
+  if (destinatariosInternos.length === 0 && contactosAtivos.length === 0) {
     return { enviados: 0, detalhes: ['Não há pessoas com esta preferência de envio ativa.'] };
   }
 
@@ -264,7 +265,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
   const logs: string[] = [];
   let enviados = 0;
 
-  for (const membro of equipaAtiva) {
+  for (const membro of destinatariosInternos) {
     const minhasPendencias = pendenciasPorPessoa[membro.nome.trim().toLowerCase()] || [];
     const isCoordenador = membro.papel === 'coordenador';
 
