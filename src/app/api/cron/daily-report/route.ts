@@ -188,6 +188,26 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
       }
     }
 
+    // D) Tarefas atribuídas a membros internos da equipa
+    for (const task of proj.projeto_tarefas || []) {
+      if (['concluída', 'concluida', 'entregue', 'aprovado'].includes(String(task.estado || '').trim().toLowerCase())) continue;
+      const resp = String(task.responsavel_equipa || '').trim().toLowerCase();
+      if (!resp || !pendenciasPorPessoa[resp]) continue;
+      const work = (proj.projeto_especialidades || []).find((x: any) => x.id === task.especialidade_id);
+      const approval = (proj.projeto_aprovacoes || []).find((x: any) => x.id === task.aprovacao_id);
+      const phase = (proj.projeto_prazos || []).find((x: any) => x.id === task.fase_id);
+      pendenciasPorPessoa[resp].push({
+        projetoId: proj.id,
+        projetoCodigo: proj.codigo,
+        projetoDesignacao: proj.designacao,
+        tipo: 'Especialidade',
+        titulo: task.nome,
+        detalhe: `Tarefa: ${work?.especialidade || approval?.nome || 'Item do projeto'} • Estado: ${task.estado || 'Pendente'} • Fase: ${phase?.fase || proj.fase_atual}`,
+        prazo: task.data_fim || null,
+        diasRestantes: calcularDiasRestantes(task.data_fim || null),
+      });
+    }
+
     // C) Registos / Comunicações abertas atribuídas a alguém da equipa
     for (const reg of proj.projeto_registos || []) {
       if (reg.data_resolucao) continue;
