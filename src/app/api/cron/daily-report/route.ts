@@ -100,7 +100,7 @@ function renderTabelaPendencias(itens: PendenciaItem[], baseUrl: string): string
     </table>`;
 }
 
-async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: string) {
+async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'avulso' = 'diario') {
   if (!process.env.RESEND_API_KEY) {
     throw new Error('Variável RESEND_API_KEY não configurada no servidor.');
   }
@@ -110,22 +110,26 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
   const fromEmail = process.env.RESEND_FROM_EMAIL || 'ARCOS Projetos <onboarding@resend.dev>';
 
   // 1. Carregar equipa ativa e projetos não concluídos
-  const [{ data: membros, error: errEq }, { data: projetos, error: errPr }] = await Promise.all([
-    supabase.from('equipa').select('*').eq('ativo', true).order('nome'),
+  const campoPreferencia = tipoEnvio === 'diario' ? 'enviar_mail_diario' : 'enviar_mail_avulso';
+  const [{ data: membros, error: errEq }, { data: projetos, error: errPr }, { data: contactos, error: errContactos }] = await Promise.all([
+    supabase.from('equipa').select('*').eq('ativo', true).eq(campoPreferencia, true).order('nome'),
     supabase
       .from('projetos')
-      .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_registos(*)')
+      .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_aprovacoes(*), projeto_tarefas(*), projeto_registos(*)')
       .neq('estado', 'Concluído'),
+    supabase.from('projeto_contactos_externos').select('*').eq('ativo', true).eq(campoPreferencia, true).order('nome'),
   ]);
 
   if (errEq) throw errEq;
   if (errPr) throw errPr;
+  if (errContactos) throw errContactos;
 
   const equipaAtiva = membros || [];
+  const contactosAtivos = contactos || [];
   const projetosAtivos = projetos || [];
 
-  if (equipaAtiva.length === 0) {
-    return { enviados: 0, detalhes: ['Nenhum membro ativo cadastrado na tabela equipa.'] };
+  if (equipaAtiva.length === 0 && contactosAtivos.length === 0) {
+    return { enviados: 0, detalhes: ['Não há pessoas com esta preferência de envio ativa.'] };
   }
 
   // 2. Mapear pendências por nome do membro
@@ -215,10 +219,6 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
   let enviados = 0;
 
   for (const membro of equipaAtiva) {
-    if (filtroEmailUnico && membro.email.toLowerCase() !== filtroEmailUnico.toLowerCase()) {
-      continue;
-    }
-
     const minhasPendencias = pendenciasPorPessoa[membro.nome.toLowerCase()] || [];
     const isCoordenador = membro.papel === 'coordenador';
 
@@ -289,6 +289,75 @@ async function executarEnvioRelatorios(baseUrl: string, filtroEmailUnico?: strin
     }
   }
 
+
+  // 4. Contactos externos: enviar apenas o resumo das fases, trabalhos e tarefas
+  // que lhes estão efetivamente atribuídos.
+  for (const contacto of contactosAtivos) {
+    const linhas: string[] = [];
+    for (const proj of projetosAtivos) {
+      const tasks = proj.projeto_tarefas || [];
+      const phases = proj.projeto_prazos || [];
+      const works = proj.projeto_especialidades || [];
+      const approvals = proj.projeto_aprovacoes || [];
+      const taskIdsIncluidos = new Set<string>();
+
+      for (const task of tasks) {
+        const work = works.find((x: any) => x.id === task.especialidade_id);
+        const approval = approvals.find((x: any) => x.id === task.aprovacao_id);
+        const parent = work || approval;
+        const assignedToContact = task.contacto_externo_id === contacto.id ||
+          parent?.contacto_externo_id === contacto.id;
+        if (!assignedToContact) continue;
+        taskIdsIncluidos.add(task.id);
+        const phase = phases.find((x: any) => x.id === task.fase_id);
+        const parentName = work?.especialidade || approval?.nome || 'Item do projeto';
+        linhas.push(`<tr>
+          <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}<br><span style="color:#64748b">${escapeHtml(phase?.fase || 'Fase')}</span></td>
+          <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(parentName)}<br><strong>${escapeHtml(task.nome)}</strong></td>
+          <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(task.estado || 'Pendente')}</td>
+          <td style="padding:9px;border-bottom:1px solid #e2e8f0;white-space:nowrap">${escapeHtml(task.data_fim || 'Por definir')}</td>
+        </tr>`);
+      }
+
+      // Também incluir atribuições feitas diretamente a uma fase, trabalho ou aprovação,
+      // mesmo quando ainda não existem tarefas associadas.
+      for (const phase of phases.filter((x: any) => x.contacto_externo_id === contacto.id)) {
+        linhas.push(`<tr><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">Fase: ${escapeHtml(phase.fase)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">Atribuído</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(phase.data_fim || 'Por definir')}</td></tr>`);
+      }
+      for (const work of works.filter((x: any) => x.contacto_externo_id === contacto.id)) {
+        const childTasks = tasks.filter((t: any) => t.especialidade_id === work.id);
+        if (childTasks.length === 0) linhas.push(`<tr><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">Trabalho: ${escapeHtml(work.especialidade)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(work.estado || 'Pendente')}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(work.data_fim || 'Por definir')}</td></tr>`);
+      }
+      for (const approval of approvals.filter((x: any) => x.contacto_externo_id === contacto.id)) {
+        const childTasks = tasks.filter((t: any) => t.aprovacao_id === approval.id);
+        if (childTasks.length === 0) linhas.push(`<tr><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">Aprovação: ${escapeHtml(approval.nome)}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(approval.estado || 'Pendente')}</td><td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(approval.data_aprovacao || 'Por definir')}</td></tr>`);
+      }
+    }
+
+    if (linhas.length === 0) {
+      logs.push(`${contacto.nome} (${contacto.email}): sem atribuições, email ignorado.`);
+      continue;
+    }
+
+    const html = `<div style="font-family:Arial,sans-serif;max-width:760px;margin:auto;color:#0f172a">
+      <h2>ARCOS • Relatório de Projetos</h2>
+      <p>Olá ${escapeHtml(contacto.nome)}, segue o resumo das tuas atribuições nos projetos ativos.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+        <thead><tr style="background:#f1f5f9"><th style="padding:9px">Projeto / Fase</th><th style="padding:9px">Trabalho / Tarefa</th><th style="padding:9px">Estado</th><th style="padding:9px">Fim</th></tr></thead>
+        <tbody>${linhas.join('')}</tbody>
+      </table>
+      <p style="margin-top:24px;color:#64748b;font-size:12px">Mensagem enviada através do Portal Pessoal • ARCOS Projetos</p>
+    </div>`;
+    const { error: sendError } = await resend.emails.send({
+      from: fromEmail,
+      to: contacto.email,
+      subject: tipoEnvio === 'diario' ? '[ARCOS] Relatório Diário de Projetos' : '[ARCOS] Relatório de Projetos',
+      html,
+    });
+    if (sendError) logs.push(`Erro ao enviar para ${contacto.email}: ${sendError.message}`);
+    else { enviados++; logs.push(`Enviado para ${contacto.nome} (${contacto.email})`); }
+  }
+
   return { enviados, detalhes: logs };
 }
 
@@ -335,11 +404,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Apenas o Administrador pode executar o relatório manualmente.' }, { status: 403 });
     }
 
-    const body = await req.json().catch(() => ({}));
-    const filtroEmail =
-      typeof body?.emailUnico === 'string' ? body.emailUnico.trim().slice(0, 254) : undefined;
+    await req.json().catch(() => ({}));
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
-    const result = await executarEnvioRelatorios(baseUrl, filtroEmail || undefined);
+    const result = await executarEnvioRelatorios(baseUrl, 'avulso');
     return NextResponse.json({ ok: true, ...result });
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
