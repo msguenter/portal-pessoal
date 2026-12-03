@@ -144,7 +144,7 @@ export default function FinancasManager() {
     return { salary, benefits, income: salary + benefits, expenses: Math.max(0, expenses - refunds), result: salary + benefits - expenses + refunds };
   }, [selectedMonth]);
 
-  const budgets = useMemo(() => categories.filter((item) => item.nome_subcategoria === item.nome_categoria && Number(item.limite_mensal) > 0)
+  const budgets = useMemo(() => categories.filter((item) => item.tipo_categoria === "despesa_orcamentada" && item.nome_subcategoria === item.nome_categoria && Number(item.limite_mensal) > 0)
     .map((category) => {
       const spent = selectedMonth.reduce((sum, item) => {
         if (item.categoria?.nome_categoria !== category.nome_categoria) return sum;
@@ -224,17 +224,25 @@ export default function FinancasManager() {
         const date = parseDate(get(row, ["data lanc.", "data lanc", "data", "date", "transaction date", "data movimento"]));
         const valueDate = parseDate(get(row, ["data valor", "value date"]));
         const description = String(get(row, ["descricao", "descrição", "description", "detalhe", "memo", "movimento"]) ?? "").trim();
-        const signedValue = parseAmount(get(row, ["valor com sinal", "amount", "montante"])) ?? parseAmount(get(row, ["valor extrato", "valor", "debit", "credito"]));
+        const signedCell = parseAmount(get(row, ["valor com sinal", "amount", "montante"]));
+        const plainCell = parseAmount(get(row, ["valor extrato", "valor", "value"]));
+        const debitCell = parseAmount(get(row, ["debit", "debito", "débito"]));
+        const creditCell = parseAmount(get(row, ["credit", "credito", "crédito"]));
+        const signedValue = signedCell ?? (plainCell !== null && plainCell !== 0 ? plainCell : null)
+          ?? (debitCell !== null && debitCell !== 0 ? -Math.abs(debitCell) : null)
+          ?? (creditCell !== null && creditCell !== 0 ? Math.abs(creditCell) : null);
         if (!date || !description || signedValue === null || normalize(description).includes("saldo anterior")) continue;
         const categoryName = String(get(row, ["sub-categoria", "subcategoria", "categoria", "category"]) ?? "").trim();
         const category = categories.find((item) => normalize(item.nome_subcategoria) === normalize(categoryName))
           ?? categories.find((item) => normalize(item.nome_categoria) === normalize(categoryName) && item.nome_subcategoria === item.nome_categoria);
         const flow = String(get(row, ["fluxo", "tipo", "type"]) ?? "");
-        const type = categoryTypeForMovement(signedValue, flow, category, description);
-        if (type === "ignorar") continue;
         const fileAccount = String(get(row, ["conta", "account", "cartao", "cartão"]) ?? "").trim();
         const matchedAccount = accounts.find((item) => normalize(item.nome) === normalize(fileAccount));
         const accountId = matchedAccount?.id || defaultImportAccount;
+        const accountKind = matchedAccount?.tipo ?? accounts.find((item) => item.id === accountId)?.tipo;
+        let type = categoryTypeForMovement(signedValue, flow, category, description);
+        if (!category && (accountKind === "cartao_credito" || accountKind === "cartao_refeicao") && type === "rendimento") type = "despesa";
+        if (type === "ignorar") continue;
         const rule = rules.find((item) => normalize(description).includes(normalize(item.padrao)));
         const base = [date, Math.abs(signedValue).toFixed(2), normalize(description)].join("|");
         const occurrence = occurrences.get(base) ?? 0; occurrences.set(base, occurrence + 1);
@@ -307,6 +315,7 @@ export default function FinancasManager() {
             <SummaryCard title="Despesas reais" value={money(totals.expenses)} detail="Orçamentadas e eventuais, líquidas de reembolsos" icon={<TrendingDown className="h-5 w-5" />} />
             <SummaryCard title="Resultado familiar" value={money(totals.result)} detail="Rendimentos + benefícios − despesas" icon={<TrendingUp className="h-5 w-5" />} positive={totals.result >= 0} />
           </div>
+          <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">Transferências entre contas e investimentos ficam registados no histórico, mas não entram no total de despesas. O carregamento do cartão refeição conta como benefício; as compras com esse cartão contam como despesas.</p>
           <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold text-slate-900">Orçamento por categoria</h2><p className="text-sm text-slate-500">Despesas do mês face aos limites mensais.</p></div><Wallet className="h-5 w-5 text-slate-400" /></div>
@@ -348,7 +357,7 @@ function MovementForm(props: {
   availableCategories: Category[]; saving: boolean; onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
   return <form onSubmit={props.onSubmit} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center gap-2"><Plus className="h-5 w-5 text-emerald-700" /><h2 className="font-semibold text-slate-900">Novo movimento</h2></div><div className="grid gap-3 sm:grid-cols-2">
-    <Field label="Tipo"><select value={props.type} onChange={(event) => props.setType(event.target.value)} className="field"><option value="despesa">Despesa</option><option value="rendimento">Rendimento / benefício</option><option value="transferencia">Transferência</option><option value="investimento">Investimento</option><option value="reembolso">Reembolso</option></select></Field>
+    <Field label="Tipo"><select value={props.type} onChange={(event) => { props.setType(event.target.value); props.setCategory(""); }} className="field"><option value="despesa">Despesa</option><option value="rendimento">Rendimento / benefício</option><option value="transferencia">Transferência</option><option value="investimento">Investimento</option><option value="reembolso">Reembolso</option></select></Field>
     <Field label="Data"><input required type="date" value={props.date} onChange={(event) => props.setDate(event.target.value)} className="field" /></Field>
     <Field label="Descrição"><input required value={props.description} onChange={(event) => props.setDescription(event.target.value)} placeholder="Ex.: Supermercado" className="field" /></Field>
     <Field label="Valor (€)"><input required inputMode="decimal" value={props.amount} onChange={(event) => props.setAmount(event.target.value)} placeholder="0,00" className="field" /></Field>
