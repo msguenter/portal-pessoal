@@ -139,7 +139,7 @@ export default function FinancasManager() {
     for (const item of selectedMonth) {
       if (item.tipo_movimento === "rendimento") {
         if (item.categoria?.tipo_categoria === "beneficio") benefits += Number(item.valor);
-        else salary += Number(item.valor);
+        else if (item.categoria?.tipo_categoria === "rendimento_monetario") salary += Number(item.valor);
       }
       if (item.tipo_movimento === "despesa") expenses += Number(item.valor);
       if (item.tipo_movimento === "reembolso") refunds += Number(item.valor);
@@ -218,11 +218,7 @@ export default function FinancasManager() {
     try {
       const workbook = XLSX.read(await fileToRead.arrayBuffer(), { type: "array", cellDates: true });
       setSheetNames(workbook.SheetNames);
-      const selectedAccountType = accounts.find((item) => item.id === defaultImportAccount)?.tipo;
-      const mealSheet = workbook.SheetNames.find((name) => normalize(name).includes("refeicao"));
-      const defaultSheet = selectedAccountType === "cartao_refeicao" && mealSheet
-        ? mealSheet
-        : workbook.SheetNames.includes("ContaCorrente") ? "ContaCorrente" : workbook.SheetNames[0];
+      const defaultSheet = workbook.SheetNames.includes("ContaCorrente") ? "ContaCorrente" : workbook.SheetNames[0];
       const sheetName = sheetOverride || defaultSheet;
       setSelectedSheet(sheetName);
       const sheet = workbook.Sheets[sheetName];
@@ -250,6 +246,7 @@ export default function FinancasManager() {
         const flow = String(get(row, ["fluxo", "tipo", "type"]) ?? "");
         const fileAccount = String(get(row, ["conta", "account", "cartao", "cartão"]) ?? "").trim();
         const matchedAccount = accounts.find((item) => normalize(item.nome) === normalize(fileAccount));
+        if (defaultImportAccount && matchedAccount && matchedAccount.id !== defaultImportAccount) continue;
         const accountId = matchedAccount?.id || defaultImportAccount;
         const accountKind = matchedAccount?.tipo ?? accounts.find((item) => item.id === accountId)?.tipo;
         let type = categoryTypeForMovement(signedValue, flow, category, description);
