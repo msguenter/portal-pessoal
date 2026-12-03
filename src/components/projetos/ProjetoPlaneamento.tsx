@@ -86,20 +86,22 @@ export default function ProjetoPlaneamento({
     if (error) setErro(error.message);
   }
 
-  async function adicionarTrabalho() {
-    if (!novoTrabalho.trim() || !fase) return;
+  async function adicionarTrabalho(faseId?: string) {
+    const faseDestino = prazos.find((p) => p.id === (faseId || fase?.id));
+    if (!novoTrabalho.trim() || !faseDestino) return;
     const { error } = await supabase.from('projeto_especialidades').insert({
-      projeto_id: projetoId, fase_id: fase.id, ordem: trabalhosFase.length + 1,
+      projeto_id: projetoId, fase_id: faseDestino.id, ordem: trabalhos.filter((x) => x.fase_id === faseDestino.id).length + 1,
       especialidade: novoTrabalho.trim(), aplicavel: true, estado: 'Pendente',
-      fases_aplicaveis: [fase.fase],
+      fases_aplicaveis: [faseDestino.fase],
     });
     if (error) setErro(error.message); else { setNovoTrabalho(''); await carregar(); }
   }
 
-  async function adicionarAprovacao() {
-    if (!novaAprovacao.trim() || !fase) return;
+  async function adicionarAprovacao(faseId?: string) {
+    const faseDestino = prazos.find((p) => p.id === (faseId || fase?.id));
+    if (!novaAprovacao.trim() || !faseDestino) return;
     const { error } = await supabase.from('projeto_aprovacoes').insert({
-      projeto_id: projetoId, fase_id: fase.id, ordem: aprovacoesFase.length + 1,
+      projeto_id: projetoId, fase_id: faseDestino.id, ordem: aprovacoes.filter((x) => x.fase_id === faseDestino.id).length + 1,
       nome: novaAprovacao.trim(), aplicavel: true, estado: 'Pendente',
     });
     if (error) setErro(error.message); else { setNovaAprovacao(''); await carregar(); }
@@ -216,7 +218,7 @@ export default function ProjetoPlaneamento({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Trabalhos Envolvidos</h4>
-                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(); }}>Adicionar</button></div>}
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(p.id); }}>Adicionar</button></div>}
                   </div>
                   {phaseWorks.map((item) => (
                     <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-blue-200 rounded-r-lg border-y border-r border-slate-200">
@@ -241,7 +243,7 @@ export default function ProjetoPlaneamento({
                             <div key={t.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end bg-white border border-slate-200 p-2 rounded">
                               <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
                               <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
-                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa') as Partial<Task>)}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
                               {!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar tarefa</button>}
                               <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
                               <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
@@ -257,7 +259,7 @@ export default function ProjetoPlaneamento({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Aprovações & Entidades Externas</h4>
-                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={faseAtiva === p.id ? novaAprovacao : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarAprovacao(); }}>Adicionar</button></div>}
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={faseAtiva === p.id ? novaAprovacao : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarAprovacao(p.id); }}>Adicionar</button></div>}
                   </div>
                   {phaseApprovals.map((item) => (
                     <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-amber-200 rounded-r-lg border-y border-r border-slate-200">
