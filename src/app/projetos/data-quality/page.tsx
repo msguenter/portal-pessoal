@@ -25,7 +25,6 @@ const needsDates = (state: unknown) => IN_PROGRESS.includes(normalized(state)) |
 
 export default function DataQualityPage() {
   const router = useRouter();
-  const [role, setRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [category, setCategory] = useState('Todas');
@@ -43,7 +42,6 @@ export default function DataQualityPage() {
         router.replace('/projetos');
         return;
       }
-      setRole(profile.role);
       const { data: projects, error: projectError } = await supabase
         .from('projetos')
         .select('id, codigo, designacao, estado, fase_atual, coordenador, data_inicio, data_fim')
