@@ -40,7 +40,11 @@ export default function ProjetoDetalhePage() {
   });
 
   useEffect(() => {
-    if (id) loadAll();
+    if (id) {
+      loadAll();
+      const requestedTab = new URLSearchParams(window.location.search).get('tab');
+      if (requestedTab === 'planeamento') setTab('planeamento');
+    }
   }, [id]);
 
   async function loadAll() {
