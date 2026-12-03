@@ -5,3 +5,18 @@ body {
   color: #0f172a;
   -webkit-tap-highlight-color: transparent;
 }
+
+.field {
+  width: 100%;
+  border: 1px solid rgb(203 213 225);
+  border-radius: 0.5rem;
+  background: white;
+  padding: 0.625rem 0.75rem;
+  color: rgb(15 23 42);
+  font-size: 0.875rem;
+}
+.field:focus {
+  outline: 2px solid transparent;
+  border-color: rgb(5 150 105);
+  box-shadow: 0 0 0 2px rgb(16 185 129 / 15%);
+}
