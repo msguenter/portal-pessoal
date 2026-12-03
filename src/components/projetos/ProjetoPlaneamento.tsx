@@ -112,11 +112,11 @@ export default function ProjetoPlaneamento({
     if (error) setErro(error.message); else await carregar();
   }
 
-  async function adicionarTarefa(tipo: 'trabalho' | 'aprovacao', parentId: string) {
+  async function adicionarTarefa(tipo: 'trabalho' | 'aprovacao', parentId: string, faseId?: string) {
     const nome = (novasTarefas[parentId] || '').trim();
     if (!nome || !fase) return;
     const payload = {
-      projeto_id: projetoId, fase_id: fase.id,
+      projeto_id: projetoId, fase_id: faseId || fase.id,
       especialidade_id: tipo === 'trabalho' ? parentId : null,
       aprovacao_id: tipo === 'aprovacao' ? parentId : null,
       nome, estado: 'Pendente', ordem: tarefas.filter((t) => t.especialidade_id === parentId || t.aprovacao_id === parentId).length + 1,
@@ -169,118 +169,135 @@ export default function ProjetoPlaneamento({
 
   function resumoTarefasHtmlPreview() {
     if (!contactoEmail) return null;
-    return (
-      <div className="mt-3 rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
-        <p><strong>Assunto:</strong> Projeto {projetoCodigo} · {projetoDesignacao} • Tarefas atribuídas – {contactoEmail.nome}</p>
-        <p className="font-semibold">Resumo automático das tarefas ({tarefasContacto.length})</p>
-        {tarefasContacto.map((task) => {
-          const trabalho = trabalhos.find((x) => x.id === task.especialidade_id);
-          const aprov = aprovacoes.find((x) => x.id === task.aprovacao_id);
-          return <div key={task.id} className="border-t border-slate-200 pt-2">
-            <strong>{prazos.find((p) => p.id === task.fase_id)?.fase || 'Fase'} · {trabalho?.especialidade || aprov?.nome || 'Item do projeto'}</strong> — {task.nome}
-            <div>Estado: {task.estado} • Início: {task.data_inicio || 'Por definir'} • Fim: {task.data_fim || 'Por definir'}</div>
-          </div>;
-        })}
-        {mensagemEmail && <p className="whitespace-pre-wrap border-t border-slate-200 pt-2"><strong>Mensagem adicional:</strong> {mensagemEmail}</p>}
-      </div>
-    );
-  }
+    const responsavelOptions = [
+    ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa` })),
+    ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email} · Externo` })),
+  ];
+  const responsavelValue = (interno: string | null, externo: string | null) =>
+    externo ? `ext:${externo}` : interno ? `int:${interno}` : '';
+  const responsavelPatch = (value: string, internoField: string) => ({
+    [internoField]: value.startsWith('int:') ? value.slice(4) : null,
+    contacto_externo_id: value.startsWith('ext:') ? value.slice(4) : null,
+  });
 
   return (
     <div className="space-y-5">
       {erro && <div className="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{erro}</div>}
-      <div className="flex flex-wrap gap-2">
-        {prazos.map((p) => <button key={p.id} onClick={() => setFaseAtiva(p.id)}
-          className={`${fase?.id === p.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200'} px-3 py-2 rounded-lg text-sm font-medium`}>
-          {p.fase}
-        </button>)}
-      </div>
-
       <ProjetoFasesGantt prazos={prazos} />
-      {fase && <section className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-        <div className="px-4 py-3 border-b border-slate-200 font-bold text-sm">03 • Fases do Projeto & Prazos Contratuais (Dias Corridos)</div>
-        <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-          <label>Responsável interno
-            <select className={inputClass} value={fase.tecnico_responsavel || ''} disabled={isCollaborator} onChange={(e) => atualizarFase(fase.id, { tecnico_responsavel: e.target.value || null, contacto_externo_id: null })}>
-              <option value="">Selecionar equipa...</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}
-            </select>
-          </label>
-          <label>Responsável externo
-            <select className={inputClass} value={fase.contacto_externo_id || ''} disabled={isCollaborator} onChange={(e) => atualizarFase(fase.id, { contacto_externo_id: e.target.value || null, tecnico_responsavel: null })}>
-              <option value="">Nenhum</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {c.empresa || c.email}</option>)}
-            </select>
-          </label>
-          <label>Prazo contratual (dias)
-            <input className={inputClass} type="number" disabled={isCollaborator} value={fase.prazo_contrato_dias ?? ''} onChange={(e) => atualizarFase(fase.id, { prazo_contrato_dias: e.target.value === '' ? null : Number(e.target.value) })}/>
-          </label>
-          <label>Prorrogação (dias)<input className={inputClass} type="number" value={fase.prorrogacao_dias ?? 0} onChange={(e) => atualizarFase(fase.id, { prorrogacao_dias: Number(e.target.value) || 0 })}/></label>
-          <label>Data de início<input className={inputClass} type="date" value={fase.data_inicio || ''} onChange={(e) => atualizarFase(fase.id, { data_inicio: e.target.value || null })}/></label>
-          <label>Data de fim / entrega<input className={inputClass} type="date" value={fase.data_fim || ''} onChange={(e) => atualizarFase(fase.id, { data_fim: e.target.value || null })}/></label>
+      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+        <div>
+          <h3 className="font-bold text-sm">Planeamento do projeto</h3>
+          <p className="text-xs text-slate-500 mt-1">Expande cada fase, depois um trabalho ou aprovação, para consultar e gerir as respetivas tarefas.</p>
         </div>
-      </section>}
+        {prazos.map((p) => {
+          const phaseWorks = trabalhos.filter((x) => x.fase_id === p.id);
+          const phaseApprovals = aprovacoes.filter((x) => x.fase_id === p.id);
+          const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
+          return (
+            <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
+              <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-sm"><span className="text-slate-400 mr-2">▸</span>{p.fase}</span>
+                <span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseApprovals.length} aprovações · {phaseTaskCount} tarefas</span>
+              </summary>
+              <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3">
+                  <label className="text-xs">Responsável
+                    <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
+                      onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
+                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-xs">Prazo contratual (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prazo_contrato_dias ?? ''} onChange={(e) => atualizarFase(p.id, { prazo_contrato_dias: e.target.value === '' ? null : Number(e.target.value) })}/></label>
+                  <label className="text-xs">Prorrogação (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prorrogacao_dias ?? 0} onChange={(e) => atualizarFase(p.id, { prorrogacao_dias: Number(e.target.value) || 0 })}/></label>
+                  <label className="text-xs">Data de início<input className={inputClass} type="date" value={p.data_inicio || ''} onChange={(e) => atualizarFase(p.id, { data_inicio: e.target.value || null })}/></label>
+                  <label className="text-xs">Data de fim / entrega<input className={inputClass} type="date" value={p.data_fim || ''} onChange={(e) => atualizarFase(p.id, { data_fim: e.target.value || null })}/></label>
+                </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <div className="font-bold text-sm">04 • Trabalhos Envolvidos ({trabalhosFase.length})</div>
-          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={novoTrabalho} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={adicionarTrabalho}>Adicionar</button></div>}
-          {trabalhosFase.map((item) => <div key={item.id} className="border border-slate-200 rounded-lg p-3 space-y-2">
-            <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.especialidade} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { especialidade: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('trabalho', item.id, { estado: e.target.value })}><option>Pendente</option><option>Em curso</option><option>Entregue</option></select></label>
-              <label className="text-xs">Técnico que elaborou<input className={inputClass} value={item.tecnico_elaborou || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { tecnico_elaborou: e.target.value })}/></label>
-              <label className="text-xs">Data início<input className={inputClass} type="date" value={item.data_inicio || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_inicio: e.target.value || null })}/></label>
-              <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
-              <label className="text-xs">Responsável interno<select className={inputClass} value={item.tecnico_responsavel || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { tecnico_responsavel: e.target.value || null, contacto_externo_id: null })}><option value="">Selecionar...</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></label>
-              <label className="text-xs">Responsável externo<select className={inputClass} value={item.contacto_externo_id || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { contacto_externo_id: e.target.value || null, tecnico_responsavel: null })}><option value="">Nenhum</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
-              <label className="text-xs col-span-2">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { notas: e.target.value })}/></label>
-              <label className="text-xs flex items-center gap-2"><input type="checkbox" checked={!!item.aplicavel} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { aplicavel: e.target.checked })}/> Aplicável nesta fase</label>
-            </div>
-            <div className="border-t border-slate-100 pt-2 space-y-2">
-              <div className="font-semibold text-xs">Tarefas</div>
-              {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => <div key={t.id} className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end bg-slate-50 p-2 rounded">
-                <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
-                <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((s) => <option key={s}>{s}</option>)}</select></label>
-                <label className="text-xs">Responsável<select className={inputClass} value={t.responsavel_equipa || ''} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { responsavel_equipa: e.target.value || null, contacto_externo_id: null })}><option value="">Equipa...</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></label>
-                <label className="text-xs">Externo<select className={inputClass} value={t.contacto_externo_id || ''} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { contacto_externo_id: e.target.value || null, responsavel_equipa: null })}><option value="">Nenhum</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
-                <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar</button>
-                <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
-                <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
-              </div>)}
-              {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('trabalho', item.id)}>Adicionar tarefa</button></div>}
-            </div>
-          </div>)}
-        </section>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-semibold text-sm">Trabalhos Envolvidos</h4>
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(); }}>Adicionar</button></div>}
+                  </div>
+                  {phaseWorks.map((item) => (
+                    <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-blue-200 rounded-r-lg border-y border-r border-slate-200">
+                      <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
+                        <span className="text-sm font-medium">▸ {item.especialidade}</span>
+                        <span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>
+                      </summary>
+                      <div className="p-3 space-y-3 bg-slate-50/60">
+                        <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.especialidade} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { especialidade: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                          <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('trabalho', item.id, { estado: e.target.value })}><option>Pendente</option><option>Em curso</option><option>Entregue</option></select></label>
+                          <label className="text-xs">Técnico que elaborou<input className={inputClass} value={item.tecnico_elaborou || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { tecnico_elaborou: e.target.value })}/></label>
+                          <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                          <label className="text-xs">Data início<input className={inputClass} type="date" value={item.data_inicio || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_inicio: e.target.value || null })}/></label>
+                          <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
+                          <label className="text-xs">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { notas: e.target.value })}/></label>
+                          <label className="text-xs flex items-center gap-2"><input type="checkbox" checked={!!item.aplicavel} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { aplicavel: e.target.checked })}/> Aplicável nesta fase</label>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="font-semibold text-xs">Tarefas</div>
+                          {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
+                            <div key={t.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end bg-white border border-slate-200 p-2 rounded">
+                              <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
+                              <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
+                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                              {!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar tarefa</button>}
+                              <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
+                              <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
+                            </div>
+                          ))}
+                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button></div>}
+                        </div>
+                      </div>
+                    </details>
+                  ))}
+                </div>
 
-        <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <div className="font-bold text-sm">05 • Aprovações & Entidades Externas ({aprovacoesFase.length})</div>
-          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={novaAprovacao} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={adicionarAprovacao}>Adicionar</button></div>}
-          {aprovacoesFase.map((item) => <div key={item.id} className="border border-slate-200 rounded-lg p-3 space-y-2">
-            <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.nome} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { nome: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('aprovacao', item.id, { estado: e.target.value })}><option>Pendente</option><option>Submetido</option><option>Aprovado</option></select></label>
-              <label className="text-xs">Responsável interno<select className={inputClass} value={item.tecnico_responsavel || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { tecnico_responsavel: e.target.value || null, contacto_externo_id: null })}><option value="">Selecionar...</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></label>
-              <label className="text-xs">Responsável externo<select className={inputClass} value={item.contacto_externo_id || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { contacto_externo_id: e.target.value || null, tecnico_responsavel: null })}><option value="">Nenhum</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
-              <label className="text-xs">Data submissão<input className={inputClass} type="date" value={item.data_submissao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_submissao: e.target.value || null })}/></label>
-              <label className="text-xs">Data aprovação<input className={inputClass} type="date" value={item.data_aprovacao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_aprovacao: e.target.value || null })}/></label>
-              <label className="text-xs col-span-2">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { notas: e.target.value })}/></label>
-              <label className="text-xs flex items-center gap-2"><input type="checkbox" checked={!!item.aplicavel} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { aplicavel: e.target.checked })}/> Necessário nesta fase</label>
-            </div>
-            <div className="border-t border-slate-100 pt-2 space-y-2">
-              <div className="font-semibold text-xs">Tarefas</div>
-              {tarefas.filter((t) => t.aprovacao_id === item.id).map((t) => <div key={t.id} className="grid grid-cols-1 md:grid-cols-6 gap-2 items-end bg-slate-50 p-2 rounded">
-                <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
-                <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((s) => <option key={s}>{s}</option>)}</select></label>
-                <label className="text-xs">Responsável<select className={inputClass} value={t.responsavel_equipa || ''} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { responsavel_equipa: e.target.value || null, contacto_externo_id: null })}><option value="">Equipa...</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></label>
-                <label className="text-xs">Externo<select className={inputClass} value={t.contacto_externo_id || ''} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { contacto_externo_id: e.target.value || null, responsavel_equipa: null })}><option value="">Nenhum</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
-                <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar</button>
-                <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
-                <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
-              </div>)}
-              {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id)}>Adicionar tarefa</button></div>}
-            </div>
-          </div>)}
-        </section>
-      </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-semibold text-sm">Aprovações & Entidades Externas</h4>
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={faseAtiva === p.id ? novaAprovacao : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarAprovacao(); }}>Adicionar</button></div>}
+                  </div>
+                  {phaseApprovals.map((item) => (
+                    <details key={item.id} className="ml-2 md:ml-4 border-l-2 border-amber-200 rounded-r-lg border-y border-r border-slate-200">
+                      <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
+                        <span className="text-sm font-medium">▸ {item.nome}</span>
+                        <span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>
+                      </summary>
+                      <div className="p-3 space-y-3 bg-slate-50/60">
+                        <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.nome} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { nome: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                          <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('aprovacao', item.id, { estado: e.target.value })}><option>Pendente</option><option>Submetido</option><option>Aprovado</option></select></label>
+                          <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                          <label className="text-xs">Data submissão<input className={inputClass} type="date" value={item.data_submissao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_submissao: e.target.value || null })}/></label>
+                          <label className="text-xs">Data aprovação<input className={inputClass} type="date" value={item.data_aprovacao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_aprovacao: e.target.value || null })}/></label>
+                          <label className="text-xs">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { notas: e.target.value })}/></label>
+                          <label className="text-xs flex items-center gap-2"><input type="checkbox" checked={!!item.aplicavel} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { aplicavel: e.target.checked })}/> Necessário nesta fase</label>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="font-semibold text-xs">Tarefas</div>
+                          {tarefas.filter((t) => t.aprovacao_id === item.id).map((t) => (
+                            <div key={t.id} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end bg-white border border-slate-200 p-2 rounded">
+                              <label className="text-xs md:col-span-2">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
+                              <label className="text-xs">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
+                              <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, 'responsavel_equipa'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+                              {!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerTarefa(t.id)}>Apagar tarefa</button>}
+                              <label className="text-xs">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
+                              <label className="text-xs">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
+                            </div>
+                          ))}
+                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id, p.id)}>Adicionar tarefa</button></div>}
+                        </div>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </details>
+          );
+        })}
+      </section>
 
       <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
         <div className="font-bold text-sm">Contactos externos</div>
@@ -295,17 +312,15 @@ export default function ProjetoPlaneamento({
         </div>
       </section>
 
-      {!isCollaborator && (
-        <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-          <div className="font-bold text-sm">Email individual a contacto externo</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label className="text-sm">Contacto<select className={inputClass} value={emailContactoId} onChange={(e) => setEmailContactoId(e.target.value)}><option value="">Selecionar contacto...</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {c.email}</option>)}</select></label>
-            <label className="text-sm">Mensagem adicional<textarea className={inputClass} rows={3} value={mensagemEmail} onChange={(e) => setMensagemEmail(e.target.value)} placeholder="Escreve uma mensagem opcional para acompanhar o resumo automático."/></label>
-          </div>
-          {emailContactoId && (tarefasContacto.length ? resumoTarefasHtmlPreview() : <p className="text-xs text-amber-700">Este contacto não tem tarefas atribuídas neste projeto.</p>)}
-          <button disabled={!emailContactoId || tarefasContacto.length === 0 || aEnviar} onClick={enviarEmail} className={buttonClass + ' bg-blue-600 text-white disabled:opacity-50'}>{aEnviar ? 'A enviar...' : 'Enviar email com resumo'}</button>
-        </section>
-      )}
+      {!isCollaborator && <section className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div className="font-bold text-sm">Email individual a contacto externo</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label className="text-sm">Contacto<select className={inputClass} value={emailContactoId} onChange={(e) => setEmailContactoId(e.target.value)}><option value="">Selecionar contacto...</option>{contactos.map((c) => <option key={c.id} value={c.id}>{c.nome} · {c.email}</option>)}</select></label>
+          <label className="text-sm">Mensagem adicional<textarea className={inputClass} rows={3} value={mensagemEmail} onChange={(e) => setMensagemEmail(e.target.value)} placeholder="Escreve uma mensagem opcional para acompanhar o resumo automático."/></label>
+        </div>
+        {emailContactoId && (tarefasContacto.length ? resumoTarefasHtmlPreview() : <p className="text-xs text-amber-700">Este contacto não tem tarefas atribuídas neste projeto.</p>)}
+        <button disabled={!emailContactoId || tarefasContacto.length === 0 || aEnviar} onClick={enviarEmail} className={buttonClass + ' bg-blue-600 text-white disabled:opacity-50'}>{aEnviar ? 'A enviar...' : 'Enviar email com resumo'}</button>
+      </section>}
     </div>
   );
 }
