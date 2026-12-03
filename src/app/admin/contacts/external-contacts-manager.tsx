@@ -61,11 +61,16 @@ export default function ExternalContactsManager() {
       email: email.trim().toLowerCase(),
       empresa: company.trim() || null,
     };
-    const result = editingId
-      ? await supabase.from("projeto_contactos_externos").update(payload).eq("id", editingId)
-      : await supabase.from("projeto_contactos_externos").insert(payload);
-    if (result.error) {
-      setError(result.error.code === "23505" ? "Já existe um contacto com este email." : result.error.message);
+    let saveError: { code?: string; message: string } | null = null;
+    if (editingId) {
+      const { error: updateError } = await supabase.from("projeto_contactos_externos").update(payload).eq("id", editingId);
+      saveError = updateError;
+    } else {
+      const { error: insertError } = await supabase.from("projeto_contactos_externos").insert(payload);
+      saveError = insertError;
+    }
+    if (saveError) {
+      setError(saveError.code === "23505" ? "Já existe um contacto com este email." : saveError.message);
     } else {
       setMessage(editingId ? "Contacto atualizado." : "Contacto criado.");
       resetForm();
