@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { parseProjetoExcel } from '@/lib/projetos/parseExcel';
 import ProjetosCharts from '@/components/projetos/ProjetosCharts';
 import ProjetosGlobalGantt from '@/components/projetos/ProjetosGlobalGantt';
+import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 import {
   APROVACOES_PADRAO,
   COM_QUEM_ESTA_OPCOES,
@@ -31,6 +32,13 @@ type MembroEquipa = {
   email: string;
   papel: 'coordenador' | 'tecnico';
   ativo: boolean;
+  enviar_mail_diario: boolean;
+  enviar_mail_avulso: boolean;
+};
+
+type ContactoExterno = {
+  id: string; nome: string; email: string; empresa: string | null; ativo: boolean;
+  enviar_mail_diario: boolean; enviar_mail_avulso: boolean;
 };
 
 type ProjetoRow = {
@@ -73,6 +81,7 @@ export default function ProjetosPage() {
   const [projetos, setProjetos] = useState<ProjetoRow[]>([]);
   const [requerentes, setRequerentes] = useState<Requerente[]>([]);
   const [equipa, setEquipa] = useState<MembroEquipa[]>([]);
+  const [contactosExternos, setContactosExternos] = useState<ContactoExterno[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCollaborator, setIsCollaborator] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -87,12 +96,6 @@ export default function ProjetosPage() {
   // Estado do disparo manual de emails
   const [sendingReport, setSendingReport] = useState(false);
   const [reportLogs, setReportLogs] = useState<string[]>([]);
-  const [novoMembro, setNovoMembro] = useState({
-    nome: '',
-    email: '',
-    papel: 'tecnico' as 'coordenador' | 'tecnico',
-  });
-
   // Filtros
   const [search, setSearch] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('TODOS');
@@ -152,17 +155,19 @@ export default function ProjetosPage() {
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
       setIsCollaborator(profile?.role === 'collaborator');
     }
-    const [{ data: projs }, { data: reqs }, { data: eq }] = await Promise.all([
+    const [{ data: projs }, { data: reqs }, { data: eq }, { data: contacts }] = await Promise.all([
       supabase
         .from('projetos')
-        .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_registos(id, data_resolucao)')
+        .select('*, projeto_prazos(*), projeto_especialidades(*), projeto_aprovacoes(*), projeto_tarefas(*), projeto_registos(*), projeto_bloqueios_decisoes(*)')
         .order('codigo', { ascending: false }),
       supabase.from('requerentes').select('*').order('nome'),
       supabase.from('equipa').select('*').order('nome'),
+      supabase.from('projeto_contactos_externos').select('*').order('nome'),
     ]);
 
     if (reqs) setRequerentes(reqs);
-    if (eq) setEquipa(eq);
+    if (eq) setEquipa(eq as MembroEquipa[]);
+    if (contacts) setContactosExternos(contacts as ContactoExterno[]);
 
     if (projs) {
       const mapped: ProjetoRow[] = projs.map((p: any) => {
@@ -193,33 +198,33 @@ export default function ProjetosPage() {
     setLoading(false);
   }
 
-  // Gestão de Equipa
-  async function handleAddMembro(e: React.FormEvent) {
-    e.preventDefault();
-    if (!novoMembro.nome.trim() || !novoMembro.email.trim()) return;
-    const { error } = await supabase.from('equipa').insert({
-      nome: novoMembro.nome.trim(),
-      email: novoMembro.email.trim(),
-      papel: novoMembro.papel,
-      ativo: true,
-    });
-    if (error) {
-      alert(`Erro ao adicionar membro: ${error.message}`);
-    } else {
-      setNovoMembro({ nome: '', email: '', papel: 'tecnico' });
-      fetchAll();
-    }
-  }
 
   async function toggleMembroAtivo(m: MembroEquipa) {
     await supabase.from('equipa').update({ ativo: !m.ativo }).eq('id', m.id);
     fetchAll();
   }
 
-  async function handleDispararEmails(emailUnico?: string) {
-    const msg = emailUnico
-      ? `Enviar relatório de teste agora para ${emailUnico}?`
-      : 'Disparar agora os emails de relatório diário para toda a equipa ativa?';
+  async function guardarPreferencia(tipo: 'interno' | 'externo', id: string, field: 'enviar_mail_diario' | 'enviar_mail_avulso', ativo: boolean) {
+    const response = await fetch('/api/projetos/email-preferencias', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, id, campo: field, ativo }),
+    });
+    const result = await response.json();
+    if (!response.ok) alert(result.error || 'Não foi possível guardar a preferência.');
+    else await fetchAll();
+  }
+
+  async function togglePreferenciaInterna(m: MembroEquipa, field: 'enviar_mail_diario' | 'enviar_mail_avulso') {
+    await guardarPreferencia('interno', m.id, field, !m[field]);
+  }
+
+  async function togglePreferenciaExterna(c: ContactoExterno, field: 'enviar_mail_diario' | 'enviar_mail_avulso') {
+    await guardarPreferencia('externo', c.id, field, !c[field]);
+  }
+
+  async function handleDispararEmails() {
+    const msg = 'Enviar agora os relatórios às pessoas com «Enviar mail avulso» ativo?';
     if (!confirm(msg)) return;
 
     setSendingReport(true);
@@ -228,7 +233,7 @@ export default function ProjetosPage() {
       const res = await fetch('/api/cron/daily-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emailUnico }),
+        body: JSON.stringify({ tipoEnvio: 'avulso' }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -479,6 +484,30 @@ export default function ProjetosPage() {
     }
   }
 
+  const envolvidosInternos = useMemo(() => {
+    const nomes = new Set<string>();
+    for (const p of projetos as any[]) {
+      if (p.coordenador) nomes.add(String(p.coordenador).trim().toLowerCase());
+      for (const row of [...(p.projeto_prazos || []), ...(p.projeto_especialidades || []), ...(p.projeto_aprovacoes || [])]) {
+        if (row.tecnico_responsavel) nomes.add(String(row.tecnico_responsavel).trim().toLowerCase());
+      }
+      for (const row of [...(p.projeto_tarefas || []), ...(p.projeto_registos || [])]) {
+        if (row.responsavel_equipa) nomes.add(String(row.responsavel_equipa).trim().toLowerCase());
+      }
+    }
+    return equipa.filter((m) => nomes.has(m.nome.trim().toLowerCase()));
+  }, [projetos, equipa]);
+
+  const envolvidosExternos = useMemo(() => {
+    const ids = new Set<string>();
+    for (const p of projetos as any[]) {
+      for (const row of [...(p.projeto_prazos || []), ...(p.projeto_especialidades || []), ...(p.projeto_aprovacoes || []), ...(p.projeto_tarefas || [])]) {
+        if (row.contacto_externo_id) ids.add(row.contacto_externo_id);
+      }
+    }
+    return contactosExternos.filter((c) => ids.has(c.id));
+  }, [projetos, contactosExternos]);
+
   const coordenadoresUnicos = useMemo(
     () =>
       Array.from(
@@ -624,6 +653,8 @@ export default function ProjetosPage() {
         </div>
       )}
 
+      {!loading && <ProjetosAttentionPanel projetos={projetos} />}
+
       {/* Painel Recolhível: Filtros */}
       {filtersOpen && (
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm grid grid-cols-5 gap-3">
@@ -719,7 +750,7 @@ export default function ProjetosPage() {
       {/* Modal: Equipa & Disparo de Relatórios por Email */}
       {equipaModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-xl my-8">
+          <div className="bg-white rounded-2xl max-w-5xl w-full p-6 space-y-5 shadow-xl my-8">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Equipa ARCOS & Relatórios por Email</h2>
@@ -740,7 +771,7 @@ export default function ProjetosPage() {
               <div>
                 <div className="font-semibold text-sm text-slate-900">Disparo Manual Imediato</div>
                 <div className="text-xs text-slate-600">
-                  Envia agora o relatório de pendências para cada técnico ativo e o consolidado para o(s) coordenador(es).
+                  Envia agora o relatório às pessoas com «Enviar mail avulso» ativo.
                 </div>
               </div>
               <button
@@ -761,34 +792,7 @@ export default function ProjetosPage() {
               </div>
             )}
 
-            <form onSubmit={handleAddMembro} className="grid grid-cols-4 gap-2">
-              <input
-                required
-                placeholder="Nome (ex: Roberta Marquardt)"
-                value={novoMembro.nome}
-                onChange={(e) => setNovoMembro({ ...novoMembro, nome: e.target.value })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Email"
-                value={novoMembro.email}
-                onChange={(e) => setNovoMembro({ ...novoMembro, email: e.target.value })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300"
-              />
-              <select
-                value={novoMembro.papel}
-                onChange={(e) => setNovoMembro({ ...novoMembro, papel: e.target.value as any })}
-                className="px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white"
-              >
-                <option value="tecnico">Técnico</option>
-                <option value="coordenador">Coordenador (Recebe tudo)</option>
-              </select>
-              <button type="submit" className="px-3 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white">
-                + Adicionar
-              </button>
-            </form>
+
 
             <div className="border rounded-xl overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-sm">
@@ -797,11 +801,13 @@ export default function ProjetosPage() {
                     <th className="px-3 py-2 text-left">Nome</th>
                     <th className="px-3 py-2 text-left">Email</th>
                     <th className="px-3 py-2 text-left">Papel</th>
-                    <th className="px-3 py-2 text-right">Ações</th>
+                    <th className="px-3 py-2 text-center">Enviar mail diário</th>
+                    <th className="px-3 py-2 text-center">Enviar mail avulso</th>
+                    <th className="px-3 py-2 text-right">Estado</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {equipa.map((m) => (
+                  {envolvidosInternos.map((m) => (
                     <tr key={m.id} className={m.ativo ? '' : 'opacity-50'}>
                       <td className="px-3 py-2 font-medium text-slate-900">{m.nome}</td>
                       <td className="px-3 py-2 text-slate-600">{m.email}</td>
@@ -816,34 +822,31 @@ export default function ProjetosPage() {
                           {m.papel === 'coordenador' ? 'Coordenador' : 'Técnico'}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          type="button"
-                          disabled={sendingReport}
-                          onClick={() => handleDispararEmails(m.email)}
-                          className="text-xs text-blue-600 hover:underline"
-                        >
-                          Testar envio
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleMembroAtivo(m)}
-                          className="text-xs text-slate-500 hover:underline"
-                        >
-                          {m.ativo ? 'Desativar' : 'Ativar'}
-                        </button>
-                      </td>
+                      <td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail diário" checked={!!m.enviar_mail_diario} onChange={() => togglePreferenciaInterna(m, 'enviar_mail_diario')} /></td>
+                      <td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail avulso" checked={!!m.enviar_mail_avulso} onChange={() => togglePreferenciaInterna(m, 'enviar_mail_avulso')} /></td>
+                      <td className="px-3 py-2 text-right"><button type="button" onClick={() => toggleMembroAtivo(m)} className="text-xs text-slate-500 hover:underline">{m.ativo ? 'Desativar' : 'Ativar'}</button></td>
                     </tr>
                   ))}
-                  {equipa.length === 0 && (
+                  {envolvidosInternos.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="px-3 py-6 text-center text-slate-400">
-                        Nenhum membro cadastrado ainda.
-                      </td>
+                      <td colSpan={6} className="px-3 py-6 text-center text-slate-400">Nenhum utilizador interno envolvido em projetos.</td>
                     </tr>
                   )}
                 </tbody>
               </table>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="font-semibold text-sm text-slate-900">Contactos externos envolvidos em projetos</h3>
+              <div className="border rounded-xl overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead className="bg-slate-50 text-slate-600 font-semibold"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Email / Empresa</th><th className="px-3 py-2 text-center">Enviar mail diário</th><th className="px-3 py-2 text-center">Enviar mail avulso</th><th className="px-3 py-2 text-right">Estado</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {envolvidosExternos.map((c) => <tr key={c.id} className={c.ativo ? '' : 'opacity-50'}><td className="px-3 py-2 font-medium">{c.nome}</td><td className="px-3 py-2 text-slate-600">{c.email}{c.empresa ? ' · ' + c.empresa : ''}</td><td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail diário" checked={!!c.enviar_mail_diario} disabled={!c.ativo} onChange={() => togglePreferenciaExterna(c, 'enviar_mail_diario')} /></td><td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail avulso" checked={!!c.enviar_mail_avulso} disabled={!c.ativo} onChange={() => togglePreferenciaExterna(c, 'enviar_mail_avulso')} /></td><td className="px-3 py-2 text-right text-xs">{c.ativo ? 'Ativo' : 'Inativo'}</td></tr>)}
+                    {envolvidosExternos.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">Nenhum contacto externo envolvido em projetos.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
