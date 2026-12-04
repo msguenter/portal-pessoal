@@ -138,7 +138,10 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
 
       for (const task of project.projeto_tarefas || []) {
         if (isDone(task.estado)) continue;
-        const assigned = String(task.responsavel_equipa || '').trim().toLowerCase();
+        const parent = task.especialidade_id
+          ? (project.projeto_especialidades || []).find((item: any) => item.id === task.especialidade_id)
+          : (project.projeto_aprovacoes || []).find((item: any) => item.id === task.aprovacao_id);
+        const assigned = parent?.contacto_externo_id ? '' : String(parent?.tecnico_responsavel || '').trim().toLowerCase();
         if (isCollaborator && (!currentName || assigned !== currentName)) continue;
         const days = dateDistance(task.data_fim || null);
         if (days === null || days > 7) continue;
