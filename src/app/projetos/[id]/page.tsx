@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import ProjetoPlaneamento from '@/components/projetos/ProjetoPlaneamento';
+import ProjetoBloqueiosDecisoes from '@/components/projetos/ProjetoBloqueiosDecisoes';
 import {
   COM_QUEM_ESTA_OPCOES,
   ESTADOS_PROJETO,
@@ -20,7 +21,7 @@ export default function ProjetoDetalhePage() {
   const [registos, setRegistos] = useState<any[]>([]);
   const [expandedRegistos, setExpandedRegistos] = useState<string[]>([]);
   const [equipa, setEquipa] = useState<any[]>([]);
-  const [tab, setTab] = useState<'bases' | 'planeamento' | 'registos'>('bases');
+  const [tab, setTab] = useState<'bases' | 'planeamento' | 'registos' | 'bloqueios'>('bases');
 
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
@@ -39,7 +40,11 @@ export default function ProjetoDetalhePage() {
   });
 
   useEffect(() => {
-    if (id) loadAll();
+    if (id) {
+      loadAll();
+      const requestedTab = new URLSearchParams(window.location.search).get('tab');
+      if (requestedTab === 'planeamento') setTab('planeamento');
+    }
   }, [id]);
 
   async function loadAll() {
@@ -189,6 +194,7 @@ export default function ProjetoDetalhePage() {
         <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação do Projeto / 02 • Identificação do Requerente / DO</button>
         <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>03 • Fases, Trabalhos & Aprovações</button>
         <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Comunicações ({registos.length})</button>
+        <button onClick={() => setTab('bloqueios')} className={`pb-2.5 border-b-2 transition ${tab === 'bloqueios' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Bloqueios & Decisões</button>
       </div>
 
       {tab === 'registos' && (
@@ -541,6 +547,14 @@ export default function ProjetoDetalhePage() {
           projetoCodigo={projeto.codigo}
           projetoDesignacao={projeto.designacao}
           prazosIniciais={prazos}
+          equipa={equipa}
+          isCollaborator={isCollaborator}
+        />
+      )}
+
+      {tab === 'bloqueios' && (
+        <ProjetoBloqueiosDecisoes
+          projetoId={id}
           equipa={equipa}
           isCollaborator={isCollaborator}
         />
