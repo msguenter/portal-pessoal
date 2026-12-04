@@ -353,8 +353,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
         const work = works.find((x: any) => x.id === task.especialidade_id);
         const approval = approvals.find((x: any) => x.id === task.aprovacao_id);
         const parent = work || approval;
-        const assignedToContact = task.contacto_externo_id === contacto.id ||
-          parent?.contacto_externo_id === contacto.id;
+        const assignedToContact = parent?.contacto_externo_id === contacto.id;
         if (!assignedToContact) continue;
         const phase = phases.find((x: any) => x.id === task.fase_id);
         const parentName = work?.especialidade || approval?.nome || 'Item do projeto';
