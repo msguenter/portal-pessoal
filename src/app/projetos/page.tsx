@@ -487,7 +487,7 @@ export default function ProjetosPage() {
       for (const row of [...(p.projeto_prazos || []), ...(p.projeto_especialidades || []), ...(p.projeto_aprovacoes || [])]) {
         if (row.tecnico_responsavel) nomes.add(String(row.tecnico_responsavel).trim().toLowerCase());
       }
-      for (const row of [...(p.projeto_tarefas || []), ...(p.projeto_registos || [])]) {
+      for (const row of (p.projeto_registos || [])) {
         if (row.responsavel_equipa) nomes.add(String(row.responsavel_equipa).trim().toLowerCase());
       }
     }
@@ -497,7 +497,7 @@ export default function ProjetosPage() {
   const envolvidosExternos = useMemo(() => {
     const ids = new Set<string>();
     for (const p of projetos as any[]) {
-      for (const row of [...(p.projeto_prazos || []), ...(p.projeto_especialidades || []), ...(p.projeto_aprovacoes || []), ...(p.projeto_tarefas || [])]) {
+      for (const row of [...(p.projeto_prazos || []), ...(p.projeto_especialidades || []), ...(p.projeto_aprovacoes || [])]) {
         if (row.contacto_externo_id) ids.add(row.contacto_externo_id);
       }
     }
