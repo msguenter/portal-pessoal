@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import ProjetosCharts from '@/components/projetos/ProjetosCharts';
-import ProjetosGlobalGantt from '@/components/projetos/ProjetosGlobalGantt';
+import ProjetosDetalhadosGantt from '@/components/projetos/ProjetosDetalhadosGantt';
 import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
@@ -75,7 +75,7 @@ export default function GestaoProjetosPage() {
       ) : (
         <div className="space-y-5">
           <ProjetosCharts projetos={projetos} equipa={equipa} />
-          <ProjetosGlobalGantt projetos={projetos} />
+          <ProjetosDetalhadosGantt projetos={projetos} equipa={equipa} />
           <ProjetosAttentionPanel projetos={projetos} />
         </div>
       )}
