@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ChevronRight,
   FolderKanban,
@@ -154,6 +155,10 @@ export default async function HomePage() {
       : role === "manager"
         ? (permissionRows ?? []).map((permission) => permission.module_key)
         : [];
+
+  if (role === "collaborator" || (role === "manager" && allowedModuleKeys.length === 0)) {
+    redirect("/projetos");
+  }
 
   const personalVisibleModules = personalModules.filter((module) =>
     allowedModuleKeys.includes(module.key),
