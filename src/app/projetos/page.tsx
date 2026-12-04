@@ -4,9 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { parseProjetoExcel } from '@/lib/projetos/parseExcel';
-import ProjetosCharts from '@/components/projetos/ProjetosCharts';
-import ProjetosGlobalGantt from '@/components/projetos/ProjetosGlobalGantt';
-import ProjetosAttentionPanel from '@/components/projetos/ProjetosAttentionPanel';
 import {
   APROVACOES_PADRAO,
   COM_QUEM_ESTA_OPCOES,
@@ -87,7 +84,6 @@ export default function ProjetosPage() {
   const [importing, setImporting] = useState(false);
 
   // Painéis recolhíveis e modais
-  const [chartsOpen, setChartsOpen] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [newModalOpen, setNewModalOpen] = useState(false);
@@ -573,18 +569,15 @@ export default function ProjetosPage() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Projetos ARCOS</h1>
-          <p className="text-sm text-slate-500">Resumo de coordenação, prazos, responsabilidades e comunicações</p>
+          <p className="text-sm text-slate-500">Lista de projetos e acompanhamento operacional</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setChartsOpen((v) => !v)}
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5"
-          >
-            <span>Gráficos</span>
-            <span className="text-xs">{chartsOpen ? '▲' : '▼'}</span>
-          </button>
+          {!isCollaborator && (
+            <Link href="/projetos/gestao" className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800">
+              Gestão de Projetos
+            </Link>
+          )}
 
           <button
             type="button"
@@ -644,16 +637,6 @@ export default function ProjetosPage() {
           )}
         </div>
       </div>
-
-      {/* Painel Recolhível: Gráficos, KPIs & Gantt Global */}
-      {chartsOpen && !loading && (
-        <div className="space-y-4">
-          <ProjetosCharts projetos={projetos} equipa={equipa} />
-          <ProjetosGlobalGantt projetos={filteredProjetos} />
-        </div>
-      )}
-
-      {!loading && <ProjetosAttentionPanel projetos={projetos} />}
 
       {/* Painel Recolhível: Filtros */}
       {filtersOpen && (
