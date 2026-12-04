@@ -215,13 +215,14 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
       }
     }
 
-    // D) Tarefas atribuídas a membros internos da equipa
+    // D) Tarefas herdam sempre o responsável do Trabalho ou Aprovação pai.
     for (const task of proj.projeto_tarefas || []) {
       if (['concluída', 'concluida', 'entregue', 'aprovado'].includes(String(task.estado || '').trim().toLowerCase())) continue;
-      const resp = String(task.responsavel_equipa || '').trim().toLowerCase();
-      if (!resp || !pendenciasPorPessoa[resp]) continue;
       const work = (proj.projeto_especialidades || []).find((x: any) => x.id === task.especialidade_id);
       const approval = (proj.projeto_aprovacoes || []).find((x: any) => x.id === task.aprovacao_id);
+      const parent = work || approval;
+      const resp = String(parent?.tecnico_responsavel || '').trim().toLowerCase();
+      if (!resp || parent?.contacto_externo_id || !pendenciasPorPessoa[resp]) continue;
       const phase = (proj.projeto_prazos || []).find((x: any) => x.id === task.fase_id);
       pendenciasPorPessoa[resp].push({
         projetoId: proj.id,
