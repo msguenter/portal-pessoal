@@ -96,6 +96,7 @@ export default function PortalNavigation({
   const isArcosActive =
     pathname === "/projetos" || pathname.startsWith("/projetos/");
   const isConfigurationActive = pathname.startsWith("/admin/");
+  const canManageExternalContacts = role === "administrator" || role === "manager";
 
   const closeDropdown = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.currentTarget.closest("details")?.removeAttribute("open");
@@ -180,9 +181,18 @@ export default function PortalNavigation({
             </Dropdown>
           )}
 
-          {role === "administrator" && (
+          {canManageExternalContacts && (
             <Dropdown label="Configuração" active={isConfigurationActive}>
               <Link
+                href="/admin/contacts"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/admin/contacts") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/admin/contacts"))}
+              >
+                <UserCircle className="h-4 w-4" />
+                Contactos externos
+              </Link>
+              {role === "administrator" && <Link
                 href="/admin/users"
                 onClick={closeDropdown}
                 aria-current={pathname.startsWith("/admin/users") ? "page" : undefined}
@@ -190,7 +200,7 @@ export default function PortalNavigation({
               >
                 <ShieldCheck className="h-4 w-4" />
                 Gestão de utilizadores
-              </Link>
+              </Link>}
             </Dropdown>
           )}
         </nav>
