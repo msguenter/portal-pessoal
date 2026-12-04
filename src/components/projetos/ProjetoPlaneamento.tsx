@@ -248,7 +248,6 @@ export default function ProjetoPlaneamento({
                                 <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
                                 {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
                               </div>
-                              <div className="flex justify-end">{renderSummaryMeta(t.data_fim, isCompleteState(t.estado) ? 100 : 0)}</div>
                             </div>
                           ))}
                           {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button></div>}
