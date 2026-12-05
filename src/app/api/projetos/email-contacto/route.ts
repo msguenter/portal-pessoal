@@ -88,6 +88,8 @@ export async function POST(request: NextRequest) {
       return { ...task, parentName: parentName || "Item do projeto", faseName: faseName || "—" };
     });
 
+    if (linhas.length === 0) return NextResponse.json({ error: "Este contacto não tem tarefas atribuídas neste projeto." }, { status: 400 });
+
     if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: "RESEND_API_KEY não está configurada." }, { status: 500 });
     const from = process.env.RESEND_FROM_EMAIL || "ARCOS Projetos <onboarding@resend.dev>";
     const subject = `Projeto ${projeto.codigo} • Tarefas atribuídas – ${contacto.nome}`;
