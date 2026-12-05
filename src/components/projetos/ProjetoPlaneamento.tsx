@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import ProjetoFasesGantt from '@/components/projetos/ProjetoFasesGantt';
 import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
 type Contact = { id: string; nome: string; email: string; empresa: string | null; ativo: boolean };
@@ -191,7 +190,6 @@ export default function ProjetoPlaneamento({
   return (
     <div className="space-y-5">
       {erro && <div className="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{erro}</div>}
-      <ProjetoFasesGantt prazos={prazos} />
       <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
         <div>
           <h3 className="font-bold text-sm">Planeamento do projeto</h3>
