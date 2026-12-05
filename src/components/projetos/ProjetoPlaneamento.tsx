@@ -214,7 +214,6 @@ export default function ProjetoPlaneamento({
         </div>
         {prazos.map((p) => {
           const phaseWorks = trabalhos.filter((x) => x.fase_id === p.id);
-          const phaseApprovals = aprovacoes.filter((x) => x.fase_id === p.id);
           const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
           const phaseProgress = progressForPhase(p.id);
           return (
@@ -314,7 +313,7 @@ export default function ProjetoPlaneamento({
                               <div className="flex justify-end">{renderSummaryMeta(t.data_fim, isCompleteState(t.estado) ? 100 : 0)}</div>
                             </div>
                           ))}
-                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id)>Adicionar tarefa</button></div>}
+                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id)}>Adicionar tarefa</button></div>}
                         </div>
                       </div>
                     </details>
