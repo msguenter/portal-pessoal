@@ -12,6 +12,9 @@ select
   ) as keep_id
 from public.projeto_aprovacoes;
 
+alter table public.projeto_tarefas
+  alter column fase_id drop not null;
+
 update public.projeto_tarefas t
 set aprovacao_id = d.keep_id,
     fase_id = null
@@ -28,9 +31,6 @@ where a.id = d.id
 update public.projeto_tarefas
 set fase_id = null
 where aprovacao_id is not null;
-
-alter table public.projeto_tarefas
-  alter column fase_id drop not null;
 
 alter table public.projeto_tarefas
   drop constraint if exists projeto_tarefas_parent_phase_scope_check;
