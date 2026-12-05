@@ -1,6 +1,9 @@
 -- Move approvals from phase scope to project scope.
 -- Legacy migration copied each project-wide approval into every phase. Collapse
 -- exact copies first, keeping a single approval row and reattaching its tasks.
+-- The UI already supports an internal responsible person for approvals.
+alter table public.projeto_aprovacoes
+  add column if not exists tecnico_responsavel text;
 create temporary table projeto_aprovacoes_dedupe on commit drop as
 select
   id,
