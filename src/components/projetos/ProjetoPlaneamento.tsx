@@ -100,6 +100,12 @@ export default function ProjetoPlaneamento({
     if (error) setErro(error.message); else { setNovaAprovacao(''); await carregar(); }
   }
 
+  async function editarNomeLinha(tipo: 'trabalho' | 'aprovacao', id: string, nomeAtual: string) {
+    const novoNome = window.prompt('Editar nome', nomeAtual);
+    if (novoNome === null || !novoNome.trim() || novoNome.trim() === nomeAtual) return;
+    await atualizarLinha(tipo, id, tipo === 'trabalho' ? { especialidade: novoNome.trim() } : { nome: novoNome.trim() });
+  }
+
   async function removerLinha(tipo: 'trabalho' | 'aprovacao', id: string) {
     if (!confirm('Queres mesmo remover este item e as respetivas tarefas?')) return;
     const table = tipo === 'trabalho' ? 'projeto_especialidades' : 'projeto_aprovacoes';
@@ -224,11 +230,11 @@ export default function ProjetoPlaneamento({
                   {phaseWorks.map((item) => (
                     <details key={item.id} className="ml-4 md:ml-8 border-l-4 border-blue-300 rounded-r-lg border-y border-r border-slate-200 bg-white">
                       <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
-                        <span className="text-sm font-medium">▸ {item.especialidade}</span>
+                        <span className="flex items-center gap-2 text-sm font-medium">▸ {item.especialidade}{!isCollaborator && <button type="button" className="text-xs text-blue-700 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('trabalho', item.id, item.especialidade); }}>Editar</button>}</span>
                         <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_fim, progressForItem(item.id, 'especialidade_id', item.estado))}</span>
                       </summary>
                       <div className="p-3 md:p-4 space-y-3 bg-slate-50/60">
-                        <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.especialidade} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { especialidade: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
+                        <div className="flex justify-end">{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('trabalho', item.id, { estado: e.target.value })}><option>Pendente</option><option>Em curso</option><option>Entregue</option></select></label>
                           <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
@@ -263,11 +269,11 @@ export default function ProjetoPlaneamento({
                   {phaseApprovals.map((item) => (
                     <details key={item.id} className="ml-4 md:ml-8 border-l-4 border-amber-300 rounded-r-lg border-y border-r border-slate-200 bg-white">
                       <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
-                        <span className="text-sm font-medium">▸ {item.nome}</span>
+                        <span className="flex items-center gap-2 text-sm font-medium">▸ {item.nome}{!isCollaborator && <button type="button" className="text-xs text-blue-700 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('aprovacao', item.id, item.nome); }}>Editar</button>}</span>
                         <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_aprovacao, progressForItem(item.id, 'aprovacao_id', item.estado))}</span>
                       </summary>
                       <div className="p-3 space-y-3 bg-slate-50/60">
-                        <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.nome} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { nome: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
+                        <div className="flex justify-end">{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('aprovacao', item.id, { estado: e.target.value })}><option>Pendente</option><option>Submetido</option><option>Aprovado</option></select></label>
                           <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
