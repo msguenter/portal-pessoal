@@ -60,10 +60,10 @@ export default function ProjetosDetalhadosGantt({ projetos, equipa }: Props) {
     phases.forEach((phase: any) => rows.push({ label: `Fase · ${phase.fase}`, start: phase.data_inicio, end: phase.data_fim, level: 0 }));
     works.forEach((work: any) => {
       rows.push({ label: `  Trabalho · ${work.especialidade}`, start: work.data_inicio, end: work.data_fim, level: 1 });
-      tasks.filter((t: any) => t.especialidade_id === work.id).forEach((task: any) => rows.push({ label: `    Tarefa · ${task.nome}`, start: task.data_inicio, end: task.data_fim, level: 2 }));
+      tasks.filter((t: any) => t.especialidade_id === work.id).forEach((task: any) => rows.push({ label: `  Tarefa · ${task.nome}`, start: task.data_inicio, end: task.data_fim, level: 1 }));
     });
     approvals.forEach((approval: any) => {
-      rows.push({ label: `  Aprovação · ${approval.nome}`, start: approval.data_submissao || approval.data_aprovacao, end: approval.data_aprovacao || approval.data_submissao, level: 1 });
+      rows.push({ label: `Aprovação · ${approval.nome}`, start: approval.data_submissao || approval.data_aprovacao, end: approval.data_aprovacao || approval.data_submissao, level: 0 });
       tasks.filter((t: any) => t.aprovacao_id === approval.id).forEach((task: any) => rows.push({ label: `    Tarefa · ${task.nome}`, start: task.data_inicio, end: task.data_fim, level: 2 }));
     });
     return rows;

@@ -147,14 +147,15 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
         if (days === null || days > 7) continue;
         if (isCollaborator && !assigned) continue;
 
-        const phase = (project.projeto_prazos || []).find((p: any) => p.id === task.fase_id);
+        const phase = task.fase_id ? (project.projeto_prazos || []).find((p: any) => p.id === task.fase_id) : null;
+        const taskScope = task.aprovacao_id ? `Aprovação · ${parent?.nome || 'Projeto'}` : (phase?.fase || project.fase_atual);
         result.push({
           id: `task-${task.id}`,
           projetoId: project.id,
           codigo: project.codigo,
           designacao: project.designacao,
           titulo: task.nome,
-          detalhe: `Tarefa · ${phase?.fase || project.fase_atual} · ${task.estado || 'Pendente'}`,
+          detalhe: `Tarefa · ${taskScope} · ${task.estado || 'Pendente'}`,
           data: task.data_fim || null,
           prioridade: days !== null && days < 0 ? 'critica' : days !== null ? 'atencao' : 'normal',
           tipo: 'Tarefa',
@@ -170,7 +171,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
             codigo: project.codigo,
             designacao: project.designacao,
             titulo: `Aprovação pendente: ${approval.nome}`,
-            detalhe: `Fase: ${(project.projeto_prazos || []).find((p: any) => p.id === approval.fase_id)?.fase || 'Não identificada'} · Estado: ${approval.estado || 'Pendente'}`,
+            detalhe: `Projeto · Estado: ${approval.estado || 'Pendente'}`,
             data: approval.data_submissao || null,
             prioridade: 'atencao',
             tipo: 'Aprovação',
