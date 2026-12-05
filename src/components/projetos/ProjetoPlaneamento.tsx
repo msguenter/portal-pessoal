@@ -63,11 +63,32 @@ export default function ProjetoPlaneamento({
     }
     setPrazos((prev) => prev.map((p) => p.id === id ? merged : p));
     const { error } = await supabase.from('projeto_prazos').update({
-      data_inicio: merged.data_inicio || null, data_fim: merged.data_fim || null,
+      fase: merged.fase, data_inicio: merged.data_inicio || null, data_fim: merged.data_fim || null,
       prazo_contrato_dias: merged.prazo_contrato_dias, prorrogacao_dias: merged.prorrogacao_dias || 0,
       tecnico_responsavel: merged.tecnico_responsavel || null, contacto_externo_id: merged.contacto_externo_id || null,
     }).eq('id', id);
     if (error) setErro(error.message);
+  }
+
+  async function editarNomeFase(id: string, nomeAtual: string) {
+    const novoNome = window.prompt('Editar nome da fase', nomeAtual);
+    if (novoNome === null || !novoNome.trim() || novoNome.trim() === nomeAtual) return;
+    await atualizarFase(id, { fase: novoNome.trim() });
+  }
+
+  async function removerFase(id: string, nome: string) {
+    if (!confirm(`Queres mesmo remover a fase "${nome}" e todos os trabalhos, aprovações e tarefas associados? Esta ação não pode ser desfeita.`)) return;
+    const { error: tasksError } = await supabase.from('projeto_tarefas').delete().eq('fase_id', id);
+    if (tasksError) { setErro(tasksError.message); return; }
+    const { error: worksError } = await supabase.from('projeto_especialidades').delete().eq('fase_id', id);
+    if (worksError) { setErro(worksError.message); return; }
+    const { error: approvalsError } = await supabase.from('projeto_aprovacoes').delete().eq('fase_id', id);
+    if (approvalsError) { setErro(approvalsError.message); return; }
+    const { error: phaseError } = await supabase.from('projeto_prazos').delete().eq('id', id);
+    if (phaseError) { setErro(phaseError.message); return; }
+    setPrazos((prev) => prev.filter((p) => p.id !== id));
+    if (faseAtiva === id) setFaseAtiva(prazos.find((p) => p.id !== id)?.id ?? '');
+    await carregar();
   }
 
   async function atualizarLinha(tipo: 'trabalho' | 'aprovacao', id: string, patch: any) {
@@ -203,7 +224,7 @@ export default function ProjetoPlaneamento({
           return (
             <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
               <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-sm"><span className="text-slate-400 mr-2">▸</span>{p.fase}</span>
+                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span>{p.fase}{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
                 <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseApprovals.length} aprovações · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
