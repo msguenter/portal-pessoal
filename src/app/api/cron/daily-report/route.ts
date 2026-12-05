@@ -208,7 +208,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
         pendenciasPorPessoa[resp].push({
           projetoId: proj.id, projetoCodigo: proj.codigo, projetoDesignacao: proj.designacao,
           tipo: 'Especialidade', titulo: approval.nome,
-          detalhe: `Aprovação: ${approval.estado || 'Pendente'} • Fase: ${proj.fase_atual}`,
+          detalhe: `Aprovação do projeto: ${approval.estado || 'Pendente'}`,
           prazo: approval.data_aprovacao || prazoFaseAtual,
           diasRestantes: calcularDiasRestantes(approval.data_aprovacao || prazoFaseAtual),
         });
@@ -223,14 +223,14 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
       const parent = work || approval;
       const resp = String(parent?.tecnico_responsavel || '').trim().toLowerCase();
       if (!resp || parent?.contacto_externo_id || !pendenciasPorPessoa[resp]) continue;
-      const phase = (proj.projeto_prazos || []).find((x: any) => x.id === task.fase_id);
+      const phase = task.fase_id ? (proj.projeto_prazos || []).find((x: any) => x.id === task.fase_id) : null;
       pendenciasPorPessoa[resp].push({
         projetoId: proj.id,
         projetoCodigo: proj.codigo,
         projetoDesignacao: proj.designacao,
         tipo: 'Especialidade',
         titulo: task.nome,
-        detalhe: `Tarefa: ${work?.especialidade || approval?.nome || 'Item do projeto'} • Estado: ${task.estado || 'Pendente'} • Fase: ${phase?.fase || proj.fase_atual}`,
+        detalhe: `Tarefa: ${work?.especialidade || approval?.nome || 'Item do projeto'} • Estado: ${task.estado || 'Pendente'} • ${approval ? 'Aprovação do projeto' : `Fase: ${phase?.fase || proj.fase_atual}`}`,
         prazo: task.data_fim || null,
         diasRestantes: calcularDiasRestantes(task.data_fim || null),
       });
@@ -355,10 +355,10 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
         const parent = work || approval;
         const assignedToContact = parent?.contacto_externo_id === contacto.id;
         if (!assignedToContact) continue;
-        const phase = phases.find((x: any) => x.id === task.fase_id);
+        const phase = task.fase_id ? phases.find((x: any) => x.id === task.fase_id) : null;
         const parentName = work?.especialidade || approval?.nome || 'Item do projeto';
         linhas.push(`<tr>
-          <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}<br><span style="color:#64748b">${escapeHtml(phase?.fase || 'Fase')}</span></td>
+          <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(proj.codigo)} · ${escapeHtml(proj.designacao)}<br><span style="color:#64748b">${escapeHtml(work ? (phase?.fase || 'Fase') : 'Aprovação do projeto')}</span></td>
           <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(parentName)}<br><strong>${escapeHtml(task.nome)}</strong></td>
           <td style="padding:9px;border-bottom:1px solid #e2e8f0">${escapeHtml(task.estado || 'Pendente')}</td>
           <td style="padding:9px;border-bottom:1px solid #e2e8f0;white-space:nowrap">${escapeHtml(task.data_fim || 'Por definir')}</td>
