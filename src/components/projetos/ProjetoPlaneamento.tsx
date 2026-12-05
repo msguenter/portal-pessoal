@@ -203,7 +203,7 @@ export default function ProjetoPlaneamento({
                 <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseApprovals.length} aprovações · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded-lg bg-slate-50 p-3">
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
                       onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
@@ -229,13 +229,11 @@ export default function ProjetoPlaneamento({
                       </summary>
                       <div className="p-3 md:p-4 space-y-3 bg-slate-50/60">
                         <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.especialidade} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { especialidade: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('trabalho', item.id)}>Remover</button>}</div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('trabalho', item.id, { estado: e.target.value })}><option>Pendente</option><option>Em curso</option><option>Entregue</option></select></label>
-                          <label className="text-xs">Técnico que elaborou<input className={inputClass} value={item.tecnico_elaborou || ''} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, { tecnico_elaborou: e.target.value })}/></label>
                           <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
                           <label className="text-xs">Data início<input className={inputClass} type="date" value={item.data_inicio || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_inicio: e.target.value || null })}/></label>
                           <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
-                          <label className="text-xs">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { notas: e.target.value })}/></label>
                         </div>
                         <div className="ml-4 md:ml-8 border-l-2 border-slate-200 pl-3 md:pl-5 space-y-2">
                           <div className="font-semibold text-xs">Tarefas</div>
@@ -270,12 +268,11 @@ export default function ProjetoPlaneamento({
                       </summary>
                       <div className="p-3 space-y-3 bg-slate-50/60">
                         <div className="flex justify-between gap-2"><input className={inputClass + ' font-semibold'} value={item.nome} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, { nome: e.target.value })}/>{!isCollaborator && <button className="text-red-600 text-xs" onClick={() => removerLinha('aprovacao', item.id)}>Remover</button>}</div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('aprovacao', item.id, { estado: e.target.value })}><option>Pendente</option><option>Submetido</option><option>Aprovado</option></select></label>
                           <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('aprovacao', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
                           <label className="text-xs">Data submissão<input className={inputClass} type="date" value={item.data_submissao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_submissao: e.target.value || null })}/></label>
                           <label className="text-xs">Data aprovação<input className={inputClass} type="date" value={item.data_aprovacao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_aprovacao: e.target.value || null })}/></label>
-                          <label className="text-xs">Notas<input className={inputClass} value={item.notas || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { notas: e.target.value })}/></label>
                         </div>
                         <div className="ml-4 md:ml-8 border-l-2 border-slate-200 pl-3 md:pl-5 space-y-2">
                           <div className="font-semibold text-xs">Tarefas</div>
