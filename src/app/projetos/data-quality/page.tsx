@@ -104,7 +104,7 @@ export default function DataQualityPage() {
       for (const row of approvalsResult.data || []) {
         if (row.aplicavel === false) continue;
         const label = row.nome || 'Aprovação';
-        if (!row.contacto_externo_id) add(row.projeto_id, 'Responsáveis', 'Aprovação sem responsável', label, 'A aprovação aplicável não tem contacto externo associado.', 'aprovacao');
+        if (!hasResponsible(row)) add(row.projeto_id, 'Responsáveis', 'Aprovação sem responsável', label, 'A aprovação aplicável não tem responsável interno nem contacto externo associado.', 'aprovacao');
         if (['submetido', 'aprovado'].includes(normalized(row.estado)) && !row.data_submissao) add(row.projeto_id, 'Datas', 'Aprovação sem data de submissão', label, `Estado: ${row.estado}. Falta a data de submissão.`, 'aprovacao');
         if (COMPLETED.includes(normalized(row.estado)) && !row.data_aprovacao) add(row.projeto_id, 'Datas', 'Aprovação concluída sem data', label, 'A aprovação está concluída, mas falta a data de aprovação.', 'aprovacao');
       }

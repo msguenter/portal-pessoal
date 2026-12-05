@@ -19,7 +19,6 @@ export default function ProjetoDetalhePage() {
   const [projeto, setProjeto] = useState<any>(null);
   const [prazos, setPrazos] = useState<any[]>([]);
   const [registos, setRegistos] = useState<any[]>([]);
-  const [expandedRegistos, setExpandedRegistos] = useState<string[]>([]);
   const [equipa, setEquipa] = useState<any[]>([]);
   const [tab, setTab] = useState<'bases' | 'planeamento' | 'registos' | 'bloqueios'>('bases');
 
@@ -334,30 +333,11 @@ export default function ProjetoDetalhePage() {
 
                 <div className="font-semibold text-slate-900">{r.assunto || '(Sem assunto)'}</div>
 
-                {r.resolucao_observacoes && (() => {
-                  const textoOriginal = r.resolucao_observacoes.trim();
-                  const resumo = textoOriginal.split(/(?<=[.!?])\s+/)[0] || textoOriginal;
-                  const expandido = expandedRegistos.includes(r.id);
-                  return (
-                    <div className="space-y-2">
-                      <p className="text-sm text-slate-700">{resumo}</p>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedRegistos((atual) =>
-                          expandido ? atual.filter((id) => id !== r.id) : [...atual, r.id]
-                        )}
-                        className="text-xs font-medium text-blue-700 hover:text-blue-900"
-                      >
-                        {expandido ? 'Ocultar texto original' : 'Exibir texto original'}
-                      </button>
-                      {expandido && (
-                        <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                          {r.resolucao_observacoes}
-                        </pre>
-                      )}
-                    </div>
-                  );
-                })()}
+                {r.resolucao_observacoes && (
+                  <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    {r.resolucao_observacoes}
+                  </pre>
+                )}
               </div>
             ))}
           </div>
