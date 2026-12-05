@@ -59,16 +59,16 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: tasks, error: tasksError } = await admin.from("projeto_tarefas")
-      .select("id, nome, estado, data_inicio, data_fim, especialidade_id, aprovacao_id")
-      .eq("projeto_id", projetoId).eq("contacto_externo_id", contactoId).order("ordem");
+      .select("id, nome, estado, data_inicio, data_fim, especialidade_id, aprovacao_id, contacto_externo_id")
+      .eq("projeto_id", projetoId).order("ordem");
     if (tasksError) throw tasksError;
     if (!tasks?.length) return NextResponse.json({ error: "Este contacto não tem tarefas atribuídas neste projeto." }, { status: 400 });
 
     const espIds = [...new Set(tasks.map((t) => t.especialidade_id).filter(Boolean))] as string[];
     const aprovIds = [...new Set(tasks.map((t) => t.aprovacao_id).filter(Boolean))] as string[];
     const [{ data: especialidades }, { data: aprovacoes }] = await Promise.all([
-      espIds.length ? admin.from("projeto_especialidades").select("id, especialidade, fase_id").in("id", espIds) : Promise.resolve({ data: [] as any[] }),
-      aprovIds.length ? admin.from("projeto_aprovacoes").select("id, nome").in("id", aprovIds) : Promise.resolve({ data: [] as any[] }),
+      espIds.length ? admin.from("projeto_especialidades").select("id, especialidade, fase_id, contacto_externo_id").in("id", espIds) : Promise.resolve({ data: [] as any[] }),
+      aprovIds.length ? admin.from("projeto_aprovacoes").select("id, nome, contacto_externo_id").in("id", aprovIds) : Promise.resolve({ data: [] as any[] }),
     ]);
     const faseIds = [...new Set((especialidades ?? []).map((x) => x.fase_id))];
     const { data: fases } = faseIds.length
@@ -78,7 +78,10 @@ export async function POST(request: NextRequest) {
     const aprovMap = new Map((aprovacoes ?? []).map((x) => [x.id, x]));
     const faseMap = new Map((fases ?? []).map((x) => [x.id, x.fase]));
 
-    const linhas = tasks.map((task) => {
+    const linhas = tasks.filter((task) => {
+      const parent = task.especialidade_id ? espMap.get(task.especialidade_id) : aprovMap.get(task.aprovacao_id);
+      return (parent as any)?.contacto_externo_id === contactoId || task.contacto_externo_id === contactoId;
+    }).map((task) => {
       const parent = task.especialidade_id ? espMap.get(task.especialidade_id) : aprovMap.get(task.aprovacao_id);
       const parentName = task.especialidade_id ? (parent as any)?.especialidade : (parent as any)?.nome;
       const faseName = task.especialidade_id && (parent as any)?.fase_id ? faseMap.get((parent as any).fase_id) : (task.aprovacao_id ? "Aprovação do projeto" : "—");
