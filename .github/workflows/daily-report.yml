@@ -17,12 +17,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          response="$(curl --fail --silent --show-error --location \
+          response_file="$(mktemp)"
+          http_status="$(curl --silent --show-error --location --max-time 60 \
+            --output "$response_file" \
+            --write-out "%{http_code}" \
             "${PORTAL_APP_URL%/}/api/cron/daily-report" \
             -H "Authorization: Bearer ${CRON_SECRET}")"
 
-          # O workflow só termina com sucesso se o endpoint confirmar ok=true.
-          echo "${response}" | jq -e '.ok == true' > /dev/null
+          content_type="$(file --brief --mime-type "$response_file" 2>/dev/null || true)"
+          echo "HTTP status: ${http_status}"
+          echo "Content type (detected): ${content_type}"
+          echo "Resposta recebida (máximo 2000 caracteres):"
+          head -c 2000 "$response_file" || true
+          echo
+
+          if [[ "$http_status" -lt 200 || "$http_status" -ge 300 ]]; then
+            echo "::error::O endpoint devolveu HTTP ${http_status}."
+            exit 1
+          fi
+
+          if ! jq -e '.ok == true' "$response_file" > /dev/null; then
+            echo "::error::A resposta HTTP 2xx não contém JSON válido com ok=true."
+            exit 1
+          fi
 
           echo "Resultado do relatório diário:"
-          echo "${response}" | jq '{ok, enviados, detalhes}'
+          jq '{ok, enviados, detalhes}' "$response_file"
