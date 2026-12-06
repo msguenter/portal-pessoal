@@ -45,15 +45,22 @@ async function syncProjectTeamMember(
 
   const normalizedEmail = email.trim().toLowerCase();
   const papel = role === "collaborator" ? "tecnico" : "coordenador";
-  const { data: existing, error: lookupError } = await admin
-    .from("equipa")
-    .select("id")
-    .ilike("email", normalizedEmail)
-    .limit(1)
-    .maybeSingle();
+  const [{ data: byEmail, error: emailLookupError }, { data: byName, error: nameLookupError }] = await Promise.all([
+    admin.from("equipa").select("id").ilike("email", normalizedEmail).limit(1).maybeSingle(),
+    admin.from("equipa").select("id").ilike("nome", displayName).limit(1).maybeSingle(),
+  ]);
 
-  if (lookupError) throw lookupError;
+  if (emailLookupError) throw emailLookupError;
+  if (nameLookupError) throw nameLookupError;
 
+  // A mesma pessoa pode já existir na equipa com outro email (por exemplo,
+  // quando usa aliases para testar perfis). Reutilizamos esse registo para
+  // preservar o respetivo ID e as associações aos projetos.
+  if (byEmail && byName && byEmail.id !== byName.id) {
+    throw new Error("O email e o nome correspondem a membros diferentes da equipa.");
+  }
+
+  const existing = byEmail ?? byName;
   const values = {
     nome: displayName,
     email: normalizedEmail,
@@ -247,7 +254,8 @@ export async function PATCH(request: NextRequest) {
     });
 
     return NextResponse.json({ ok: true, message: "Perfil atualizado." });
-  } catch {
-    return NextResponse.json({ error: "Não foi possível atualizar o perfil." }, { status: 500 });
+  } catch (error) {
+    console.error("[admin/users] PATCH failed:", error);
+    return NextResponse.json({ error: "Não foi possível atualizar o perfil. Consulta os registos técnicos para identificar a causa." }, { status: 500 });
   }
 }
