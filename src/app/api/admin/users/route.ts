@@ -102,6 +102,7 @@ export async function POST(request: NextRequest) {
 
     const redirectUrl = new URL("/auth/callback", appBaseUrl);
     redirectUrl.searchParams.set("next", "/auth/update-password");
+    redirectUrl.searchParams.set("flow", "invite");
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: redirectUrl.toString(),
     });
