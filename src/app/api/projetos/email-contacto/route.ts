@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
+import { OPERATIONAL_EMAIL_RECIPIENT } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -113,7 +114,7 @@ export async function POST(request: NextRequest) {
       <p style="margin-top:28px;color:#64748b;font-size:12px">Mensagem enviada através do Portal Pessoal • ARCOS Projetos</p>
     </div>`;
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const { error: sendError } = await resend.emails.send({ from, to: [contacto.email], subject, html });
+    const { error: sendError } = await resend.emails.send({ from, to: [OPERATIONAL_EMAIL_RECIPIENT], subject, html });
     if (sendError) {
       console.error("Erro Resend email contacto externo:", sendError);
       return NextResponse.json({ error: "O serviço de email não conseguiu enviar a mensagem." }, { status: 502 });
