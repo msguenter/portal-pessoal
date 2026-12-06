@@ -11,6 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Chamar endpoint de relatorio diario
+        env:
+          PORTAL_APP_URL: ${{ secrets.PORTAL_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -f -X GET "${{ secrets.PORTAL_APP_URL }}/api/cron/daily-report" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+          set -euo pipefail
+
+          response="$(curl --fail --silent --show-error --location \
+            "${PORTAL_APP_URL%/}/api/cron/daily-report" \
+            -H "Authorization: Bearer ${CRON_SECRET}")"
+
+          # O workflow só termina com sucesso se o endpoint confirmar ok=true.
+          echo "${response}" | jq -e '.ok == true' > /dev/null
+
+          echo "Resultado do relatório diário:"
+          echo "${response}" | jq '{ok, enviados, detalhes}'
