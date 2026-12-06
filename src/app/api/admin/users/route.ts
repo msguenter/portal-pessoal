@@ -34,6 +34,26 @@ function unauthorized() {
   return NextResponse.json({ error: "Apenas um Administrador ativo pode executar esta operação." }, { status: 403 });
 }
 
+async function syncProjectTeamMember(
+  admin: ReturnType<typeof getAdminClient>,
+  email: string | null | undefined,
+  displayName: string,
+  role: (typeof ROLES)[number],
+  isActive: boolean,
+) {
+  if (!email) throw new Error("O utilizador não tem um email associado.");
+
+  const papel = role === "collaborator" ? "tecnico" : "coordenador";
+  const { error } = await admin.from("equipa").upsert({
+    nome: displayName,
+    email: email.trim().toLowerCase(),
+    papel,
+    ativo: isActive,
+  }, { onConflict: "email" });
+
+  if (error) throw error;
+}
+
 export async function GET() {
   const actor = await getAdministrator();
   if (!actor) return unauthorized();
@@ -124,6 +144,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "O convite foi iniciado, mas não foi possível criar o perfil. Contacta o Administrador técnico." }, { status: 500 });
     }
 
+    try {
+      await syncProjectTeamMember(admin, data.user.email, displayName, role, true);
+    } catch {
+      await admin.from("profiles").delete().eq("id", data.user.id);
+      await admin.auth.admin.deleteUser(data.user.id);
+      return NextResponse.json({ error: "Não foi possível adicionar o utilizador à equipa de Projetos." }, { status: 500 });
+    }
+
     await admin.from("audit_logs").insert({
       actor_user_id: actor.id,
       actor_email_snapshot: actor.email,
@@ -172,6 +200,10 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({ error: "Tem de existir pelo menos um Administrador ativo." }, { status: 400 });
       }
     }
+
+    const { data: authData, error: authError } = await admin.auth.admin.getUserById(userId);
+    if (authError || !authData.user?.email) throw new Error("Não foi possível obter o email do utilizador.");
+    await syncProjectTeamMember(admin, authData.user.email, displayName, role, isActive);
 
     const { error: updateError } = await admin.from("profiles").update({
       display_name: displayName,
