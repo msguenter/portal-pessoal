@@ -43,13 +43,27 @@ async function syncProjectTeamMember(
 ) {
   if (!email) throw new Error("O utilizador não tem um email associado.");
 
+  const normalizedEmail = email.trim().toLowerCase();
   const papel = role === "collaborator" ? "tecnico" : "coordenador";
-  const { error } = await admin.from("equipa").upsert({
+  const { data: existing, error: lookupError } = await admin
+    .from("equipa")
+    .select("id")
+    .ilike("email", normalizedEmail)
+    .limit(1)
+    .maybeSingle();
+
+  if (lookupError) throw lookupError;
+
+  const values = {
     nome: displayName,
-    email: email.trim().toLowerCase(),
+    email: normalizedEmail,
     papel,
     ativo: isActive,
-  }, { onConflict: "email" });
+  };
+
+  const { error } = existing
+    ? await admin.from("equipa").update(values).eq("id", existing.id)
+    : await admin.from("equipa").insert(values);
 
   if (error) throw error;
 }
