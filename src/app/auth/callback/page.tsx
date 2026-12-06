@@ -55,6 +55,14 @@ export default function AuthCallbackPage() {
         error = result.error;
       } else if (fragment.get("access_token") && fragment.get("refresh_token")) {
         stage = "Validação da sessão recebida";
+        // Invitation/recovery links must replace any account already signed in in this browser.
+        if (type === "invite" || type === "recovery") {
+          const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+          if (signOutError) {
+            setDiagnostic({ stage, message: "Não foi possível terminar a sessão anterior antes de validar o convite." });
+            return;
+          }
+        }
         const result = await supabase.auth.setSession({
           access_token: fragment.get("access_token")!,
           refresh_token: fragment.get("refresh_token")!,
