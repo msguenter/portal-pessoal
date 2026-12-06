@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "A URL pública da aplicação está mal configurada." }, { status: 500 });
     }
 
-    const redirectUrl = new URL("/auth/confirm", appBaseUrl);
+    const redirectUrl = new URL("/auth/callback", appBaseUrl);
     redirectUrl.searchParams.set("next", "/auth/update-password");
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       redirectTo: redirectUrl.toString(),
