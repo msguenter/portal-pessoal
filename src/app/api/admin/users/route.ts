@@ -34,6 +34,37 @@ function unauthorized() {
   return NextResponse.json({ error: "Apenas um Administrador ativo pode executar esta operação." }, { status: 403 });
 }
 
+
+async function syncProjectTeamMember(
+  admin: ReturnType<typeof getAdminClient>,
+  email: string | null | undefined,
+  displayName: string,
+  role: (typeof ROLES)[number],
+  isActive: boolean,
+) {
+  if (!email) throw new Error("O utilizador não tem um email associado.");
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const papel = role === "collaborator" ? "tecnico" : "coordenador";
+  const [{ data: byEmail, error: emailLookupError }, { data: byName, error: nameLookupError }] = await Promise.all([
+    admin.from("equipa").select("id").ilike("email", normalizedEmail).limit(1).maybeSingle(),
+    admin.from("equipa").select("id").ilike("nome", displayName).limit(1).maybeSingle(),
+  ]);
+
+  if (emailLookupError) throw emailLookupError;
+  if (nameLookupError) throw nameLookupError;
+  if (byEmail && byName && byEmail.id !== byName.id) {
+    throw new Error("O email e o nome correspondem a membros diferentes da equipa.");
+  }
+
+  const existing = byEmail ?? byName;
+  const values = { nome: displayName, email: normalizedEmail, papel, ativo: isActive };
+  const { error } = existing
+    ? await admin.from("equipa").update(values).eq("id", existing.id)
+    : await admin.from("equipa").insert(values);
+  if (error) throw error;
+}
+
 export async function GET() {
   const actor = await getAdministrator();
   if (!actor) return unauthorized();
@@ -110,6 +141,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "O convite foi iniciado, mas não foi possível criar o perfil. Contacta o Administrador técnico." }, { status: 500 });
     }
 
+    try {
+      await syncProjectTeamMember(admin, data.user.email, displayName, role, true);
+    } catch (syncError) {
+      await admin.from("profiles").delete().eq("id", data.user.id);
+      await admin.auth.admin.deleteUser(data.user.id);
+      console.error("[admin/users] POST team sync failed:", syncError);
+      return NextResponse.json({ error: "Não foi possível adicionar o utilizador à equipa de Projetos." }, { status: 500 });
+    }
+
     await admin.from("audit_logs").insert({
       actor_user_id: actor.id,
       actor_email_snapshot: actor.email,
@@ -159,6 +199,10 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
+    const { data: authData, error: authError } = await admin.auth.admin.getUserById(userId);
+    if (authError || !authData.user?.email) throw new Error("Não foi possível obter o email do utilizador.");
+    await syncProjectTeamMember(admin, authData.user.email, displayName, role, isActive);
+
     const { error: updateError } = await admin.from("profiles").update({
       display_name: displayName,
       role,
@@ -187,7 +231,8 @@ export async function PATCH(request: NextRequest) {
     });
 
     return NextResponse.json({ ok: true, message: "Perfil atualizado." });
-  } catch {
-    return NextResponse.json({ error: "Não foi possível atualizar o perfil." }, { status: 500 });
+  } catch (error) {
+    console.error("[admin/users] PATCH failed:", error);
+    return NextResponse.json({ error: "Não foi possível atualizar o perfil. Consulta os registos técnicos para identificar a causa." }, { status: 500 });
   }
 }
