@@ -48,6 +48,18 @@ export default function AuthCallbackPage() {
       const code = query.get("code");
       const tokenHash = query.get("token_hash");
       const type = query.get("type") || fragment.get("type");
+      const isInviteFlow = query.get("flow") === "invite" || type === "invite";
+
+      // Always discard an existing browser session before processing an invitation,
+      // regardless of whether Supabase returns a PKCE code or tokens in the URL fragment.
+      if (isInviteFlow) {
+        stage = "Preparação da sessão para o convite";
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+        if (signOutError) {
+          setDiagnostic({ stage, message: "Não foi possível terminar a sessão anterior antes de validar o convite." });
+          return;
+        }
+      }
 
       if (code) {
         stage = "Troca do código PKCE por sessão";
@@ -55,14 +67,6 @@ export default function AuthCallbackPage() {
         error = result.error;
       } else if (fragment.get("access_token") && fragment.get("refresh_token")) {
         stage = "Validação da sessão recebida";
-        // Invitation/recovery links must replace any account already signed in in this browser.
-        if (type === "invite" || type === "recovery") {
-          const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-          if (signOutError) {
-            setDiagnostic({ stage, message: "Não foi possível terminar a sessão anterior antes de validar o convite." });
-            return;
-          }
-        }
         const result = await supabase.auth.setSession({
           access_token: fragment.get("access_token")!,
           refresh_token: fragment.get("refresh_token")!,
@@ -103,7 +107,7 @@ export default function AuthCallbackPage() {
       }
 
       const destination =
-        type === "invite" || type === "recovery"
+        isInviteFlow || type === "recovery"
           ? "/auth/update-password"
           : next;
       router.replace(destination);
