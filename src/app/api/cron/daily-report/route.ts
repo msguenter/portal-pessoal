@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createClient as createAuthClient } from '@/lib/supabase/server';
 import { Resend } from 'resend';
 import { calcularDataEntregaFase } from '@/lib/projetos/constants';
+import { OPERATIONAL_EMAIL_RECIPIENT } from '@/lib/email';
 
 function createReportAdminClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -325,7 +326,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
 
     const { error: sendError } = await resend.emails.send({
       from: fromEmail,
-      to: membro.email,
+      to: OPERATIONAL_EMAIL_RECIPIENT,
       subject: `[ARCOS] ${tipoEnvio === 'diario' ? 'Relatório Diário' : 'Relatório Avulso'} • ${minhasPendencias.length} pendência(s) — ${new Date().toLocaleDateString('pt-PT')}`,
       html,
     });
@@ -396,7 +397,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
     </div>`;
     const { error: sendError } = await resend.emails.send({
       from: fromEmail,
-      to: contacto.email,
+      to: OPERATIONAL_EMAIL_RECIPIENT,
       subject: tipoEnvio === 'diario' ? '[ARCOS] Relatório Diário de Projetos' : '[ARCOS] Relatório de Projetos',
       html,
     });
