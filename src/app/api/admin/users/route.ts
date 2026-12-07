@@ -45,22 +45,12 @@ async function syncProjectTeamMember(
 
   const normalizedEmail = email.trim().toLowerCase();
   const papel = role === "collaborator" ? "tecnico" : "coordenador";
-  const [{ data: byEmail, error: emailLookupError }, { data: byName, error: nameLookupError }] = await Promise.all([
-    admin.from("equipa").select("id").ilike("email", normalizedEmail).limit(1).maybeSingle(),
-    admin.from("equipa").select("id").ilike("nome", displayName).limit(1).maybeSingle(),
-  ]);
+  const values = { email: normalizedEmail, nome: displayName, papel, ativo: isActive };
 
-  if (emailLookupError) throw emailLookupError;
-  if (nameLookupError) throw nameLookupError;
-  if (byEmail && byName && byEmail.id !== byName.id) {
-    throw new Error("O email e o nome correspondem a membros diferentes da equipa.");
-  }
-
-  const existing = byEmail ?? byName;
-  const values = { nome: displayName, email: normalizedEmail, papel, ativo: isActive };
-  const { error } = existing
-    ? await admin.from("equipa").update(values).eq("id", existing.id)
-    : await admin.from("equipa").insert(values);
+  // Email is the stable identity key. Names are display labels and may repeat.
+  const { error } = await admin
+    .from("equipa")
+    .upsert(values, { onConflict: "email" });
   if (error) throw error;
 }
 
