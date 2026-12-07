@@ -397,7 +397,7 @@ async function executarEnvioRelatorios(baseUrl: string, tipoEnvio: 'diario' | 'a
     </div>`;
     const { error: sendError } = await resend.emails.send({
       from: fromEmail,
-      to: contacto.email,
+      to: OPERATIONAL_EMAIL_RECIPIENT,
       subject: tipoEnvio === 'diario' ? '[ARCOS] Relatório Diário de Projetos' : '[ARCOS] Relatório de Projetos',
       html,
     });
