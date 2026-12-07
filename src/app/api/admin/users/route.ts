@@ -90,8 +90,22 @@ export async function POST(request: NextRequest) {
     }
 
     const admin = getAdminClient();
-    const redirectTo = new URL("/auth/confirm?next=/auth/update-password", request.nextUrl.origin).toString();
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    if (!appUrl) {
+      return NextResponse.json({ error: "A URL pública da aplicação não está configurada neste ambiente." }, { status: 500 });
+    }
+
+    const appBaseUrl = new URL(appUrl);
+    if (!["http:", "https:"].includes(appBaseUrl.protocol) || appBaseUrl.username || appBaseUrl.password) {
+      return NextResponse.json({ error: "A URL pública da aplicação está mal configurada." }, { status: 500 });
+    }
+
+    const redirectUrl = new URL("/auth/callback", appBaseUrl);
+    redirectUrl.searchParams.set("next", "/auth/update-password");
+    redirectUrl.searchParams.set("flow", "invite");
+    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
+      redirectTo: redirectUrl.toString(),
+    });
     if (error || !data.user) {
       const message = error?.message.toLowerCase().includes("rate limit")
         ? "O limite de envio de emails do Supabase foi excedido. Configura SMTP próprio ou aguarda antes de tentar novamente."

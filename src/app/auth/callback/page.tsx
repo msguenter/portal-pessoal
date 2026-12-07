@@ -33,6 +33,31 @@ export default function AuthCallbackPage() {
       const next = safeNextPath(query.get("next"));
       const supabase = createClient();
 
+      const isInviteFlow =
+        query.get("flow") === "invite" ||
+        query.get("type") === "invite" ||
+        fragment.get("type") === "invite";
+
+      if (isInviteFlow) {
+        const { data: { user: existingUser } } = await supabase.auth.getUser();
+        if (existingUser) {
+          const proceed = window.confirm(
+            `Este navegador já tem uma sessão iniciada${existingUser.email ? ` como ${existingUser.email}` : ""}. Para aceitar o convite, será necessário terminar essa sessão neste navegador. Queres continuar?`
+          );
+
+          if (!proceed) return;
+
+          const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+          if (signOutError) {
+            setDiagnostic({
+              stage: "Limpeza da sessão anterior",
+              message: signOutError.message || "Não foi possível terminar a sessão anterior.",
+            });
+            return;
+          }
+        }
+      }
+
       let stage = "Leitura do link";
       const authError = fragment.get("error_description") || fragment.get("error");
       if (authError) {
@@ -95,7 +120,7 @@ export default function AuthCallbackPage() {
       }
 
       const destination =
-        type === "invite" || type === "recovery"
+        isInviteFlow || type === "recovery"
           ? "/auth/update-password"
           : next;
       router.replace(destination);
