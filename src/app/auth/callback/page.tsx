@@ -73,18 +73,6 @@ export default function AuthCallbackPage() {
       const code = query.get("code");
       const tokenHash = query.get("token_hash");
       const type = query.get("type") || fragment.get("type");
-      const isInviteFlow = query.get("flow") === "invite" || type === "invite";
-
-      // Always discard an existing browser session before processing an invitation,
-      // regardless of whether Supabase returns a PKCE code or tokens in the URL fragment.
-      if (isInviteFlow) {
-        stage = "Preparação da sessão para o convite";
-        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-        if (signOutError) {
-          setDiagnostic({ stage, message: "Não foi possível terminar a sessão anterior antes de validar o convite." });
-          return;
-        }
-      }
 
       if (code) {
         stage = "Troca do código PKCE por sessão";
