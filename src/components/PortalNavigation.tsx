@@ -243,7 +243,6 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")} title="Alterar palavra-passe">A minha conta</Link>
           <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
             <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
             <span className="max-w-36 truncate" title={displayName}>
