@@ -60,7 +60,12 @@ function Dropdown({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group relative">
+    <details
+      className="group relative"
+      onMouseLeave={(event) => {
+        event.currentTarget.removeAttribute("open");
+      }}
+    >
       <summary
         className={`flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-slate-100 hover:text-slate-900 [&::-webkit-details-marker]:hidden ${
           active ? "bg-slate-100 text-slate-900" : "text-slate-600"
@@ -69,7 +74,7 @@ function Dropdown({
         {label}
         <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
       </summary>
-      <div className="absolute left-0 top-full z-50 mt-2 min-w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+      <div className="absolute left-0 top-full z-50 min-w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
         {children}
       </div>
     </details>
@@ -238,13 +243,18 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <details className="group relative">
+          <details
+            className="group relative"
+            onMouseLeave={(event) => {
+              event.currentTarget.removeAttribute("open");
+            }}
+          >
             <summary className="flex max-w-48 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
               <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
               <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
               <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
             </summary>
-            <div className="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+            <div className="absolute right-0 top-full z-50 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
               <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")}>
                 Alterar palavra-passe
               </Link>
