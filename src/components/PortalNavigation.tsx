@@ -74,7 +74,7 @@ function Dropdown({
         {label}
         <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
       </summary>
-      <div className="absolute left-0 top-full z-50 mt-2 min-w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+      <div className="absolute left-0 top-full z-50 min-w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
         {children}
       </div>
     </details>
@@ -254,7 +254,7 @@ export default function PortalNavigation({
               <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
               <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
             </summary>
-            <div className="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+            <div className="absolute right-0 top-full z-50 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
               <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")}>
                 Alterar palavra-passe
               </Link>
