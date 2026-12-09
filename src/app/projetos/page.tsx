@@ -507,9 +507,9 @@ export default function ProjetosPage() {
   const coordenadoresUnicos = useMemo(
     () =>
       Array.from(
-        new Set([...equipa.map((m) => m.nome), ...projetos.map((p) => p.coordenador)].filter(Boolean))
+        new Set(equipa.filter((m) => m.ativo && m.papel === 'coordenador').map((m) => m.nome).filter(Boolean))
       ),
-    [projetos, equipa]
+    [equipa]
   );
 
   const filteredProjetos = useMemo(() => {
@@ -576,6 +576,12 @@ export default function ProjetosPage() {
           {!isCollaborator && (
             <Link href="/projetos/gestao" className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800">
               Gestão de Projetos
+            </Link>
+          )}
+
+          {!isCollaborator && (
+            <Link href="/projetos/atribuicao-responsaveis" className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+              Atribuir Responsáveis
             </Link>
           )}
 
