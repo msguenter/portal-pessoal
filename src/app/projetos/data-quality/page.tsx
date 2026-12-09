@@ -148,6 +148,19 @@ export default function DataQualityPage() {
         <Link href="/projetos" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Voltar aos projetos</Link>
       </div>
 
+      <section className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+        <h2 className="text-sm font-bold text-slate-900">Regras consideradas nesta análise</h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
+          <li><strong>Projetos:</strong> coordenador obrigatório; data de início nos projetos ativos; data de fim nos projetos concluídos.</li>
+          <li><strong>Etapas:</strong> responsável interno ou contacto externo; datas de início e fim quando a etapa é a atual e o projeto não está concluído/cancelado, ou quando já existe alguma data preenchida.</li>
+          <li><strong>Trabalhos/especialidades:</strong> apenas os aplicáveis; exigem responsável e, quando estão em curso ou concluídos, datas de início e fim.</li>
+          <li><strong>Aprovações:</strong> apenas as aplicáveis; exigem responsável; estados submetido/aprovado exigem data de submissão e aprovações concluídas exigem data de aprovação.</li>
+          <li><strong>Tarefas:</strong> exigem responsável; quando estão em curso ou concluídas, exigem datas de início e fim.</li>
+          <li><strong>Responsáveis válidos:</strong> responsável interno (técnico/equipa) ou contacto externo associado ao registo.</li>
+        </ul>
+        <p className="mt-3 text-xs text-slate-600">A análise é informativa: identifica possíveis falhas, mas não altera automaticamente os registos.</p>
+      </section>
+
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs text-slate-500">Falhas em aberto</div><div className="mt-1 text-2xl font-bold tabular-nums">{issues.length}</div></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs text-slate-500">Responsáveis em falta</div><div className="mt-1 text-2xl font-bold tabular-nums text-amber-700">{responsibleCount}</div></div>
