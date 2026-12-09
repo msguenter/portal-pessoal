@@ -1,0 +1,83 @@
+import Link from "next/link";
+
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="rounded-xl border border-slate-200 bg-white p-5">
+    <h2 className="text-base font-bold text-slate-900">{title}</h2>
+    <div className="mt-3 space-y-2 text-sm leading-6 text-slate-700">{children}</div>
+  </section>
+);
+
+export default function TutorialProjetosPage() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">ARCOS · Ajuda</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-900">Tutorial de utilização do módulo Projetos</h1>
+          <p className="mt-1 text-sm text-slate-500">Guia rápido para consultar, atualizar e acompanhar os projetos.</p>
+        </div>
+        <Link href="/projetos" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Voltar aos projetos</Link>
+      </div>
+
+      <Section title="1. Consultar a carteira de projetos">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>A página inicial apresenta a lista de projetos a que tem acesso.</li>
+          <li>Use a pesquisa para localizar por código, designação, coordenador ou dono de obra.</li>
+          <li>Use os filtros de estado, fase, coordenador e entidade onde o processo se encontra para reduzir a lista.</li>
+          <li>Em Colunas, escolha que informação pretende ver na tabela. A preferência fica guardada neste navegador.</li>
+          <li>Selecione um projeto para abrir a respetiva ficha e consultar ou editar os seus dados.</li>
+        </ul>
+      </Section>
+
+      <Section title="2. Criar ou importar um projeto">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Para criar manualmente, use Novo Projeto e preencha os dados principais, incluindo código, designação, coordenador e data de início.</li>
+          <li>Associe um requerente existente ou introduza os dados de um novo requerente.</li>
+          <li>Para importar, utilize a opção de importação Excel e selecione o ficheiro no formato de projeto suportado.</li>
+          <li>A importação utiliza o código do projeto para identificar o registo. Ao reimportar, alguns dados auxiliares são atualizados a partir do ficheiro; reveja sempre a ficha depois da operação.</li>
+          <li>Os responsáveis definidos para as fases são preservados quando o projeto é reimportado.</li>
+        </ul>
+      </Section>
+
+      <Section title="3. Trabalhar na ficha do projeto">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Na ficha, confirme os dados gerais, estado, fase atual, coordenador e informação do requerente.</li>
+          <li>Na área de planeamento, acompanhe fases e prazos contratuais, trabalhos/especialidades, aprovações e tarefas.</li>
+          <li>Associe responsáveis internos ou contactos externos aos elementos aplicáveis e mantenha datas e estados atualizados.</li>
+          <li>Registe comunicações, ocorrências e outros elementos de acompanhamento na área correspondente.</li>
+          <li>Depois de alterar dados, confirme que a informação ficou guardada antes de sair da ficha.</li>
+        </ul>
+      </Section>
+
+      <Section title="4. Acompanhar prazos e pendências">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Atualize a fase atual do projeto sempre que houver mudança de etapa.</li>
+          <li>Preencha datas de início, fim e eventuais prorrogações para que as previsões de entrega sejam coerentes.</li>
+          <li>Consulte os indicadores e a vista de gestão para acompanhar a carteira, os prazos e os pontos que exigem atenção.</li>
+          <li>Use os filtros da lista para identificar rapidamente projetos por estado, fase ou coordenador.</li>
+        </ul>
+      </Section>
+
+      <Section title="5. Data Quality">
+        <p>Administradores e Gestores podem abrir Data Quality para identificar campos em falta. A página agrupa ocorrências por responsáveis e datas, permite filtrar por projeto/categoria e inclui uma ligação direta ao registo a corrigir.</p>
+        <p>As regras completas estão descritas na própria página Data Quality. A análise não altera os dados automaticamente.</p>
+      </Section>
+
+      <Section title="6. Boas práticas">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Mantenha o código e a designação do projeto consistentes.</li>
+          <li>Atualize o estado e a fase atual quando ocorrerem alterações relevantes.</li>
+          <li>Associe sempre um responsável aos elementos aplicáveis.</li>
+          <li>Preencha as datas correspondentes ao estado real do trabalho.</li>
+          <li>Após importar um Excel, reveja a ficha e execute a análise Data Quality, quando tiver acesso.</li>
+          <li>Utilize apenas os dados e projetos a que o seu perfil permite aceder.</li>
+        </ul>
+      </Section>
+
+      <div className="flex flex-wrap gap-3">
+        <Link href="/projetos" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Abrir lista de projetos</Link>
+        <Link href="/projetos/data-quality" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Abrir Data Quality</Link>
+      </div>
+    </div>
+  );
+}
