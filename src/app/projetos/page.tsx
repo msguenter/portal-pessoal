@@ -563,6 +563,17 @@ export default function ProjetosPage() {
 
   return (
     <div className="space-y-4">
+      {importDraft && (
+        <ProjetoExcelImportReview
+          projetoCodigo={importDraft.projeto.codigo}
+          existingProject={projetos.some((projeto) => projeto.codigo === importDraft.projeto.codigo)}
+          etapas={importDraft.prazos.map((item) => item.fase)}
+          trabalhos={importDraft.especialidades.map((item) => ({ nome: item.especialidade, aplicavel: item.aplicavel }))}
+          saving={importing}
+          onCancel={() => setImportDraft(null)}
+          onConfirm={confirmImportExcel}
+        />
+      )}
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
