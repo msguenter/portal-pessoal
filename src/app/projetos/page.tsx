@@ -588,6 +588,12 @@ export default function ProjetosPage() {
             </Link>
           )}
 
+          {!isCollaborator && (
+            <Link href="/projetos/atribuicao-responsaveis" className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+              Atribuir Responsáveis
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
