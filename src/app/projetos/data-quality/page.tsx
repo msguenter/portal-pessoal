@@ -148,6 +148,20 @@ export default function DataQualityPage() {
         <Link href="/projetos" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Voltar aos projetos</Link>
       </div>
 
+      <section className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+        <h2 className="text-sm font-bold text-slate-900">Regras consideradas nesta análise</h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
+          <li><strong>Projetos:</strong> coordenador obrigatório; data de início nos projetos ativos; data de fim nos projetos concluídos.</li>
+          <li><strong>Etapas:</strong> responsável interno ou contacto externo; início e fim quando a etapa é a atual e o projeto não está concluído/cancelado, ou quando já existe alguma data preenchida.</li>
+          <li><strong>Trabalhos/especialidades aplicáveis:</strong> responsável obrigatório; início e fim quando o estado indica Em curso ou Concluído.</li>
+          <li><strong>Aprovações aplicáveis:</strong> responsável obrigatório; data de submissão nos estados Submetido/Aprovado; data de aprovação quando concluída.</li>
+          <li><strong>Tarefas:</strong> responsável obrigatório; início e fim quando o estado indica Em curso ou Concluído.</li>
+          <li><strong>Responsável válido:</strong> basta existir responsável interno (técnico/equipa) ou um contacto externo associado. Registos marcados como não aplicáveis são excluídos nas especialidades e aprovações.</li>
+          <li><strong>Estados:</strong> a comparação ignora maiúsculas/minúsculas e espaços; considera variantes de Em curso e Concluído, incluindo Aprovado, Entregue e Finalizado.</li>
+        </ul>
+        <p className="mt-3 text-xs text-slate-500">A análise é informativa: identifica campos em falta, não altera nem bloqueia automaticamente os registos.</p>
+      </section>
+
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs text-slate-500">Falhas em aberto</div><div className="mt-1 text-2xl font-bold tabular-nums">{issues.length}</div></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><div className="text-xs text-slate-500">Responsáveis em falta</div><div className="mt-1 text-2xl font-bold tabular-nums text-amber-700">{responsibleCount}</div></div>

@@ -178,6 +178,24 @@ export default function PortalNavigation({
                 <ShieldCheck className="h-4 w-4" />
                 Data Quality
               </Link>}
+              {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/utilizadores"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
+              >
+                <UserCircle className="h-4 w-4" />
+                Utilizadores
+              </Link>}
+              <Link
+                href="/projetos/tutorial"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/tutorial") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/tutorial"))}
+              >
+                <FolderKanban className="h-4 w-4" />
+                Tutorial de uso
+              </Link>
               <Link
                 href="/projetos"
                 onClick={closeDropdown}
@@ -220,6 +238,7 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
+          <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")} title="Alterar palavra-passe">A minha conta</Link>
           <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
             <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
             <span className="max-w-36 truncate" title={displayName}>
