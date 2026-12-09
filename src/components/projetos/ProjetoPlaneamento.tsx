@@ -265,6 +265,13 @@ export default function ProjetoPlaneamento({
                                 <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
                                 {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
                               </div>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                <label className="text-xs">Responsável
+                                  <select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, "responsavel_equipa") as Partial<Task>)}>
+                                    <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
+                                  </select>
+                                </label>
+                              </div>
                             </div>
                           ))}
                           {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button></div>}
