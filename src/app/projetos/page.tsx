@@ -505,9 +505,9 @@ export default function ProjetosPage() {
   const coordenadoresUnicos = useMemo(
     () =>
       Array.from(
-        new Set([...equipa.map((m) => m.nome), ...projetos.map((p) => p.coordenador)].filter(Boolean))
+        new Set(equipa.filter((m) => m.ativo && m.papel === 'coordenador').map((m) => m.nome).filter(Boolean))
       ),
-    [projetos, equipa]
+    [equipa]
   );
 
   const filteredProjetos = useMemo(() => {
