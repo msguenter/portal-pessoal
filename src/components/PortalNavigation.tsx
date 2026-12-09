@@ -60,7 +60,12 @@ function Dropdown({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group relative">
+    <details
+      className="group relative"
+      onMouseLeave={(event) => {
+        event.currentTarget.removeAttribute("open");
+      }}
+    >
       <summary
         className={`flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-slate-100 hover:text-slate-900 [&::-webkit-details-marker]:hidden ${
           active ? "bg-slate-100 text-slate-900" : "text-slate-600"
@@ -238,7 +243,12 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <details className="group relative">
+          <details
+            className="group relative"
+            onMouseLeave={(event) => {
+              event.currentTarget.removeAttribute("open");
+            }}
+          >
             <summary className="flex max-w-48 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
               <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
               <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
