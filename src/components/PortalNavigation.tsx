@@ -238,13 +238,18 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")} title="Alterar palavra-passe">A minha conta</Link>
-          <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
-            <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
-            <span className="max-w-36 truncate" title={displayName}>
-              {displayName}
-            </span>
-          </div>
+          <details className="group relative">
+            <summary className="flex max-w-48 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+              <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
+              <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
+              <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
+            </summary>
+            <div className="absolute right-0 top-full z-50 mt-2 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+              <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")}>
+                Alterar palavra-passe
+              </Link>
+            </div>
+          </details>
           <form action="/auth/signout" method="post">
             <button
               type="submit"
