@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { parseProjetoExcel } from '@/lib/projetos/parseExcel';
+import { parseProjetoExcel, type ParsedProjeto } from '@/lib/projetos/parseExcel';
+import ProjetoExcelImportReview from '@/components/projetos/ProjetoExcelImportReview';
 import {
   APROVACOES_PADRAO,
   COM_QUEM_ESTA_OPCOES,
@@ -82,6 +83,7 @@ export default function ProjetosPage() {
   const [loading, setLoading] = useState(true);
   const [isCollaborator, setIsCollaborator] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [importDraft, setImportDraft] = useState<ParsedProjeto | null>(null);
 
   // Painéis recolhíveis e modais
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -365,118 +367,113 @@ export default function ProjetosPage() {
     }
   }
 
-  // Importação .xlsx
+  // Importação .xlsx: analisar o ficheiro e pedir a associação Trabalho -> Etapas.
   async function handleImportExcel(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setImporting(true);
     try {
       const parsed = await parseProjetoExcel(file);
-      if (!parsed.projeto.codigo) {
-        throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      if (!parsed.projeto.codigo) throw new Error('Código do projeto não encontrado na célula A6 da aba Capa.');
+      if (parsed.especialidades.length > 0 && parsed.prazos.length === 0) {
+        throw new Error('O ficheiro contém Trabalhos, mas não foram identificadas Etapas na aba Capa.');
       }
+      setImportDraft(parsed);
+    } catch (err: any) {
+      alert(`Erro ao analisar o Excel: ${err.message}`);
+    } finally {
+      setImporting(false);
+      e.target.value = '';
+    }
+  }
+
+  async function confirmImportExcel(associacoes: Record<number, string[]>) {
+    const parsed = importDraft;
+    if (!parsed) return;
+    setImporting(true);
+    try {
+      const trabalhosSemEtapa = parsed.especialidades.filter((_, index) => !(associacoes[index] || []).length);
+      if (trabalhosSemEtapa.length > 0) throw new Error('Associe cada Trabalho a pelo menos uma Etapa antes de continuar.');
 
       let reqId: string | null = null;
       if (parsed.projeto.requerente_nome && parsed.projeto.requerente_nif) {
-        const { data: reqData, error: reqErr } = await supabase
-          .from('requerentes')
-          .upsert(
-            {
-              nome: parsed.projeto.requerente_nome,
-              sede: parsed.projeto.requerente_sede,
-              nif: parsed.projeto.requerente_nif,
-              responsavel: parsed.projeto.requerente_responsavel,
-              telemovel: parsed.projeto.requerente_telemovel,
-              email: parsed.projeto.requerente_email,
-            },
-            { onConflict: 'nif' }
-          )
-          .select('id')
-          .single();
-
+        const { data: reqData, error: reqErr } = await supabase.from('requerentes').upsert({
+          nome: parsed.projeto.requerente_nome,
+          sede: parsed.projeto.requerente_sede,
+          nif: parsed.projeto.requerente_nif,
+          responsavel: parsed.projeto.requerente_responsavel,
+          telemovel: parsed.projeto.requerente_telemovel,
+          email: parsed.projeto.requerente_email,
+        }, { onConflict: 'nif' }).select('id').single();
         if (reqErr) throw new Error(`Erro ao guardar requerente: ${reqErr.message}`);
         reqId = reqData?.id || null;
       }
 
-      const { data: projData, error: projErr } = await supabase
-        .from('projetos')
-        .upsert(
-          { ...parsed.projeto, requerente_id: reqId },
-          { onConflict: 'codigo' }
-        )
-        .select('id')
-        .single();
-
-      if (projErr || !projData) {
-        throw projErr || new Error('Erro ao guardar projeto.');
-      }
+      const { data: projData, error: projErr } = await supabase.from('projetos')
+        .upsert({ ...parsed.projeto, requerente_id: reqId }, { onConflict: 'codigo' })
+        .select('id').single();
+      if (projErr || !projData) throw projErr || new Error('Erro ao guardar projeto.');
       const projetoId = projData.id;
 
-      // Preservar os responsáveis das fases quando um projeto é reimportado do Excel.
       const { data: prazosExistentes, error: prazosExistentesError } = await supabase
-        .from('projeto_prazos')
-        .select('fase, tecnico_responsavel')
-        .eq('projeto_id', projetoId);
+        .from('projeto_prazos').select('fase, tecnico_responsavel').eq('projeto_id', projetoId);
       if (prazosExistentesError) throw prazosExistentesError;
       const responsaveisPorFase = new Map(
         (prazosExistentes || []).map((prazo: any) => [prazo.fase, prazo.tecnico_responsavel])
       );
 
-      // Só inserir novamente depois de confirmar que as remoções terminaram.
-      const deleteResults = await Promise.all([
-        supabase.from('projeto_prazos').delete().eq('projeto_id', projetoId),
-        supabase.from('projeto_especialidades').delete().eq('projeto_id', projetoId),
-        supabase.from('projeto_registos').delete().eq('projeto_id', projetoId),
-      ]);
-      const deleteError = deleteResults.find((result) => result.error)?.error;
-      if (deleteError) {
-        throw new Error(`Erro ao limpar dados auxiliares: ${deleteError.message}`);
+      // Limpar primeiro os Trabalhos e Registos; as tarefas dos Trabalhos são removidas em cascata.
+      const { error: deleteWorksError } = await supabase.from('projeto_especialidades').delete().eq('projeto_id', projetoId);
+      if (deleteWorksError) throw new Error(`Erro ao limpar Trabalhos anteriores: ${deleteWorksError.message}`);
+      const { error: deleteRegistosError } = await supabase.from('projeto_registos').delete().eq('projeto_id', projetoId);
+      if (deleteRegistosError) throw new Error(`Erro ao limpar Registos anteriores: ${deleteRegistosError.message}`);
+      const { error: deletePrazosError } = await supabase.from('projeto_prazos').delete().eq('projeto_id', projetoId);
+      if (deletePrazosError) throw new Error(`Erro ao limpar Etapas anteriores: ${deletePrazosError.message}`);
+
+      const { data: fasesCriadas, error: fasesError } = parsed.prazos.length > 0
+        ? await supabase.from('projeto_prazos').insert(parsed.prazos.map((item) => ({
+            ...item,
+            projeto_id: projetoId,
+            tecnico_responsavel: responsaveisPorFase.get(item.fase) ?? null,
+          }))).select('id, fase')
+        : { data: [], error: null };
+      if (fasesError) throw new Error(`Erro ao criar Etapas: ${fasesError.message}`);
+
+      const faseIdPorNome = new Map((fasesCriadas || []).map((fase: any) => [fase.fase, fase.id]));
+      const trabalhosPorEtapa = parsed.especialidades.flatMap((item, index) =>
+        (associacoes[index] || []).map((nomeFase) => {
+          const faseId = faseIdPorNome.get(nomeFase);
+          if (!faseId) throw new Error(`Não foi possível localizar a Etapa "${nomeFase}".`);
+          return { ...item, projeto_id: projetoId, fase_id: faseId, fases_aplicaveis: associacoes[index] };
+        })
+      );
+      if (trabalhosPorEtapa.length > 0) {
+        const { error: worksError } = await supabase.from('projeto_especialidades').insert(trabalhosPorEtapa);
+        if (worksError) throw new Error(`Erro ao criar Trabalhos nas Etapas: ${worksError.message}`);
       }
 
-      const { count: aprovCount, error: aprovCountError } = await supabase
-        .from('projeto_aprovacoes')
-        .select('*', { count: 'exact', head: true })
-        .eq('projeto_id', projetoId);
-
-      if (aprovCountError) {
-        throw new Error(`Erro ao consultar aprovações: ${aprovCountError.message}`);
+      if (parsed.registos.length > 0) {
+        const { error: registosError } = await supabase.from('projeto_registos')
+          .insert(parsed.registos.map((item) => ({ ...item, projeto_id: projetoId })));
+        if (registosError) throw new Error(`Erro ao inserir Registos: ${registosError.message}`);
       }
 
-      const insertResults = await Promise.all([
-        parsed.prazos.length > 0
-          ? supabase.from('projeto_prazos').insert(
-              parsed.prazos.map((item) => ({ ...item, projeto_id: projetoId, tecnico_responsavel: responsaveisPorFase.get(item.fase) ?? null }))
-            )
-          : Promise.resolve({ error: null }),
-        parsed.especialidades.length > 0
-          ? supabase.from('projeto_especialidades').insert(
-              parsed.especialidades.map((item) => ({ ...item, projeto_id: projetoId }))
-            )
-          : Promise.resolve({ error: null }),
-        parsed.registos.length > 0
-          ? supabase.from('projeto_registos').insert(
-              parsed.registos.map((item) => ({ ...item, projeto_id: projetoId }))
-            )
-          : Promise.resolve({ error: null }),
-        (aprovCount || 0) === 0
-          ? supabase.from('projeto_aprovacoes').insert(
-              parsed.aprovacoes.map((item) => ({ ...item, projeto_id: projetoId }))
-            )
-          : Promise.resolve({ error: null }),
-      ]);
-
-      const insertError = insertResults.find((result) => result.error)?.error;
-      if (insertError) {
-        throw new Error(`Erro ao inserir tabelas auxiliares: ${insertError.message}`);
+      const { count: aprovCount, error: aprovCountError } = await supabase.from('projeto_aprovacoes')
+        .select('*', { count: 'exact', head: true }).eq('projeto_id', projetoId);
+      if (aprovCountError) throw new Error(`Erro ao consultar aprovações: ${aprovCountError.message}`);
+      if ((aprovCount || 0) === 0 && parsed.aprovacoes.length > 0) {
+        const { error: aprovError } = await supabase.from('projeto_aprovacoes')
+          .insert(parsed.aprovacoes.map((item) => ({ ...item, projeto_id: projetoId })));
+        if (aprovError) throw new Error(`Erro ao inserir aprovações: ${aprovError.message}`);
       }
 
+      setImportDraft(null);
       await fetchAll();
-      alert(`Projeto ${parsed.projeto.codigo} importado com sucesso (${parsed.registos.length} registos).`);
+      alert(`Projeto ${parsed.projeto.codigo} importado: ${parsed.prazos.length} Etapas, ${trabalhosPorEtapa.length} associações Trabalho/Etapa e ${parsed.registos.length} registos.`);
     } catch (err: any) {
       alert(`Erro na importação: ${err.message}`);
     } finally {
       setImporting(false);
-      e.target.value = '';
     }
   }
 
@@ -565,6 +562,16 @@ export default function ProjetosPage() {
 
   return (
     <div className="space-y-4">
+      {importDraft && (
+        <ProjetoExcelImportReview
+          projetoCodigo={importDraft.projeto.codigo}
+          etapas={importDraft.prazos.map((item) => item.fase)}
+          trabalhos={importDraft.especialidades.map((item) => ({ nome: item.especialidade, aplicavel: item.aplicavel }))}
+          saving={importing}
+          onCancel={() => setImportDraft(null)}
+          onConfirm={confirmImportExcel}
+        />
+      )}
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
