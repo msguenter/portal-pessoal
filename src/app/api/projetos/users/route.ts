@@ -63,6 +63,8 @@ export async function DELETE(request: NextRequest) {
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
 
+    await admin.from("user_module_permissions").delete().eq("user_id", userId);
+    await admin.from("profiles").delete().eq("id", userId);
     if (authTarget.user.email) {
       await admin.from("equipa").update({ ativo: false }).eq("email", authTarget.user.email.toLowerCase());
     }
