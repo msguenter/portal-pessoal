@@ -175,6 +175,15 @@ export default function PortalNavigation({
           {canAccessProjects && (
             <Dropdown label="Arcos" active={isArcosActive}>
               {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/atribuicao-responsaveis"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/atribuicao-responsaveis") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/atribuicao-responsaveis"))}
+              >
+                <UserCircle className="h-4 w-4" />
+                Atribuição de Fases e Trabalhos
+              </Link>}
+              {(role === "administrator" || role === "manager") && <Link
                 href="/projetos/data-quality"
                 onClick={closeDropdown}
                 aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined}
@@ -243,13 +252,16 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")} title="Alterar palavra-passe">A minha conta</Link>
-          <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
+          <Link
+            href="/minha-conta"
+            className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+            title="A minha conta"
+          >
             <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
             <span className="max-w-36 truncate" title={displayName}>
               {displayName}
             </span>
-          </div>
+          </Link>
           <form action="/auth/signout" method="post">
             <button
               type="submit"
