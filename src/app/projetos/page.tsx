@@ -566,6 +566,7 @@ export default function ProjetosPage() {
       {importDraft && (
         <ProjetoExcelImportReview
           projetoCodigo={importDraft.projeto.codigo}
+          existingProject={projetos.some((projeto) => projeto.codigo === importDraft.projeto.codigo)}
           etapas={importDraft.prazos.map((item) => item.fase)}
           trabalhos={importDraft.especialidades.map((item) => ({ nome: item.especialidade, aplicavel: item.aplicavel }))}
           saving={importing}
