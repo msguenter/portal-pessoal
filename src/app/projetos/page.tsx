@@ -439,7 +439,8 @@ export default function ProjetosPage() {
         : { data: [], error: null };
       if (fasesError) throw new Error(`Erro ao criar Etapas: ${fasesError.message}`);
 
-      const faseIdPorNome = new Map((fasesCriadas || []).map((fase: any) => [fase.fase, fase.id]));
+      const faseIdPorNome = new Map<string, string>();
+      (fasesCriadas || []).forEach((fase: any) => faseIdPorNome.set(fase.fase, fase.id));
       const trabalhosPorEtapa = parsed.especialidades.flatMap((item, index) =>
         (associacoes[index] || []).map((nomeFase) => {
           const faseId = faseIdPorNome.get(nomeFase);
