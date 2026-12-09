@@ -111,7 +111,39 @@ export async function POST(request: NextRequest) {
     }
 
     const admin = getAdminClient();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || request.nextUrl.origin;
+    // NEXT_PUBLIC_* values can be inlined at build time. On Vercel, prefer
+    // Vercel's deployment host so an accidentally inlined localhost never
+    // leaks into Supabase invitation links.
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    const isProduction = process.env.VERCEL_ENV === "production";
+    const vercelHost = isProduction
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+      : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+    const candidateUrls = isProduction
+      ? [vercelHost, configuredAppUrl]
+      : [configuredAppUrl, vercelHost];
+    const validAppUrl = candidateUrls
+      .filter((value): value is string => Boolean(value))
+      .map((value) => {
+        const normalized = value.startsWith("http://") || value.startsWith("https://")
+          ? value
+          : "https://" + value;
+        try {
+          const parsed = new URL(normalized);
+          return parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1"
+            ? parsed.origin
+            : null;
+        } catch {
+          return null;
+        }
+      })
+      .find((value): value is string => Boolean(value));
+    const localFallback = process.env.VERCEL ? null : request.nextUrl.origin;
+    const appUrl = validAppUrl || localFallback;
+    if (!appUrl) {
+      console.error("[admin/users] No valid public app URL available for invitation redirect.");
+      return NextResponse.json({ error: "A URL pública da aplicação não está configurada." }, { status: 500 });
+    }
     const redirectTo = new URL("/auth/callback?next=/auth/update-password", appUrl).toString();
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
     if (error || !data.user) {
