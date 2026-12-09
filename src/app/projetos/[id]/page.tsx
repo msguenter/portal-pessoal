@@ -369,7 +369,7 @@ export default function ProjetoDetalhePage() {
                       className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
                     >
                       <option value="">Selecionar...</option>
-                      {equipa.map((m) => (
+                      {equipa.filter((m) => m.papel === 'coordenador').map((m) => (
                         <option key={m.id} value={m.nome}>{m.nome}</option>
                       ))}
                     </select>
