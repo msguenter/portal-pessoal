@@ -178,6 +178,15 @@ export default function PortalNavigation({
                 <ShieldCheck className="h-4 w-4" />
                 Data Quality
               </Link>}
+              {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/utilizadores"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
+              >
+                <UserCircle className="h-4 w-4" />
+                Utilizadores
+              </Link>}
               <Link
                 href="/projetos/tutorial"
                 onClick={closeDropdown}
