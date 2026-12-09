@@ -252,12 +252,16 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
+          <Link
+            href="/minha-conta"
+            className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+            title="A minha conta"
+          >
             <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
             <span className="max-w-36 truncate" title={displayName}>
               {displayName}
             </span>
-          </div>
+          </Link>
           <form action="/auth/signout" method="post">
             <button
               type="submit"
