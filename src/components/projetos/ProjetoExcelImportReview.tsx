@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 type Props = {
   projetoCodigo: string;
+  existingProject: boolean;
   etapas: string[];
   trabalhos: Array<{ nome: string; aplicavel: boolean }>;
   saving: boolean;
@@ -11,7 +12,7 @@ type Props = {
   onConfirm: (associacoes: Record<number, string[]>) => void;
 };
 
-export default function ProjetoExcelImportReview({ projetoCodigo, etapas, trabalhos, saving, onCancel, onConfirm }: Props) {
+export default function ProjetoExcelImportReview({ projetoCodigo, existingProject, etapas, trabalhos, saving, onCancel, onConfirm }: Props) {
   const [associacoes, setAssociacoes] = useState<Record<number, string[]>>({});
   const totalAssociacoes = useMemo(() => Object.values(associacoes).reduce((total, fases) => total + fases.length, 0), [associacoes]);
   const semEtapa = trabalhos.filter((_, index) => !(associacoes[index] || []).length).length;
@@ -30,6 +31,11 @@ export default function ProjetoExcelImportReview({ projetoCodigo, etapas, trabal
           <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">Importação Excel · Passo 2 de 2</div>
           <h2 className="mt-1 text-xl font-bold text-slate-900">Associar Trabalhos às Etapas</h2>
           <p className="mt-1 text-sm text-slate-600">Projeto {projetoCodigo}. Seleccione uma ou várias Etapas para cada Trabalho. A mesma linha de Trabalho será criada em todas as Etapas seleccionadas.</p>
+          {existingProject && (
+            <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <strong>Reimportação de projeto existente:</strong> ao confirmar, os Trabalhos e respectivas tarefas, bem como os Registos/Comunicações actuais, serão substituídos pelos dados do Excel. Os responsáveis das Etapas e as aprovações do projeto serão preservados.
+            </div>
+          )}
         </div>
         <div className="max-h-[65vh] space-y-4 overflow-y-auto p-5">
           {trabalhos.length === 0 ? (
