@@ -159,7 +159,7 @@ export default function ProjetoPlaneamento({
 
 
   const responsavelOptions = [
-    ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Equipa`, disabled: false })),
+    ...equipa.map((m) => ({ value: `int:${m.nome}`, label: `${m.nome} · Arcos`, disabled: false })),
     ...contactos.map((c) => ({ value: `ext:${c.id}`, label: `${c.nome} · ${c.empresa || c.email}${c.ativo ? ' · Externo' : ' · Inativo'}`, disabled: !c.ativo })),
   ];
   const responsavelValue = (interno: string | null, externo: string | null) =>
