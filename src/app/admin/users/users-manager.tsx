@@ -49,10 +49,10 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
     try {
       const response = await fetch("/api/admin/users", { cache: "no-store" });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Não foi possível carregar os utilizadores.");
+      if (!response.ok) throw new Error(result.error || "Não foi possível carregar os usuários.");
       setUsers(result.users);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao carregar utilizadores.");
+      setError(err instanceof Error ? err.message : "Erro ao carregar usuários.");
     } finally {
       setLoading(false);
     }
@@ -145,15 +145,15 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Gestão de utilizadores</h1>
-        <p className="mt-1 text-sm text-slate-500">Convida utilizadores, define perfis e gere o acesso aos módulos.</p>
+        <h1 className="text-2xl font-bold text-slate-900">Gestão de usuário</h1>
+        <p className="mt-1 text-sm text-slate-500">Convida usuários, define perfis e gere o acesso aos módulos.</p>
       </div>
 
       {message && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-slate-900">Convidar utilizador</h2>
+        <h2 className="font-semibold text-slate-900">Convidar usuário</h2>
         <form onSubmit={invite} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
           <label className="text-sm text-slate-600">Nome
             <input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
@@ -174,7 +174,7 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
             </button>
           </div>
         </form>
-        <p className="mt-3 text-xs text-slate-500">O utilizador recebe um email para definir a palavra-passe. O envio depende da configuração SMTP e dos limites do Supabase.</p>
+        <p className="mt-3 text-xs text-slate-500">O usuário recebe um email para definir a palavra-passe. O envio depende da configuração SMTP e dos limites do Supabase.</p>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -182,7 +182,7 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
           <h2 className="font-semibold text-slate-900">Utilizadores existentes</h2>
           <button onClick={() => void loadUsers()} className="text-sm font-medium text-slate-600 underline underline-offset-4">Atualizar lista</button>
         </div>
-        {loading ? <p className="p-5 text-sm text-slate-500">A carregar utilizadores...</p> : users.length === 0 ? <p className="p-5 text-sm text-slate-500">Não existem utilizadores.</p> : (
+        {loading ? <p className="p-5 text-sm text-slate-500">A carregar usuários...</p> : users.length === 0 ? <p className="p-5 text-sm text-slate-500">Não existem usuários.</p> : (
           <div className="divide-y divide-slate-200">
             {users.map((user) => (
               <div key={user.id} className="space-y-4 p-5">
