@@ -192,7 +192,7 @@ export default function PortalNavigation({
                 className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
               >
                 <UserCircle className="h-4 w-4" />
-                Utilizadores
+                Usuário
               </Link>}
               {(role === "administrator" || role === "manager") && <Link
                 href="/projetos/data-quality"
@@ -235,7 +235,7 @@ export default function PortalNavigation({
                 className={linkClass(pathname.startsWith("/admin/users"))}
               >
                 <ShieldCheck className="h-4 w-4" />
-                Gestão de utilizadores
+                Gestão de usuário
               </Link>
             </Dropdown>
           )}
