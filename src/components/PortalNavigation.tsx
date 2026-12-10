@@ -236,7 +236,7 @@ export default function PortalNavigation({
               >
                 <ShieldCheck className="h-4 w-4" />
                 Gestão de utilizadores
-              </Link>}
+              </Link>
             </Dropdown>
           )}
         </nav>
