@@ -99,8 +99,10 @@ export default function PortalNavigation({
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
   const isArcosActive =
-    pathname === "/projetos" || pathname.startsWith("/projetos/");
-  const isConfigurationActive = pathname.startsWith("/admin/");
+    pathname === "/projetos" ||
+    pathname.startsWith("/projetos/") ||
+    pathname.startsWith("/admin/contacts");
+  const isConfigurationActive = pathname.startsWith("/admin/users");
   const canManageExternalContacts = role === "administrator" || role === "manager";
 
   const closeDropdown = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -204,27 +206,29 @@ export default function PortalNavigation({
               <Link
                 href="/projetos"
                 onClick={closeDropdown}
-                aria-current={isArcosActive ? "page" : undefined}
-                className={linkClass(isArcosActive)}
+                aria-current={pathname === "/projetos" || pathname.startsWith("/projetos/") ? "page" : undefined}
+                className={linkClass(pathname === "/projetos" || pathname.startsWith("/projetos/"))}
               >
                 <FolderKanban className="h-4 w-4" />
                 Projetos
               </Link>
+              {canManageExternalContacts && (
+                <Link
+                  href="/admin/contacts"
+                  onClick={closeDropdown}
+                  aria-current={pathname.startsWith("/admin/contacts") ? "page" : undefined}
+                  className={linkClass(pathname.startsWith("/admin/contacts"))}
+                >
+                  <UserCircle className="h-4 w-4" />
+                  Contactos externos
+                </Link>
+              )}
             </Dropdown>
           )}
 
-          {canManageExternalContacts && (
+          {role === "administrator" && (
             <Dropdown label="Configuração" active={isConfigurationActive}>
               <Link
-                href="/admin/contacts"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/admin/contacts") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/admin/contacts"))}
-              >
-                <UserCircle className="h-4 w-4" />
-                Contactos externos
-              </Link>
-              {role === "administrator" && <Link
                 href="/admin/users"
                 onClick={closeDropdown}
                 aria-current={pathname.startsWith("/admin/users") ? "page" : undefined}
