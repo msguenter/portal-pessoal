@@ -212,9 +212,6 @@ export default function PortalNavigation({
                 <FolderKanban className="h-4 w-4" />
                 Projetos
               </Link>
-            </Dropdown>
-          )}
-
               {canManageExternalContacts && (
                 <Link
                   href="/admin/contacts"
