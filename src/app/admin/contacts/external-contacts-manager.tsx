@@ -98,7 +98,7 @@ export default function ExternalContactsManager() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Configuração</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">ARCOS · Administração</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900">Contactos externos</h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-600">
           Diretório central de pessoas externas à equipa do Portal. Os contactos ativos ficam disponíveis no campo Responsável dos projetos e podem receber emails individuais do coordenador.
