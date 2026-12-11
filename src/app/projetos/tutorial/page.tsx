@@ -86,7 +86,7 @@ export default function TutorialProjetosPage() {
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Gestor</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, mesmo sem associação individual, com consulta e edição.</td>
                 <td className="px-3 py-3 align-top">Apenas aos módulos pessoais que lhe forem concedidos.</td>
-                <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode consultar a área Usuário do Arcos, mas não à Configuração administrativa.</td>
+                <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode acessar a área Usuário do Arcos para eliminar contas não administrativas, mas não à Configuração administrativa.</td>
               </tr>
               <tr>
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
