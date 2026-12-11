@@ -63,7 +63,44 @@ export default function TutorialProjetosPage() {
         <p>As regras completas estão descritas na própria página Data Quality. A análise não altera os dados automaticamente.</p>
       </Section>
 
-      <Section title="6. Boas práticas">
+      <Section title="6. Perfis de acesso">
+        <p>O acesso ao Portal Pessoal depende do perfil atribuído a cada usuário. No módulo Arcos, os perfis determinam quais projetos podem ser consultados e quais operações de gestão estão disponíveis.</p>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+              <tr>
+                <th className="border-b border-slate-200 px-3 py-3">Perfil</th>
+                <th className="border-b border-slate-200 px-3 py-3">Projetos (Arcos)</th>
+                <th className="border-b border-slate-200 px-3 py-3">Módulos pessoais</th>
+                <th className="border-b border-slate-200 px-3 py-3">Gestão e administração</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              <tr>
+                <th className="px-3 py-3 align-top font-semibold text-slate-900">Administrador</th>
+                <td className="px-3 py-3 align-top">Acesso a todos os projetos, com consulta e edição.</td>
+                <td className="px-3 py-3 align-top">Acesso a todos os módulos pessoais.</td>
+                <td className="px-3 py-3 align-top">Acesso completo, incluindo Data Quality, Contactos externos, gestão de usuários e Configuração.</td>
+              </tr>
+              <tr>
+                <th className="px-3 py-3 align-top font-semibold text-slate-900">Gestor</th>
+                <td className="px-3 py-3 align-top">Acesso a todos os projetos, mesmo sem associação individual, com consulta e edição.</td>
+                <td className="px-3 py-3 align-top">Apenas aos módulos pessoais que lhe forem concedidos.</td>
+                <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode consultar a área Usuário do Arcos, mas não à Configuração administrativa.</td>
+              </tr>
+              <tr>
+                <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
+                <td className="px-3 py-3 align-top">Apenas aos projetos que lhe forem atribuídos, com acesso de consulta e edição no âmbito do projeto.</td>
+                <td className="px-3 py-3 align-top">Sem acesso aos módulos pessoais.</td>
+                <td className="px-3 py-3 align-top">Não gere usuários, atribuições ou permissões; não tem acesso a Data Quality nem a Contactos externos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador só visualiza os projetos aos quais foi associado.</p>
+      </Section>
+
+      <Section title="7. Boas práticas">
         <ul className="list-disc space-y-1 pl-5">
           <li>Mantenha o código e a designação do projeto consistentes.</li>
           <li>Atualize o estado e a fase atual quando ocorrerem alterações relevantes.</li>
