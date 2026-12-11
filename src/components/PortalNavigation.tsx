@@ -177,33 +177,6 @@ export default function PortalNavigation({
           {canAccessProjects && (
             <Dropdown label="Arcos" active={isArcosActive}>
               <Link
-                href="/projetos/tutorial"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/projetos/tutorial") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/projetos/tutorial"))}
-              >
-                <FolderKanban className="h-4 w-4" />
-                Tutorial de uso
-              </Link>
-              {(role === "administrator" || role === "manager") && <Link
-                href="/projetos/utilizadores"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
-              >
-                <UserCircle className="h-4 w-4" />
-                Usuário
-              </Link>}
-              {(role === "administrator" || role === "manager") && <Link
-                href="/projetos/data-quality"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/projetos/data-quality"))}
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Data Quality
-              </Link>}
-              <Link
                 href="/projetos"
                 onClick={closeDropdown}
                 aria-current={pathname === "/projetos" || pathname.startsWith("/projetos/") ? "page" : undefined}
@@ -212,6 +185,15 @@ export default function PortalNavigation({
                 <FolderKanban className="h-4 w-4" />
                 Projetos
               </Link>
+              {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/utilizadores"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
+              >
+                <UserCircle className="h-4 w-4" />
+                Usuários
+              </Link>}
               {canManageExternalContacts && (
                 <Link
                   href="/admin/contacts"
@@ -220,9 +202,27 @@ export default function PortalNavigation({
                   className={linkClass(pathname.startsWith("/admin/contacts"))}
                 >
                   <UserCircle className="h-4 w-4" />
-                  Contactos externos
+                  Contatos externos
                 </Link>
               )}
+              {(role === "administrator" || role === "manager") && <Link
+                href="/projetos/data-quality"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/data-quality"))}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Data quality
+              </Link>}
+              <Link
+                href="/projetos/tutorial"
+                onClick={closeDropdown}
+                aria-current={pathname.startsWith("/projetos/tutorial") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/tutorial"))}
+              >
+                <FolderKanban className="h-4 w-4" />
+                Tutorial
+              </Link>
             </Dropdown>
           )}
 
