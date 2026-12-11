@@ -58,12 +58,12 @@ export default function TutorialProjetosPage() {
         </ul>
       </Section>
 
-      <Section title="5. Data Quality">
+      <Section title="6. Data Quality">
         <p>Administradores e Gestores podem abrir Data Quality para identificar campos em falta. A página agrupa ocorrências por responsáveis e datas, permite filtrar por projeto/categoria e inclui uma ligação direta ao registo a corrigir.</p>
         <p>As regras completas estão descritas na própria página Data Quality. A análise não altera os dados automaticamente.</p>
       </Section>
 
-      <Section title="6. Perfis de acesso">
+      <Section title="7. Perfis de acesso">
         <p>O acesso ao Portal Pessoal depende do perfil atribuído a cada usuário. No módulo Arcos, os perfis determinam quais projetos podem ser consultados e quais operações de gestão estão disponíveis.</p>
         <div className="overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
@@ -96,7 +96,7 @@ export default function TutorialProjetosPage() {
         <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador só visualiza os projetos aos quais foi associado.</p>
       </Section>
 
-      <Section title="7. Usuários e Contactos externos: qual é a diferença?">
+      <Section title="8. Usuários e Contactos externos: qual é a diferença?">
         <p><strong>Usuários</strong> são as pessoas que têm uma conta de acesso ao Portal Pessoal. Cada usuário tem email e credenciais próprias, um perfil (Administrador, Gestor ou Colaborador) e permissões que determinam as áreas e operações a que pode aceder. A gestão de usuários permite convidar pessoas, definir o perfil, ativar ou desativar a conta e, conforme as permissões, gerir o acesso.</p>
         <p><strong>Contactos externos</strong> são pessoas ou entidades registadas num diretório de apoio aos projetos, que não precisam de ter uma conta no Portal. O registo inclui nome, email e, opcionalmente, empresa. Os contactos ativos ficam disponíveis nos campos de Responsável dos projetos e podem receber emails individuais enviados pelo coordenador.</p>
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -105,7 +105,7 @@ export default function TutorialProjetosPage() {
         <p>Uma mesma pessoa pode, se necessário, existir nas duas listas: como usuário, para entrar no Portal, e como contacto externo, para ser selecionada como responsável ou destinatária de comunicações num projeto.</p>
       </Section>
 
-      <Section title="8. Boas práticas">
+      <Section title="9. Boas práticas">
         <ul className="list-disc space-y-1 pl-5">
           <li>Mantenha o código e a designação do projeto consistentes.</li>
           <li>Atualize o estado e a fase atual quando ocorrerem alterações relevantes.</li>
