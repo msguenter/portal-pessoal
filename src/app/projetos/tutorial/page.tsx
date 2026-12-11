@@ -58,6 +58,22 @@ export default function TutorialProjetosPage() {
         </ul>
       </Section>
 
+      <Section title="5. Bloqueios & Decisões">
+        <p>Use esta aba para registar e acompanhar situações que impedem o avanço normal do projeto ou decisões que ainda precisam de ser tomadas. O objetivo é dar visibilidade ao que está a travar o trabalho, ao impacto no projeto, a quem deve atuar e à próxima ação para resolver a situação.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><strong>Bloqueio / Impedimento:</strong> uma situação concreta que impede ou condiciona a execução, por exemplo, informação em falta, uma validação externa por receber, uma incompatibilidade técnica ou a impossibilidade de avançar para a etapa seguinte.</li>
+          <li><strong>Decisão pendente:</strong> uma escolha ou orientação necessária para prosseguir, por exemplo, uma definição a obter do Dono de Obra, uma opção técnica por aprovar ou uma orientação de uma entidade.</li>
+          <li><strong>Título e descrição:</strong> identifique o assunto de forma clara e explique o que aconteceu, o que falta ou que decisão é necessária.</li>
+          <li><strong>Impacto no projeto:</strong> indique as consequências conhecidas, nomeadamente em prazo, custo ou entregáveis. Se ainda não houver impacto quantificável, descreva o risco ou a dependência.</li>
+          <li><strong>Responsável pela resolução:</strong> atribua a alguém da equipa interna que ficará encarregado de acompanhar a resolução. Se ainda não estiver definido, deixe como “Por atribuir”.</li>
+          <li><strong>Data limite:</strong> registe a data pretendida para resolver o assunto ou obter a decisão.</li>
+          <li><strong>Plano de recuperação / Próxima ação:</strong> descreva o passo concreto para desbloquear a situação, incluindo o contacto, validação ou ação a realizar.</li>
+        </ul>
+        <p><strong>Acompanhar o estado:</strong> os registos podem passar por Aberto, Em análise, Em resolução, Resolvido ou Cancelado. Enquanto estiverem ativos, aparecem na lista principal. Quando forem marcados como Resolvido ou Cancelado, passam para o Histórico, mantendo o registo para consulta.</p>
+        <p><strong>Quando utilizar:</strong> registe aqui impedimentos e decisões que mereçam acompanhamento explícito. Use a aba Comunicações para guardar o histórico de emails, reuniões e outras trocas de informação; use Bloqueios & Decisões para controlar o assunto que exige atuação, o seu impacto, o responsável e a próxima ação. Uma comunicação pode originar um bloqueio ou uma decisão pendente, mas são registos com finalidades diferentes.</p>
+        <p><strong>Permissões:</strong> todos os perfis com acesso ao projeto podem consultar os registos e criar uma ocorrência. A gestão do tipo e do estado está reservada a Administradores e Gestores; Colaboradores não alteram esses campos.</p>
+      </Section>
+
       <Section title="6. Data Quality">
         <p>Administradores e Gestores podem abrir Data Quality para identificar campos em falta. A página agrupa ocorrências por responsáveis e datas, permite filtrar por projeto/categoria e inclui uma ligação direta ao registo a corrigir.</p>
         <p>As regras completas estão descritas na própria página Data Quality. A análise não altera os dados automaticamente.</p>
