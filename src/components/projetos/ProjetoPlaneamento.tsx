@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
 type Contact = { id: string; nome: string; email: string; empresa: string | null; ativo: boolean };
 type Task = {
@@ -57,9 +56,6 @@ export default function ProjetoPlaneamento({
     const atual = prazos.find((p) => p.id === id);
     if (!atual) return;
     const merged = { ...atual, ...patch };
-    if ('data_inicio' in patch || 'prazo_contrato_dias' in patch || 'prorrogacao_dias' in patch) {
-      merged.data_fim = calcularDataEntregaFase(merged.data_inicio, null, merged.prazo_contrato_dias, merged.prorrogacao_dias);
-    }
     setPrazos((prev) => prev.map((p) => p.id === id ? merged : p));
     const { error } = await supabase.from('projeto_prazos').update({
       fase: merged.fase, data_inicio: merged.data_inicio || null, data_fim: merged.data_fim || null,
