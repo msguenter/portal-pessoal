@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { calcularDataEntregaFase } from '@/lib/projetos/constants';
 
 type Contact = { id: string; nome: string; email: string; empresa: string | null; ativo: boolean };
 type Task = {
@@ -57,9 +56,6 @@ export default function ProjetoPlaneamento({
     const atual = prazos.find((p) => p.id === id);
     if (!atual) return;
     const merged = { ...atual, ...patch };
-    if ('data_inicio' in patch || 'prazo_contrato_dias' in patch || 'prorrogacao_dias' in patch) {
-      merged.data_fim = calcularDataEntregaFase(merged.data_inicio, null, merged.prazo_contrato_dias, merged.prorrogacao_dias);
-    }
     setPrazos((prev) => prev.map((p) => p.id === id ? merged : p));
     const { error } = await supabase.from('projeto_prazos').update({
       fase: merged.fase, data_inicio: merged.data_inicio || null, data_fim: merged.data_fim || null,
@@ -183,6 +179,20 @@ export default function ProjetoPlaneamento({
   };
   const formatDate = (value: string | null | undefined) =>
     value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-PT') : 'Por definir';
+  const prazoDecorrido = (dataInicio: string | null | undefined, dataFim: string | null | undefined) => {
+    if (!dataInicio) return '';
+    const [anoInicio, mesInicio, diaInicio] = dataInicio.split('-').map(Number);
+    const inicioUtc = Date.UTC(anoInicio, mesInicio - 1, diaInicio);
+    if (dataFim) {
+      const [anoFim, mesFim, diaFim] = dataFim.split('-').map(Number);
+      const fimUtc = Date.UTC(anoFim, mesFim - 1, diaFim);
+      return String(Math.floor((fimUtc - inicioUtc) / 86400000));
+    }
+    const hoje = new Date();
+    const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    const dias = Math.floor((hojeUtc - inicioUtc) / 86400000);
+    return dias > 0 ? String(dias) : '';
+  };
   const deadlineMeta = (date: string | null | undefined, progress: number) => {
     if (progress >= 100) return { label: 'Concluído', className: 'text-emerald-700 bg-emerald-50' };
     if (!date) return { label: 'Sem data fim', className: 'text-slate-500 bg-slate-100' };
@@ -191,6 +201,32 @@ export default function ProjetoPlaneamento({
     return due < today
       ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
       : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
+  };
+  const deadlineMetaFase = (phase: any) => {
+    let dataPrevista: string | null = null;
+    if (phase.data_inicio && phase.prazo_contrato_dias != null) {
+      const [ano, mes, dia] = phase.data_inicio.split('-').map(Number);
+      const prevista = new Date(Date.UTC(ano, mes - 1, dia));
+      prevista.setUTCDate(prevista.getUTCDate() + Number(phase.prazo_contrato_dias) + Number(phase.prorrogacao_dias || 0));
+      dataPrevista = prevista.toISOString().slice(0, 10);
+    }
+    const comparar = phase.data_fim || new Date().toISOString().slice(0, 10);
+    const atrasada = dataPrevista ? comparar > dataPrevista : false;
+    if (phase.data_fim) return { label: 'Entregue', className: 'text-emerald-800 bg-emerald-100' };
+    return atrasada
+      ? { label: 'Atraso', className: 'text-red-800 bg-red-100' }
+      : { label: 'No prazo', className: 'text-yellow-800 bg-yellow-100' };
+  };
+  const renderPhaseSummaryMeta = (phase: any, progress: number) => {
+    const meta = deadlineMetaFase(phase);
+    return (
+      <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
+        <span className="text-slate-500">Fim: {formatDate(phase.data_fim)}</span>
+        <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
+        <span className="font-semibold tabular-nums text-slate-700">{progress}%</span>
+        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-blue-600" style={{ width: `${progress}%` }} /></span>
+      </span>
+    );
   };
   const renderSummaryMeta = (date: string | null | undefined, progress: number) => {
     const meta = deadlineMeta(date, progress);
@@ -220,10 +256,10 @@ export default function ProjetoPlaneamento({
             <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
               <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span>{p.fase}{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
-                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded-lg bg-slate-50 p-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 rounded-lg bg-slate-50 p-3">
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
                       onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
@@ -234,6 +270,7 @@ export default function ProjetoPlaneamento({
                   <label className="text-xs">Prorrogação (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prorrogacao_dias ?? 0} onChange={(e) => atualizarFase(p.id, { prorrogacao_dias: Number(e.target.value) || 0 })}/></label>
                   <label className="text-xs">Data de início<input className={inputClass} type="date" value={p.data_inicio || ''} onChange={(e) => atualizarFase(p.id, { data_inicio: e.target.value || null })}/></label>
                   <label className="text-xs">Data de fim / entrega<input className={inputClass} type="date" value={p.data_fim || ''} onChange={(e) => atualizarFase(p.id, { data_fim: e.target.value || null })}/></label>
+                  <label className="text-xs">Prazo Decorrido (dias)<input className={inputClass + ' bg-slate-100 text-slate-600 cursor-not-allowed'} type="text" value={prazoDecorrido(p.data_inicio, p.data_fim)} readOnly aria-readonly="true" tabIndex={-1}/></label>
                 </div>
 
                 <div className="space-y-2">
