@@ -151,6 +151,23 @@ export default function ProjetoDetalhePage() {
     alert('Bases 01 e 02 atualizadas.');
   }
 
+  async function handleSaveAcompanhamentoProjeto(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingBase(true);
+    const { error } = await supabase.from('projetos').update({
+      coordenador: projeto.coordenador || null,
+      fase_atual: projeto.fase_atual,
+      estado: projeto.estado,
+      com_quem_esta: projeto.com_quem_esta || [],
+    }).eq('id', id);
+    setSavingBase(false);
+    if (error) {
+      alert(`Não foi possível guardar o acompanhamento: ${error.message}`);
+      return;
+    }
+    alert('Acompanhamento do projeto atualizado.');
+  }
+
   async function handleAddRegisto(e: React.FormEvent) {
     e.preventDefault();
     const registoPayload = isCollaborator
@@ -255,8 +272,8 @@ export default function ProjetoDetalhePage() {
       )}
 
       <div className="flex flex-wrap border-b border-slate-200 gap-6 text-sm font-medium">
-        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação do Projeto / 02 • Identificação do Requerente / DO</button>
-        <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>03 • Fases, Trabalhos & Aprovações</button>
+        <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Identificação</button>
+        <button onClick={() => setTab('planeamento')} className={`pb-2.5 border-b-2 transition ${tab === 'planeamento' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Fases / Trabalhos / Aprovações</button>
         <button onClick={() => setTab('registos')} className={`pb-2.5 border-b-2 transition ${tab === 'registos' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Comunicações ({registos.length})</button>
         <button onClick={() => setTab('bloqueios')} className={`pb-2.5 border-b-2 transition ${tab === 'bloqueios' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>Bloqueios & Decisões</button>
       </div>
@@ -414,7 +431,7 @@ export default function ProjetoDetalhePage() {
           <form onSubmit={handleSaveIdentificacao} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3 text-sm">
-                <h2 className="font-bold text-slate-900">01 • Identificação do Projeto</h2>
+                <h2 className="font-bold text-slate-900">Identificação do Projeto</h2>
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">Designação</label>
                   <input
@@ -426,21 +443,7 @@ export default function ProjetoDetalhePage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs text-slate-500 mb-1">Coordenador</label>
-                    <select
-                      value={projeto.coordenador || ''}
-                      disabled={isCollaborator}
-                      onChange={(e) => setProjeto({ ...projeto, coordenador: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                    >
-                      <option value="">Selecionar...</option>
-                      {equipa.filter((m) => m.papel === 'coordenador').map((m) => (
-                        <option key={m.id} value={m.nome}>{m.nome}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-500 mb-1">Data Início</label>
+                    <label className="block text-xs text-slate-500 mb-1">Data assinatura contrato</label>
                     <input
                       type="date"
                       value={projeto.data_inicio || ''}
@@ -458,61 +461,10 @@ export default function ProjetoDetalhePage() {
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-300"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs text-slate-500 mb-1">Fase Atual</label>
-                    <select
-                      value={projeto.fase_atual || 'Levantamento'}
-                      onChange={(e) => setProjeto({ ...projeto, fase_atual: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                    >
-                      {FASES_PADRAO.map((f) => (
-                        <option key={f.nome} value={f.nome}>{f.nome}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-500 mb-1">Estado</label>
-                    <select
-                      value={projeto.estado || 'Não iniciada'}
-                      onChange={(e) => setProjeto({ ...projeto, estado: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
-                    >
-                      {ESTADOS_PROJETO.map((est) => (
-                        <option key={est} value={est}>{est}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-500 mb-1">Com quem está (seleção múltipla)</label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {COM_QUEM_ESTA_OPCOES.map((op) => {
-                      const ativo = (projeto.com_quem_esta || []).includes(op);
-                      return (
-                        <button
-                          key={op}
-                          type="button"
-                          disabled={isCollaborator}
-                          onClick={() => {
-                            const atual = projeto.com_quem_esta || [];
-                            const proximo = ativo ? atual.filter((x: string) => x !== op) : [...atual, op];
-                            setProjeto({ ...projeto, com_quem_esta: proximo });
-                          }}
-                          className={`px-2.5 py-1 text-xs font-medium rounded-lg border ${
-                            ativo ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'
-                          }`}
-                        >
-                          {op}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
 
               <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3 text-sm">
-                <h2 className="font-bold text-slate-900">02 • Identificação do Requerente / DO</h2>
+                <h2 className="font-bold text-slate-900">Identificação do Requerente / DO</h2>
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">Dono de Obra</label>
                   <input
@@ -587,7 +539,43 @@ export default function ProjetoDetalhePage() {
       )}
 
       {tab === 'planeamento' && (
-        <ProjetoPlaneamento
+        <div className="space-y-4">
+          <form onSubmit={handleSaveAcompanhamentoProjeto} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
+              <label className="text-xs text-slate-600">Coordenador
+                <select value={projeto.coordenador || ''} disabled={isCollaborator} onChange={(e) => setProjeto({ ...projeto, coordenador: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                  <option value="">Selecionar...</option>
+                  {equipa.filter((m) => m.papel === 'coordenador').map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-slate-600">Fase atual
+                <select value={projeto.fase_atual || 'Levantamento'} onChange={(e) => setProjeto({ ...projeto, fase_atual: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                  {FASES_PADRAO.map((f) => <option key={f.nome} value={f.nome}>{f.nome}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-slate-600">Estado
+                <select value={projeto.estado || 'Não iniciada'} onChange={(e) => setProjeto({ ...projeto, estado: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                  {ESTADOS_PROJETO.map((est) => <option key={est} value={est}>{est}</option>)}
+                </select>
+              </label>
+              <div className="text-xs text-slate-600">Com quem está
+                <div className="mt-1 flex flex-wrap gap-1.5">
+                  {COM_QUEM_ESTA_OPCOES.map((op) => {
+                    const ativo = (projeto.com_quem_esta || []).includes(op);
+                    return <button key={op} type="button" disabled={isCollaborator} onClick={() => {
+                      const atual = projeto.com_quem_esta || [];
+                      const proximo = ativo ? atual.filter((x: string) => x !== op) : [...atual, op];
+                      setProjeto({ ...projeto, com_quem_esta: proximo });
+                    }} className={`px-2.5 py-1 text-xs font-medium rounded-lg border ${ativo ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}`}>{op}</button>;
+                  })}
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="submit" disabled={savingBase} className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">{savingBase ? 'A guardar...' : 'Guardar acompanhamento'}</button>
+            </div>
+          </form>
+          <ProjetoPlaneamento
           projetoId={id}
           projetoCodigo={projeto.codigo}
           projetoDesignacao={projeto.designacao}
@@ -595,6 +583,7 @@ export default function ProjetoDetalhePage() {
           equipa={equipa}
           isCollaborator={isCollaborator}
         />
+        </div>
       )}
 
       {tab === 'bloqueios' && (
