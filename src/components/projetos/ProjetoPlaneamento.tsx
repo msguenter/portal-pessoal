@@ -180,9 +180,14 @@ export default function ProjetoPlaneamento({
   const formatDate = (value: string | null | undefined) =>
     value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-PT') : 'Por definir';
   const prazoDecorrido = (dataInicio: string | null | undefined, dataFim: string | null | undefined) => {
-    if (!dataInicio || dataFim) return '';
-    const [ano, mes, dia] = dataInicio.split('-').map(Number);
-    const inicioUtc = Date.UTC(ano, mes - 1, dia);
+    if (!dataInicio) return '';
+    const [anoInicio, mesInicio, diaInicio] = dataInicio.split('-').map(Number);
+    const inicioUtc = Date.UTC(anoInicio, mesInicio - 1, diaInicio);
+    if (dataFim) {
+      const [anoFim, mesFim, diaFim] = dataFim.split('-').map(Number);
+      const fimUtc = Date.UTC(anoFim, mesFim - 1, diaFim);
+      return String(Math.floor((fimUtc - inicioUtc) / 86400000));
+    }
     const hoje = new Date();
     const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
     const dias = Math.floor((hojeUtc - inicioUtc) / 86400000);
