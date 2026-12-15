@@ -183,6 +183,15 @@ export default function ProjetoPlaneamento({
   };
   const formatDate = (value: string | null | undefined) =>
     value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-PT') : 'Por definir';
+  const prazoDecorrido = (dataInicio: string | null | undefined, dataFim: string | null | undefined) => {
+    if (!dataInicio || dataFim) return '';
+    const [ano, mes, dia] = dataInicio.split('-').map(Number);
+    const inicioUtc = Date.UTC(ano, mes - 1, dia);
+    const hoje = new Date();
+    const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    const dias = Math.floor((hojeUtc - inicioUtc) / 86400000);
+    return dias > 0 ? String(dias) : '';
+  };
   const deadlineMeta = (date: string | null | undefined, progress: number) => {
     if (progress >= 100) return { label: 'Concluído', className: 'text-emerald-700 bg-emerald-50' };
     if (!date) return { label: 'Sem data fim', className: 'text-slate-500 bg-slate-100' };
@@ -223,7 +232,7 @@ export default function ProjetoPlaneamento({
                 <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 rounded-lg bg-slate-50 p-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 rounded-lg bg-slate-50 p-3">
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
                       onChange={(e) => atualizarFase(p.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}>
@@ -234,6 +243,7 @@ export default function ProjetoPlaneamento({
                   <label className="text-xs">Prorrogação (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prorrogacao_dias ?? 0} onChange={(e) => atualizarFase(p.id, { prorrogacao_dias: Number(e.target.value) || 0 })}/></label>
                   <label className="text-xs">Data de início<input className={inputClass} type="date" value={p.data_inicio || ''} onChange={(e) => atualizarFase(p.id, { data_inicio: e.target.value || null })}/></label>
                   <label className="text-xs">Data de fim / entrega<input className={inputClass} type="date" value={p.data_fim || ''} onChange={(e) => atualizarFase(p.id, { data_fim: e.target.value || null })}/></label>
+                  <label className="text-xs">Prazo Decorrido (dias)<input className={inputClass + ' bg-slate-100 text-slate-600 cursor-not-allowed'} type="text" value={prazoDecorrido(p.data_inicio, p.data_fim)} readOnly aria-readonly="true" tabIndex={-1}/></label>
                 </div>
 
                 <div className="space-y-2">
