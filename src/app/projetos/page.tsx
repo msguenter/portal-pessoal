@@ -554,12 +554,12 @@ export default function ProjetosPage() {
       : null;
     const atrasada = previstaUtc !== null && dataComparacao > previstaUtc;
     const entregue = Boolean(phase.data_fim);
-    const label = entregue
-      ? atrasada ? 'Entregue com atraso' : 'Entregue no prazo'
-      : atrasada ? 'Atrasado' : 'No prazo';
-    const className = atrasada
-      ? 'bg-rose-100 text-rose-700'
-      : 'bg-emerald-100 text-emerald-700';
+    const label = entregue ? 'Entregue' : atrasada ? 'Atraso' : 'No prazo';
+    const className = entregue
+      ? 'bg-emerald-100 text-emerald-700'
+      : atrasada
+        ? 'bg-red-100 text-red-700'
+        : 'bg-yellow-100 text-yellow-800';
     const dataExibida = phase.data_fim || dataPrevista;
 
     return (
