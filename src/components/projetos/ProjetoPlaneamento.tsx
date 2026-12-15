@@ -264,12 +264,12 @@ export default function ProjetoPlaneamento({
           const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
           const phaseProgress = progressForPhase(p.id);
           return (
-            <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
-              <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span><span className="rounded-md px-2 py-1" style={phaseLabelStyle(p.fase)}>{p.fase}</span>{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
+            <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#FFFFFF' }} onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
+              <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap items-center justify-between gap-2" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ?? '#F8FAFC', color: '#24312E' }}>
+                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-600">▸</span><span className="px-1 py-0.5">{p.fase}</span>{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
                 <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
               </summary>
-              <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
+              <div className="p-3 md:p-4 space-y-3 border-t border-slate-200" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#FFFFFF' }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 rounded-lg bg-slate-50 p-3">
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
