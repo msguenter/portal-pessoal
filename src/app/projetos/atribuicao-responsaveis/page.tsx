@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 
 type Project = { id: string; codigo: string; designacao: string };
 type TeamMember = { id: string; nome: string; email: string };
+type ExternalContact = { id: string; nome: string; email: string; empresa: string | null; ativo: boolean };
 type AssignmentItem = {
   id: string;
   type: 'phase' | 'work' | 'approval' | 'task';
@@ -20,6 +21,7 @@ export default function AtribuicaoResponsaveisPage() {
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [members, setMembers] = useState<TeamMember[]>([]);
+  const [contacts, setContacts] = useState<ExternalContact[]>([]);
   const [projectId, setProjectId] = useState('');
   const [memberId, setMemberId] = useState('');
   const [items, setItems] = useState<AssignmentItem[]>([]);
@@ -28,7 +30,18 @@ export default function AtribuicaoResponsaveisPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const selectedMember = members.find((member) => member.id === memberId) ?? null;
+  const selectedMember = memberId.startsWith('int:')
+    ? (() => {
+        const member = members.find((item) => item.id === memberId.slice(4));
+        return member ? { ...member, type: 'internal' as const } : null;
+      })()
+    : memberId.startsWith('ext:')
+      ? (() => {
+          const contact = contacts.find((item) => item.id === memberId.slice(4));
+          return contact ? { ...contact, type: 'external' as const } : null;
+        })()
+      : null;
+  const selectedName = selectedMember?.nome ?? '';
 
   useEffect(() => { void initialize(); }, []);
 
@@ -40,14 +53,17 @@ export default function AtribuicaoResponsaveisPage() {
     const canManage = profile?.role === 'administrator' || profile?.role === 'manager';
     setAuthorized(canManage);
     if (!canManage) { setLoading(false); return; }
-    const [{ data: projectRows, error: projectError }, { data: teamRows, error: teamError }] = await Promise.all([
+    const [{ data: projectRows, error: projectError }, { data: teamRows, error: teamError }, { data: contactRows, error: contactError }] = await Promise.all([
       supabase.from('projetos').select('id,codigo,designacao').order('codigo', { ascending: false }),
       supabase.from('equipa').select('id,nome,email').eq('ativo', true).order('nome'),
+      supabase.from('projeto_contactos_externos').select('id,nome,email,empresa,ativo').order('nome'),
     ]);
     if (projectError) setError(projectError.message);
     if (teamError) setError(teamError.message);
+    if (contactError) setError(contactError.message);
     setProjects(projectRows ?? []);
     setMembers(teamRows ?? []);
+    setContacts(contactRows ?? []);
     setLoading(false);
   }
 
@@ -81,8 +97,8 @@ export default function AtribuicaoResponsaveisPage() {
 
   useEffect(() => {
     if (!selectedMember) { setChecked({}); return; }
-    setChecked(Object.fromEntries(items.map((item) => [item.id, item.responsible === selectedMember.nome])));
-  }, [memberId, items, selectedMember?.nome]);
+    setChecked(Object.fromEntries(items.map((item) => [item.id, selectedMember.type === 'internal' ? item.responsible === selectedName : item.externalId === selectedMember.id])));
+  }, [memberId, items, selectedMember?.type, selectedMember?.id, selectedName]);
 
   const groupedItems = useMemo(() => ([
     { type: 'phase' as const, title: 'Fases do projeto', rows: items.filter((item) => item.type === 'phase') },
@@ -101,15 +117,19 @@ export default function AtribuicaoResponsaveisPage() {
   }
 
   async function saveAssignments() {
-    if (!selectedMember || !projectId) return;
+    if (!selectedMember || !selectedMember.id || !projectId) return;
     setSaving(true); setError(''); setNotice('');
-    const changes = items.filter((item) => checked[item.id] || item.responsible === selectedMember.nome);
+    const isAssignedToSelected = (item: AssignmentItem) => selectedMember.type === 'internal'
+      ? item.responsible === selectedName
+      : item.externalId === selectedMember.id;
+    const changes = items.filter((item) => checked[item.id] || isAssignedToSelected(item));
     const results = await Promise.all(changes.map(async (item) => {
       const assign = Boolean(checked[item.id]);
-      const responsible = assign ? selectedMember.nome : null;
+      const responsible = assign && selectedMember.type === 'internal' ? selectedName : null;
+      const externalId = assign && selectedMember.type === 'external' ? (selectedMember.id ?? null) : null;
       const patch = item.type === 'task'
-        ? { responsavel_equipa: responsible, contacto_externo_id: assign ? null : item.externalId }
-        : { tecnico_responsavel: responsible, contacto_externo_id: assign ? null : item.externalId };
+        ? { responsavel_equipa: responsible, contacto_externo_id: externalId }
+        : { tecnico_responsavel: responsible, contacto_externo_id: externalId };
       const table = item.type === 'phase' ? 'projeto_prazos' : item.type === 'work' ? 'projeto_especialidades' : item.type === 'approval' ? 'projeto_aprovacoes' : 'projeto_tarefas';
       const { error: updateError } = await supabase.from(table).update(patch).eq('id', item.id);
       return updateError ? typeLabels[item.type] + ' — ' + item.label + ': ' + updateError.message : null;
@@ -119,8 +139,8 @@ export default function AtribuicaoResponsaveisPage() {
     else {
       setItems((previous) => previous.map((item) => ({
         ...item,
-        responsible: checked[item.id] ? selectedMember.nome : item.responsible === selectedMember.nome ? null : item.responsible,
-        externalId: checked[item.id] ? null : item.externalId,
+        responsible: checked[item.id] ? (selectedMember.type === 'internal' ? selectedName : null) : isAssignedToSelected(item) ? null : item.responsible,
+        externalId: checked[item.id] ? (selectedMember.type === 'external' ? selectedMember.id : null) : isAssignedToSelected(item) ? null : item.externalId,
       })));
       setNotice('Atribuições guardadas com sucesso.');
     }
@@ -136,7 +156,7 @@ export default function AtribuicaoResponsaveisPage() {
       <div>
         <Link href="/projetos" className="text-sm text-blue-700 hover:underline">← Voltar aos Projetos</Link>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">Atribuição de Responsáveis</h1>
-        <p className="mt-1 text-sm text-slate-500">Escolhe um projeto e um membro da Equipa ARCOS para gerir todas as suas responsabilidades num único local.</p>
+        <p className="mt-1 text-sm text-slate-500">Escolhe um projeto e um responsável — interno da Equipa ARCOS ou contacto externo — para gerir todas as suas responsabilidades num único local.</p>
       </div>
       <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2">
         <label className="text-sm font-medium text-slate-700">Projeto
@@ -145,10 +165,11 @@ export default function AtribuicaoResponsaveisPage() {
             {projects.map((project) => <option key={project.id} value={project.id}>{project.codigo} · {project.designacao}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium text-slate-700">Membro da Equipa ARCOS
+        <label className="text-sm font-medium text-slate-700">Responsável
           <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={memberId} onChange={(event) => setMemberId(event.target.value)}>
-            <option value="">Selecionar membro...</option>
-            {members.map((member) => <option key={member.id} value={member.id}>{member.nome}</option>)}
+            <option value="">Selecionar responsável...</option>
+            <optgroup label="Equipa ARCOS">{members.map((member) => <option key={`int:${member.id}`} value={`int:${member.id}`}>{member.nome} · Arcos</option>)}</optgroup>
+            <optgroup label="Contactos externos">{contacts.map((contact) => <option key={`ext:${contact.id}`} value={`ext:${contact.id}`} disabled={!contact.ativo}>{contact.nome} · {contact.empresa || contact.email}{contact.ativo ? ' · Externo' : ' · Inativo'}</option>)}</optgroup>
           </select>
         </label>
       </section>
@@ -157,7 +178,7 @@ export default function AtribuicaoResponsaveisPage() {
       {projectId && memberId && (
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 className="font-semibold text-slate-900">{selectedMember?.nome}</h2><p className="text-xs text-slate-500">{selectedCount} itens selecionados · {items.length} itens disponíveis</p></div>
+            <div><h2 className="font-semibold text-slate-900">{selectedMember?.nome}{selectedMember?.type === 'external' ? ' · Contacto externo' : ' · Arcos'}</h2><p className="text-xs text-slate-500">{selectedCount} itens selecionados · {items.length} itens disponíveis</p></div>
             <button type="button" disabled={saving || loading} onClick={() => void saveAssignments()} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50">{saving ? 'A guardar...' : 'Guardar atribuições'}</button>
           </div>
           {loading ? <p className="text-sm text-slate-500">A carregar fases e tarefas...</p> : items.length === 0 ? <p className="text-sm text-slate-500">Este projeto ainda não tem fases, trabalhos, aprovações ou tarefas.</p> : (
