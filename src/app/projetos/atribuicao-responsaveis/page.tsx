@@ -31,9 +31,15 @@ export default function AtribuicaoResponsaveisPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const selectedMember = memberId.startsWith('int:')
-    ? { ...members.find((member) => member.id === memberId.slice(4)), type: 'internal' as const }
+    ? (() => {
+        const member = members.find((item) => item.id === memberId.slice(4));
+        return member ? { ...member, type: 'internal' as const } : null;
+      })()
     : memberId.startsWith('ext:')
-      ? { ...contacts.find((contact) => contact.id === memberId.slice(4)), type: 'external' as const }
+      ? (() => {
+          const contact = contacts.find((item) => item.id === memberId.slice(4));
+          return contact ? { ...contact, type: 'external' as const } : null;
+        })()
       : null;
   const selectedName = selectedMember?.nome ?? '';
 
