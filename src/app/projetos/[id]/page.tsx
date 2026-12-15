@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import ProjetoPlaneamento from '@/components/projetos/ProjetoPlaneamento';
@@ -15,6 +15,7 @@ import {
 
 export default function ProjetoDetalhePage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
 
   const [projeto, setProjeto] = useState<any>(null);
   const [prazos, setPrazos] = useState<any[]>([]);
@@ -26,6 +27,11 @@ export default function ProjetoDetalhePage() {
   const [newOpen, setNewOpen] = useState(false);
   const [savingBase, setSavingBase] = useState(false);
   const [isCollaborator, setIsCollaborator] = useState(false);
+  const [canDeleteProject, setCanDeleteProject] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [deletingProject, setDeletingProject] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const [form, setForm] = useState({
     levantado_por: 'EP',
@@ -49,8 +55,9 @@ export default function ProjetoDetalhePage() {
   async function loadAll() {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
-      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
       setIsCollaborator(profile?.role === 'collaborator');
+      setCanDeleteProject(profile?.is_active === true && ['administrator', 'manager'].includes(profile?.role || ''));
     }
     const [{ data: p }, { data: pr }, { data: reg }, { data: eq }] =
       await Promise.all([
@@ -69,6 +76,27 @@ export default function ProjetoDetalhePage() {
     setPrazos(pr || []);
     setRegistos(reg || []);
     setEquipa(eq || []);
+  }
+
+  async function handleDeleteProject(e: React.FormEvent) {
+    e.preventDefault();
+    if (!projeto || deleteConfirmation.trim() !== projeto.codigo) return;
+
+    setDeletingProject(true);
+    setDeleteError('');
+    try {
+      const response = await fetch(`/api/projetos/${id}`, { method: 'DELETE' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Não foi possível eliminar o projeto.');
+      if (result.auditLogged === false) {
+        window.alert('O projeto foi eliminado, mas não foi possível registar a operação na auditoria. Contacta o Administrador.');
+      }
+      router.push('/projetos');
+      router.refresh();
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Não foi possível eliminar o projeto.');
+      setDeletingProject(false);
+    }
   }
 
   async function handleSaveIdentificacao(e: React.FormEvent) {
@@ -186,8 +214,45 @@ export default function ProjetoDetalhePage() {
               {projeto.requerente_nome} • Coordenador: <strong>{projeto.coordenador || 'Não definido'}</strong>
             </p>
           </div>
+          {canDeleteProject && (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteConfirmation('');
+                setDeleteError('');
+                setDeleteDialogOpen(true);
+              }}
+              className="shrink-0 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            >
+              Eliminar projeto
+            </button>
+          )}
         </div>
       </div>
+
+      {deleteDialogOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" role="presentation">
+          <form onSubmit={handleDeleteProject} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="delete-project-title">
+            <div>
+              <h2 id="delete-project-title" className="text-lg font-bold text-slate-900">Eliminar projeto definitivamente?</h2>
+              <p className="mt-2 text-sm text-slate-600">Esta ação é irreversível. Serão eliminados o projeto e os respetivos registos associados, incluindo fases, especialidades, tarefas, aprovações, comunicações, bloqueios e associações de utilizadores. O registo do Requerente / Dono de Obra será preservado.</p>
+              <p className="mt-3 text-sm font-medium text-slate-800">Para confirmar, escreve o código <span className="font-bold">{projeto.codigo}</span>.</p>
+            </div>
+            <input
+              autoFocus
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+              placeholder="Código do projeto"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            {deleteError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{deleteError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" disabled={deletingProject} onClick={() => setDeleteDialogOpen(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 disabled:opacity-50">Cancelar</button>
+              <button type="submit" disabled={deletingProject || deleteConfirmation.trim() !== projeto.codigo} className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-40">{deletingProject ? 'A eliminar...' : 'Eliminar definitivamente'}</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <div className="flex flex-wrap border-b border-slate-200 gap-6 text-sm font-medium">
         <button onClick={() => setTab('bases')} className={`pb-2.5 border-b-2 transition ${tab === 'bases' ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500'}`}>01 • Identificação do Projeto / 02 • Identificação do Requerente / DO</button>
