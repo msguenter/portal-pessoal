@@ -90,7 +90,7 @@ export default async function RootLayout({
           />
         )}
 
-        <main className="max-w-7xl mx-auto px-4 py-6">{children}</main>
+        <main className="w-full px-4 py-6">{children}</main>
 
         {showAuthenticatedApp && <AssistantChat />}
       </body>
