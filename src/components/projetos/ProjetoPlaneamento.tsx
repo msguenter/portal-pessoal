@@ -210,9 +210,11 @@ export default function ProjetoPlaneamento({
       prevista.setUTCDate(prevista.getUTCDate() + Number(phase.prazo_contrato_dias) + Number(phase.prorrogacao_dias || 0));
       dataPrevista = prevista.toISOString().slice(0, 10);
     }
-    const comparar = phase.data_fim || new Date().toISOString().slice(0, 10);
+    const comparar = (phase.data_fim || new Date().toISOString().slice(0, 10));
     const atrasada = dataPrevista ? comparar > dataPrevista : false;
-    if (phase.data_fim) return { label: 'Entregue', className: 'text-emerald-800 bg-emerald-100' };
+    if (phase.data_fim) {
+      return { label: 'Entregue', className: 'text-emerald-800 bg-emerald-100' };
+    }
     return atrasada
       ? { label: 'Atraso', className: 'text-red-800 bg-red-100' }
       : { label: 'No prazo', className: 'text-yellow-800 bg-yellow-100' };
@@ -244,10 +246,7 @@ export default function ProjetoPlaneamento({
     <div className="space-y-5">
       {erro && <div className="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{erro}</div>}
       <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-        <div>
-          <h3 className="font-bold text-sm">Planeamento do projeto</h3>
-          <p className="text-xs text-slate-500 mt-1">Expande cada fase para gerir os trabalhos e, separadamente, as aprovações do projeto.</p>
-        </div>
+        <h3 className="font-bold text-sm">Fases</h3>
         {prazos.map((p) => {
           const phaseWorks = trabalhos.filter((x) => x.fase_id === p.id);
           const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
@@ -324,10 +323,13 @@ export default function ProjetoPlaneamento({
           );
         })}
 
+      </section>
+      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+        <h3 className="font-bold text-sm">Aprovações</h3>
         <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-semibold text-sm">Aprovações do Projeto</h4>
+                    <h4 className="font-semibold text-sm">Aprovações</h4>
                     {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={novaAprovacao} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => void adicionarAprovacao()}>Adicionar</button></div>}
                   </div>
                   {aprovacoes.map((item) => (
