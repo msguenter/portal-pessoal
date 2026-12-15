@@ -50,6 +50,18 @@ export default function ProjetoPlaneamento({
   useEffect(() => { void carregar(); }, [projetoId]);
 
   const fase = prazos.find((p) => p.id === faseAtiva) ?? prazos[0];
+  const phaseLabelColors: Record<string, string> = {
+    levantamento: '#86E3CE',
+    'estudo prévio': '#D0E6A5',
+    anteprojeto: '#FFDD94',
+    'projeto de execução': '#FA897B',
+    'assistência técnica': '#CCABD8',
+  };
+  const phaseLabelStyle = (name: string) => {
+    const normalized = name.trim().toLocaleLowerCase('pt-PT');
+    const color = phaseLabelColors[normalized];
+    return color ? { backgroundColor: color, color: '#24312E' } : undefined;
+  };
   const trabalhosFase = trabalhos.filter((item) => item.fase_id === fase?.id);
 
   async function atualizarFase(id: string, patch: any) {
@@ -254,7 +266,7 @@ export default function ProjetoPlaneamento({
           return (
             <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
               <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span>{p.fase}{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
+                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span><span className="rounded-md px-2 py-1" style={phaseLabelStyle(p.fase)}>{p.fase}</span>{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
                 <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
