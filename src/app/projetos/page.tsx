@@ -53,7 +53,7 @@ type ProjetoRow = {
   fase_atual: string;
   estado: string;
   com_quem_esta: string[];
-  entrega_fase_atual?: string | null;
+  entrega_fase_atual?: any | null;
   registos_count?: number;
   pendentes_count?: number;
   projeto_prazos?: any[];
@@ -174,19 +174,11 @@ export default function ProjetosPage() {
         const faseObj = prazos.find(
           (pr: any) => pr.fase?.toLowerCase() === p.fase_atual?.toLowerCase()
         );
-        const entregaFase = faseObj
-          ? calcularDataEntregaFase(
-              faseObj.data_inicio,
-              faseObj.data_fim,
-              faseObj.prazo_contrato_dias,
-              faseObj.prorrogacao_dias
-            )
-          : null;
 
         return {
           ...p,
           com_quem_esta: Array.isArray(p.com_quem_esta) ? p.com_quem_esta : [],
-          entrega_fase_atual: entregaFase,
+          entrega_fase_atual: faseObj ?? null,
           registos_count: regs.length,
           pendentes_count: regs.filter((r: any) => !r.data_resolucao).length,
         };
@@ -537,28 +529,47 @@ export default function ProjetosPage() {
     comQuemFilter !== 'TODOS',
   ].filter(Boolean).length;
 
-  function badgePrazoEntrega(dataStr: string | null | undefined) {
-    if (!dataStr) return <span className="text-slate-400">—</span>;
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const entrega = new Date(`${dataStr}T00:00:00`);
-    const diffDias = Math.ceil((entrega.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+  function badgePrazoEntrega(phase: any) {
+    if (!phase) return <span className="text-slate-400">—</span>;
 
-    if (diffDias < 0) {
-      return (
-        <span className="px-2 py-0.5 text-xs font-semibold rounded bg-rose-100 text-rose-700" title="Prazo ultrapassado">
-          {dataStr} ({Math.abs(diffDias)}d atraso)
-        </span>
+    let dataPrevista: string | null = null;
+    if (phase.data_inicio && phase.prazo_contrato_dias != null) {
+      const [ano, mes, dia] = phase.data_inicio.split('-').map(Number);
+      const prevista = new Date(Date.UTC(ano, mes - 1, dia));
+      prevista.setUTCDate(
+        prevista.getUTCDate() +
+          Number(phase.prazo_contrato_dias) +
+          Number(phase.prorrogacao_dias || 0)
       );
+      dataPrevista = prevista.toISOString().slice(0, 10);
     }
-    if (diffDias <= 7) {
-      return (
-        <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-100 text-amber-800" title="Vence em breve">
-          {dataStr} ({diffDias}d)
-        </span>
-      );
-    }
-    return <span className="text-slate-700 font-medium">{dataStr}</span>;
+
+    const hoje = new Date();
+    const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    const dataComparacao = phase.data_fim
+      ? Date.parse(`${phase.data_fim}T00:00:00Z`)
+      : hojeUtc;
+    const previstaUtc = dataPrevista
+      ? Date.parse(`${dataPrevista}T00:00:00Z`)
+      : null;
+    const atrasada = previstaUtc !== null && dataComparacao > previstaUtc;
+    const entregue = Boolean(phase.data_fim);
+    const label = entregue
+      ? atrasada ? 'Entregue com atraso' : 'Entregue no prazo'
+      : atrasada ? 'Atrasado' : 'No prazo';
+    const className = atrasada
+      ? 'bg-rose-100 text-rose-700'
+      : 'bg-emerald-100 text-emerald-700';
+    const dataExibida = phase.data_fim || dataPrevista;
+
+    return (
+      <span
+        className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold ${className}`}
+        title={dataPrevista ? `Data prevista: ${dataPrevista}${phase.data_fim ? ` · Data de entrega: ${phase.data_fim}` : ''}` : 'Prazo de referência não definido'}
+      >
+        {label}{dataExibida ? ` · ${dataExibida}` : ''}
+      </span>
+    );
   }
 
   return (
