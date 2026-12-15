@@ -202,6 +202,36 @@ export default function ProjetoPlaneamento({
       ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
       : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
   };
+  const deadlineMetaFase = (phase: any) => {
+    let dataPrevista: string | null = null;
+    if (phase.data_inicio && phase.prazo_contrato_dias != null) {
+      const [ano, mes, dia] = phase.data_inicio.split('-').map(Number);
+      const prevista = new Date(Date.UTC(ano, mes - 1, dia));
+      prevista.setUTCDate(prevista.getUTCDate() + Number(phase.prazo_contrato_dias) + Number(phase.prorrogacao_dias || 0));
+      dataPrevista = prevista.toISOString().slice(0, 10);
+    }
+    const comparar = (phase.data_fim || new Date().toISOString().slice(0, 10));
+    const atrasada = dataPrevista ? comparar > dataPrevista : false;
+    if (phase.data_fim) {
+      return atrasada
+        ? { label: 'Entregue com atraso', className: 'text-red-700 bg-red-50' }
+        : { label: 'Entregue no prazo', className: 'text-emerald-700 bg-emerald-50' };
+    }
+    return atrasada
+      ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
+      : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
+  };
+  const renderPhaseSummaryMeta = (phase: any, progress: number) => {
+    const meta = deadlineMetaFase(phase);
+    return (
+      <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
+        <span className="text-slate-500">Fim: {formatDate(phase.data_fim)}</span>
+        <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
+        <span className="font-semibold tabular-nums text-slate-700">{progress}%</span>
+        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-blue-600" style={{ width: `${progress}%` }} /></span>
+      </span>
+    );
+  };
   const renderSummaryMeta = (date: string | null | undefined, progress: number) => {
     const meta = deadlineMeta(date, progress);
     return (
@@ -230,7 +260,7 @@ export default function ProjetoPlaneamento({
             <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
               <summary className="cursor-pointer list-none bg-slate-50 hover:bg-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-400">▸</span>{p.fase}{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
-                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderSummaryMeta(p.data_fim, phaseProgress)}</span>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
               </summary>
               <div className="p-3 md:p-4 space-y-3 border-t border-slate-200">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 rounded-lg bg-slate-50 p-3">
