@@ -541,6 +541,7 @@ export default function ProjetoDetalhePage() {
       {tab === 'planeamento' && (
         <div className="space-y-4">
           <form onSubmit={handleSaveAcompanhamentoProjeto} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <h3 className="text-sm font-semibold text-slate-900">Acompanhamento</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
               <label className="text-xs text-slate-600">Coordenador
                 <select value={projeto.coordenador || ''} disabled={isCollaborator} onChange={(e) => setProjeto({ ...projeto, coordenador: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
@@ -572,7 +573,7 @@ export default function ProjetoDetalhePage() {
               </div>
             </div>
             <div className="flex justify-end">
-              <button type="submit" disabled={savingBase} className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">{savingBase ? 'A guardar...' : 'Guardar acompanhamento'}</button>
+              <button type="submit" disabled={savingBase} className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">{savingBase ? 'A guardar...' : 'Guardar'}</button>
             </div>
           </form>
           <ProjetoPlaneamento
