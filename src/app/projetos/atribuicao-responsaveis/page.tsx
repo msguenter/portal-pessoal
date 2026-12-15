@@ -120,7 +120,7 @@ export default function AtribuicaoResponsaveisPage() {
     const results = await Promise.all(changes.map(async (item) => {
       const assign = Boolean(checked[item.id]);
       const responsible = assign && selectedMember.type === 'internal' ? selectedName : null;
-      const externalId = assign && selectedMember.type === 'external' ? selectedMember.id : null;
+      const externalId = assign && selectedMember.type === 'external' ? (selectedMember.id ?? null) : null;
       const patch = item.type === 'task'
         ? { responsavel_equipa: responsible, contacto_externo_id: externalId }
         : { tecnico_responsavel: responsible, contacto_externo_id: externalId };
