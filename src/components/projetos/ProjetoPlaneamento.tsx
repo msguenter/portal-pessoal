@@ -213,13 +213,11 @@ export default function ProjetoPlaneamento({
     const comparar = (phase.data_fim || new Date().toISOString().slice(0, 10));
     const atrasada = dataPrevista ? comparar > dataPrevista : false;
     if (phase.data_fim) {
-      return atrasada
-        ? { label: 'Entregue com atraso', className: 'text-red-700 bg-red-50' }
-        : { label: 'Entregue no prazo', className: 'text-emerald-700 bg-emerald-50' };
+      return { label: 'Entregue', className: 'text-emerald-800 bg-emerald-100' };
     }
     return atrasada
-      ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
-      : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
+      ? { label: 'Atraso', className: 'text-red-800 bg-red-100' }
+      : { label: 'No prazo', className: 'text-yellow-800 bg-yellow-100' };
   };
   const renderPhaseSummaryMeta = (phase: any, progress: number) => {
     const meta = deadlineMetaFase(phase);
