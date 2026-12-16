@@ -118,11 +118,7 @@ export default function PortalNavigation({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b backdrop-blur ${
-        isPreview
-          ? "border-amber-300 bg-amber-50/95"
-          : "border-slate-200 bg-white/95"
-      }`}
+      className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur"
     >
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
         <Link
