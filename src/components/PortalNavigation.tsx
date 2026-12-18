@@ -118,35 +118,39 @@ export default function PortalNavigation({
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur"
+      className="sticky top-0 z-40 border-b border-slate-200 bg-[var(--portal-background)]"
     >
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
-        >
-          <span
-            className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-white ${
-              isPreview ? "bg-amber-600" : "bg-slate-900"
-            }`}
+{role === "administrator" && (
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
           >
-            PP
-          </span>
-          <span className="text-base">Portal Pessoal</span>
-        </Link>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-white ${
+                isPreview ? "bg-amber-600" : "bg-slate-900"
+              }`}
+            >
+              PP
+            </span>
+            <span className="text-base">Portal Pessoal</span>
+          </Link>
+        )}
 
         <nav
           aria-label="Navegação principal"
           className="order-3 flex w-full items-center gap-1 overflow-visible md:order-2 md:w-auto"
         >
-          <Link
-            href="/"
-            aria-current={pathname === "/" ? "page" : undefined}
-            className={linkClass(pathname === "/")}
-          >
-            <LayoutGrid className="h-4 w-4" />
-            Início
-          </Link>
+{role === "administrator" && (
+            <Link
+              href="/"
+              aria-current={pathname === "/" ? "page" : undefined}
+              className={linkClass(pathname === "/")}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              Início
+            </Link>
+          )}
 
           {visiblePersonalItems.length > 0 && (
             <Dropdown label="Pessoal" active={isPersonalActive}>
