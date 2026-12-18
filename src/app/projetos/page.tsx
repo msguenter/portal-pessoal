@@ -94,6 +94,13 @@ export default function ProjetosPage() {
   // Estado do disparo manual de emails
   const [sendingReport, setSendingReport] = useState(false);
   const [reportLogs, setReportLogs] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!loading && new URLSearchParams(window.location.search).get('painel') === 'equipa' && !isCollaborator) {
+      setReportLogs([]);
+      setEquipaModalOpen(true);
+    }
+  }, [loading, isCollaborator]);
   // Filtros
   const [search, setSearch] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('TODOS');

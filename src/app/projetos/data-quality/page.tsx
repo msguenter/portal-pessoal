@@ -38,7 +38,7 @@ export default function DataQualityPage() {
       if (!user) { router.replace('/login'); return; }
       const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
       if (!active) return;
-      if (!profile?.is_active || !['administrator', 'manager'].includes(profile.role || '')) {
+      if (!profile?.is_active || !['administrator', 'manager', 'collaborator'].includes(profile.role || '')) {
         router.replace('/projetos');
         return;
       }
@@ -143,7 +143,7 @@ export default function DataQualityPage() {
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">ARCOS · Controlo de dados</div>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">Data Quality</h1>
-          <p className="mt-1 text-sm text-slate-500">Falhas de preenchimento e consistência nos projetos. Acesso reservado a Gestores e Administradores.</p>
+          <p className="mt-1 text-sm text-slate-500">Falhas de preenchimento e consistência nos projetos. Disponível para Administradores, Gestores e Colaboradores.</p>
         </div>
         <Link href="/projetos" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Voltar aos projetos</Link>
       </div>
