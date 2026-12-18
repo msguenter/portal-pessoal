@@ -118,35 +118,39 @@ export default function PortalNavigation({
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur"
+      className="sticky top-0 z-40 border-b border-slate-200 bg-[var(--portal-background)]"
     >
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
-        >
-          <span
-            className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-white ${
-              isPreview ? "bg-amber-600" : "bg-slate-900"
-            }`}
+{role === "administrator" && (
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 font-bold tracking-tight text-slate-900"
           >
-            PP
-          </span>
-          <span className="text-base">Portal Pessoal</span>
-        </Link>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-white ${
+                isPreview ? "bg-amber-600" : "bg-slate-900"
+              }`}
+            >
+              PP
+            </span>
+            <span className="text-base">Portal Pessoal</span>
+          </Link>
+        )}
 
         <nav
           aria-label="Navegação principal"
           className="order-3 flex w-full items-center gap-1 overflow-visible md:order-2 md:w-auto"
         >
-          <Link
-            href="/"
-            aria-current={pathname === "/" ? "page" : undefined}
-            className={linkClass(pathname === "/")}
-          >
-            <LayoutGrid className="h-4 w-4" />
-            Início
-          </Link>
+{role === "administrator" && (
+            <Link
+              href="/"
+              aria-current={pathname === "/" ? "page" : undefined}
+              className={linkClass(pathname === "/")}
+            >
+              <LayoutGrid className="h-4 w-4" />
+              Início
+            </Link>
+          )}
 
           {visiblePersonalItems.length > 0 && (
             <Dropdown label="Pessoal" active={isPersonalActive}>
@@ -243,23 +247,29 @@ export default function PortalNavigation({
               DEV
             </span>
           )}
-          <details
-            className="group relative"
-            onMouseLeave={(event) => {
-              event.currentTarget.removeAttribute("open");
-            }}
-          >
-            <summary className="flex max-w-48 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
-              <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
-              <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
-              <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
-            </summary>
-            <div className="absolute right-0 top-full z-50 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
-              <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")}>
-                Alterar palavra-passe
-              </Link>
-            </div>
-          </details>
+          {role === "administrator" ? (
+            <details
+              className="group relative"
+              onMouseLeave={(event) => {
+                event.currentTarget.removeAttribute("open");
+              }}
+            >
+              <summary className="flex max-w-48 cursor-pointer list-none items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+                <UserCircle className="h-5 w-5 shrink-0 text-slate-500" />
+                <span className="max-w-36 truncate" title={displayName}>{displayName}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
+              </summary>
+              <div className="absolute right-0 top-full z-50 min-w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                <Link href="/minha-conta" className={linkClass(pathname === "/minha-conta")}>
+                  Alterar palavra-passe
+                </Link>
+              </div>
+            </details>
+          ) : (
+            <span className="max-w-36 truncate px-2.5 py-1.5 text-sm font-medium text-slate-700" title={displayName}>
+              {displayName}
+            </span>
+          )}
           <form action="/auth/signout" method="post">
             <button
               type="submit"
