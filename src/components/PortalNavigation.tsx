@@ -185,7 +185,7 @@ export default function PortalNavigation({
                 <FolderKanban className="h-4 w-4" />
                 Projetos
               </Link>
-              {(role === "administrator" || role === "manager") && <Link
+              {role === "administrator" && <Link
                 href="/projetos/utilizadores"
                 onClick={closeDropdown}
                 aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
@@ -226,16 +226,16 @@ export default function PortalNavigation({
             </Dropdown>
           )}
 
-          {role === "administrator" && (
-            <Dropdown label="Configuração" active={isConfigurationActive}>
+          {(role === "administrator" || role === "manager") && (
+            <Dropdown label="Configuração" active={isConfigurationActive || (role === "manager" && pathname.startsWith("/projetos/utilizadores"))}>
               <Link
-                href="/admin/users"
+                href={role === "administrator" ? "/admin/users" : "/projetos/utilizadores"}
                 onClick={closeDropdown}
-                aria-current={pathname.startsWith("/admin/users") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/admin/users"))}
+                aria-current={role === "administrator" ? pathname.startsWith("/admin/users") ? "page" : undefined : pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
+                className={linkClass(role === "administrator" ? pathname.startsWith("/admin/users") : pathname.startsWith("/projetos/utilizadores"))}
               >
                 <ShieldCheck className="h-4 w-4" />
-                Gestão de usuário
+                Gestão de usuários
               </Link>
             </Dropdown>
           )}
