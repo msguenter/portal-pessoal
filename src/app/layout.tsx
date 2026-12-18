@@ -50,21 +50,9 @@ export default async function RootLayout({
       ])
     : [{ data: null }, { data: { user: null } }];
 
-  const { data: modulePermissionRows } =
-    claims?.sub && currentProfile?.role === "manager"
-      ? await supabase
-          .from("user_module_permissions")
-          .select("module_key")
-          .eq("user_id", claims.sub)
-      : { data: [] };
-
   const role = currentProfile?.is_active ? currentProfile.role : null;
-  const allowedModuleKeys =
-    role === "administrator"
-      ? allModuleKeys
-      : role === "manager"
-        ? (modulePermissionRows ?? []).map((permission) => permission.module_key)
-        : [];
+  // Gestores e colaboradores pertencem exclusivamente ao módulo Projetos.
+  const allowedModuleKeys = role === "administrator" ? allModuleKeys : [];
 
   const metadataName =
     authUserData?.user?.user_metadata?.full_name ??
