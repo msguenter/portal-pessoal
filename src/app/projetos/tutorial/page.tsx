@@ -103,13 +103,13 @@ export default function TutorialProjetosPage() {
               </tr>
               <tr>
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
-                <td className="px-3 py-3 align-top">Apenas aos projetos que lhe forem atribuídos, com acesso de consulta e edição no âmbito do projeto.</td>
+                <td className="px-3 py-3 align-top">Pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</td>
                 <td className="px-3 py-3 align-top">Pode consultar todos os projetos e aceder a Data Quality. Não gere usuários, atribuições ou Contactos externos.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</p>
+        <p><strong>Nota:</strong> Gestores e Colaboradores têm acesso ao módulo Projetos, sem acesso aos módulos pessoais. O Colaborador pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</p>
       </Section>
 
       <Section title="8. Usuários e Contactos externos: qual é a diferença?">
