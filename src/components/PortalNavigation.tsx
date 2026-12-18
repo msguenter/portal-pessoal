@@ -183,7 +183,7 @@ export default function PortalNavigation({
                   <Link href="/projetos/atribuicao-responsaveis" onClick={closeDropdown} className={linkClass(pathname.startsWith("/projetos/atribuicao-responsaveis"))}>
                     <UserCircle className="h-4 w-4" />Atribuir responsáveis
                   </Link>
-                  <Link href="/projetos?painel=equipa" onClick={closeDropdown} className={linkClass(pathname === "/projetos" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("painel") === "equipa")}>
+                  <Link href="/projetos?painel=equipa" onClick={closeDropdown} className={linkClass(false)}>
                     <UserCircle className="h-4 w-4" />Equipa &amp; emails
                   </Link>
                   <Link href="/projetos/tutorial" onClick={closeDropdown} className={linkClass(pathname.startsWith("/projetos/tutorial"))}>
