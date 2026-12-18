@@ -227,7 +227,7 @@ export default function PortalNavigation({
                       <UserCircle className="h-4 w-4" />Contatos externos
                     </Link>
                   )}
-                  {(role === "administrator" || role === "manager") && (
+                  {role === "administrator" && (
                     <Link href="/projetos/data-quality" onClick={closeDropdown} aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined} className={linkClass(pathname.startsWith("/projetos/data-quality"))}>
                       <ShieldCheck className="h-4 w-4" />Data quality
                     </Link>
@@ -237,9 +237,9 @@ export default function PortalNavigation({
                   </Link>
                 </Dropdown>
               )}
-              {(role === "administrator" || role === "manager") && (
-                <Dropdown label="Configuração" active={isConfigurationActive || (role === "manager" && pathname.startsWith("/projetos/utilizadores"))}>
-                  <Link href={role === "administrator" ? "/admin/users" : "/projetos/utilizadores"} onClick={closeDropdown} aria-current={role === "administrator" ? (pathname.startsWith("/admin/users") ? "page" : undefined) : (pathname.startsWith("/projetos/utilizadores") ? "page" : undefined)} className={linkClass(role === "administrator" ? pathname.startsWith("/admin/users") : pathname.startsWith("/projetos/utilizadores"))}>
+              {role === "administrator" && (
+                <Dropdown label="Configuração" active={isConfigurationActive}>
+                  <Link href="/admin/users" onClick={closeDropdown} aria-current={pathname.startsWith("/admin/users") ? "page" : undefined} className={linkClass(pathname.startsWith("/admin/users"))}>
                     <ShieldCheck className="h-4 w-4" />Gestão de usuários
                   </Link>
                 </Dropdown>
