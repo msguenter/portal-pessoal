@@ -22,7 +22,7 @@ export default function GestaoProjetosPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.replace('/login'); return; }
       const { data: profile } = await supabase.from('profiles').select('role,is_active').eq('id', user.id).maybeSingle();
-      if (!profile?.is_active || !['administrator', 'manager'].includes(profile.role || '')) {
+      if (!profile?.is_active || !['administrator', 'manager', 'collaborator'].includes(profile.role || '')) {
         router.replace('/projetos');
         return;
       }
