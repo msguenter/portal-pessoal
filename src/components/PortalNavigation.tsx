@@ -184,7 +184,7 @@ export default function PortalNavigation({
               )}
             </>
           )}
-        </nav>>
+        </nav>
 
         <div className="order-2 flex min-w-0 items-center gap-2 md:order-3">
           {isPreview && (
