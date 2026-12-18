@@ -118,7 +118,7 @@ export default function PortalNavigation({
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-200 bg-[var(--portal-background)]"
+      className="sticky top-0 z-40 border-b-2 border-slate-300 bg-[var(--portal-background)]"
     >
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
 {role === "administrator" && (
@@ -141,103 +141,110 @@ export default function PortalNavigation({
           aria-label="Navegação principal"
           className="order-3 flex w-full items-center gap-1 overflow-visible md:order-2 md:w-auto"
         >
-{role === "administrator" && (
-            <Link
-              href="/"
-              aria-current={pathname === "/" ? "page" : undefined}
-              className={linkClass(pathname === "/")}
-            >
-              <LayoutGrid className="h-4 w-4" />
-              Início
-            </Link>
-          )}
-
-          {visiblePersonalItems.length > 0 && (
-            <Dropdown label="Pessoal" active={isPersonalActive}>
-              {visiblePersonalItems.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.key}
-                    href={item.href}
-                    onClick={closeDropdown}
-                    aria-current={active ? "page" : undefined}
-                    className={linkClass(active)}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </Dropdown>
-          )}
-
-          {canAccessProjects && (
-            <Dropdown label="Arcos" active={isArcosActive}>
+          {(role === "manager" || role === "collaborator") ? (
+            <>
               <Link
                 href="/projetos"
-                onClick={closeDropdown}
-                aria-current={pathname === "/projetos" || pathname.startsWith("/projetos/") ? "page" : undefined}
-                className={linkClass(pathname === "/projetos" || pathname.startsWith("/projetos/"))}
+                aria-current={pathname === "/projetos" ? "page" : undefined}
+                className={linkClass(pathname === "/projetos")}
+              >
+                <LayoutGrid className="h-4 w-4" />
+                Início
+              </Link>
+              <Link
+                href="/projetos/gestao"
+                aria-current={pathname.startsWith("/projetos/gestao") ? "page" : undefined}
+                className={linkClass(pathname.startsWith("/projetos/gestao"))}
               >
                 <FolderKanban className="h-4 w-4" />
-                Projetos
+                Gestão de Projetos
               </Link>
-              {role === "administrator" && <Link
-                href="/projetos/utilizadores"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/projetos/utilizadores"))}
-              >
-                <UserCircle className="h-4 w-4" />
-                Usuários
-              </Link>}
-              {canManageExternalContacts && (
-                <Link
-                  href="/admin/contacts"
-                  onClick={closeDropdown}
-                  aria-current={pathname.startsWith("/admin/contacts") ? "page" : undefined}
-                  className={linkClass(pathname.startsWith("/admin/contacts"))}
-                >
-                  <UserCircle className="h-4 w-4" />
-                  Contatos externos
-                </Link>
-              )}
-              {(role === "administrator" || role === "manager") && <Link
+              <Link
                 href="/projetos/data-quality"
-                onClick={closeDropdown}
                 aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined}
                 className={linkClass(pathname.startsWith("/projetos/data-quality"))}
               >
                 <ShieldCheck className="h-4 w-4" />
-                Data quality
-              </Link>}
-              <Link
-                href="/projetos/tutorial"
-                onClick={closeDropdown}
-                aria-current={pathname.startsWith("/projetos/tutorial") ? "page" : undefined}
-                className={linkClass(pathname.startsWith("/projetos/tutorial"))}
-              >
-                <FolderKanban className="h-4 w-4" />
-                Tutorial
+                Data Quality
               </Link>
-            </Dropdown>
-          )}
-
-          {(role === "administrator" || role === "manager") && (
-            <Dropdown label="Configuração" active={isConfigurationActive || (role === "manager" && pathname.startsWith("/projetos/utilizadores"))}>
-              <Link
-                href={role === "administrator" ? "/admin/users" : "/projetos/utilizadores"}
-                onClick={closeDropdown}
-                aria-current={role === "administrator" ? pathname.startsWith("/admin/users") ? "page" : undefined : pathname.startsWith("/projetos/utilizadores") ? "page" : undefined}
-                className={linkClass(role === "administrator" ? pathname.startsWith("/admin/users") : pathname.startsWith("/projetos/utilizadores"))}
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Gestão de usuários
-              </Link>
-            </Dropdown>
+              {role === "manager" && (
+                <Dropdown label="Usuários" active={
+                  pathname.startsWith("/projetos/utilizadores") ||
+                  pathname.startsWith("/admin/contacts") ||
+                  pathname.startsWith("/projetos/atribuicao-responsaveis") ||
+                  pathname.startsWith("/projetos/tutorial")
+                }>
+                  <Link href="/projetos/utilizadores" onClick={closeDropdown} className={linkClass(pathname.startsWith("/projetos/utilizadores"))}>
+                    <UserCircle className="h-4 w-4" />Contas
+                  </Link>
+                  <Link href="/admin/contacts" onClick={closeDropdown} className={linkClass(pathname.startsWith("/admin/contacts"))}>
+                    <UserCircle className="h-4 w-4" />Contatos externos
+                  </Link>
+                  <Link href="/projetos/atribuicao-responsaveis" onClick={closeDropdown} className={linkClass(pathname.startsWith("/projetos/atribuicao-responsaveis"))}>
+                    <UserCircle className="h-4 w-4" />Atribuir responsáveis
+                  </Link>
+                  <Link href="/projetos?painel=equipa" onClick={closeDropdown} className={linkClass(false)}>
+                    <UserCircle className="h-4 w-4" />Equipa &amp; emails
+                  </Link>
+                  <Link href="/projetos/tutorial" onClick={closeDropdown} className={linkClass(pathname.startsWith("/projetos/tutorial"))}>
+                    <FolderKanban className="h-4 w-4" />Tutorial
+                  </Link>
+                </Dropdown>
+              )}
+            </>
+          ) : (
+            <>
+              {role === "administrator" && (
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={linkClass(pathname === "/")}>
+                  <LayoutGrid className="h-4 w-4" />Início
+                </Link>
+              )}
+              {visiblePersonalItems.length > 0 && (
+                <Dropdown label="Pessoal" active={isPersonalActive}>
+                  {visiblePersonalItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    return (
+                      <Link key={item.key} href={item.href} onClick={closeDropdown} aria-current={active ? "page" : undefined} className={linkClass(active)}>
+                        <Icon className="h-4 w-4" />{item.label}
+                      </Link>
+                    );
+                  })}
+                </Dropdown>
+              )}
+              {canAccessProjects && (
+                <Dropdown label="Arcos" active={isArcosActive}>
+                  <Link href="/projetos" onClick={closeDropdown} aria-current={pathname === "/projetos" || pathname.startsWith("/projetos/") ? "page" : undefined} className={linkClass(pathname === "/projetos" || pathname.startsWith("/projetos/"))}>
+                    <FolderKanban className="h-4 w-4" />Projetos
+                  </Link>
+                  {role === "administrator" && (
+                    <Link href="/projetos/utilizadores" onClick={closeDropdown} aria-current={pathname.startsWith("/projetos/utilizadores") ? "page" : undefined} className={linkClass(pathname.startsWith("/projetos/utilizadores"))}>
+                      <UserCircle className="h-4 w-4" />Usuários
+                    </Link>
+                  )}
+                  {canManageExternalContacts && (
+                    <Link href="/admin/contacts" onClick={closeDropdown} aria-current={pathname.startsWith("/admin/contacts") ? "page" : undefined} className={linkClass(pathname.startsWith("/admin/contacts"))}>
+                      <UserCircle className="h-4 w-4" />Contatos externos
+                    </Link>
+                  )}
+                  {(role === "administrator" || role === "manager") && (
+                    <Link href="/projetos/data-quality" onClick={closeDropdown} aria-current={pathname.startsWith("/projetos/data-quality") ? "page" : undefined} className={linkClass(pathname.startsWith("/projetos/data-quality"))}>
+                      <ShieldCheck className="h-4 w-4" />Data quality
+                    </Link>
+                  )}
+                  <Link href="/projetos/tutorial" onClick={closeDropdown} aria-current={pathname.startsWith("/projetos/tutorial") ? "page" : undefined} className={linkClass(pathname.startsWith("/projetos/tutorial"))}>
+                    <FolderKanban className="h-4 w-4" />Tutorial
+                  </Link>
+                </Dropdown>
+              )}
+              {(role === "administrator" || role === "manager") && (
+                <Dropdown label="Configuração" active={isConfigurationActive || (role === "manager" && pathname.startsWith("/projetos/utilizadores"))}>
+                  <Link href={role === "administrator" ? "/admin/users" : "/projetos/utilizadores"} onClick={closeDropdown} aria-current={role === "administrator" ? (pathname.startsWith("/admin/users") ? "page" : undefined) : (pathname.startsWith("/projetos/utilizadores") ? "page" : undefined)} className={linkClass(role === "administrator" ? pathname.startsWith("/admin/users") : pathname.startsWith("/projetos/utilizadores"))}>
+                    <ShieldCheck className="h-4 w-4" />Gestão de usuários
+                  </Link>
+                </Dropdown>
+              )}
+            </>
           )}
         </nav>
 

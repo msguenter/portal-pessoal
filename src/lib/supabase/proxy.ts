@@ -85,9 +85,7 @@ export async function updateSession(request: NextRequest) {
   const isRestrictedProjectAdminPath =
     profile.role === "collaborator" &&
     (pathname === "/projetos/utilizadores" ||
-      pathname.startsWith("/projetos/utilizadores/") ||
-      pathname === "/projetos/data-quality" ||
-      pathname.startsWith("/projetos/data-quality/"));
+      pathname.startsWith("/projetos/utilizadores/"));
 
   if (
     (profile.role === "manager" || profile.role === "collaborator") &&
