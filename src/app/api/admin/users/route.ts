@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODULE_KEYS = ["saude", "obra", "investimentos_br", "financas", "planos", "viagens"] as const;
 const ROLES = ["administrator", "manager", "collaborator"] as const;
 
 async function getAdministrator() {
@@ -61,11 +60,11 @@ export async function GET() {
 
   try {
     const admin = getAdminClient();
-    const [{ data: profiles, error: profilesError }, { data: permissions, error: permissionsError }] = await Promise.all([
-      admin.from("profiles").select("id, display_name, role, is_active, created_at").order("created_at", { ascending: true }),
-      admin.from("user_module_permissions").select("user_id, module_key"),
-    ]);
-    if (profilesError || permissionsError) throw new Error("Não foi possível consultar os perfis.");
+    const { data: profiles, error: profilesError } = await admin
+      .from("profiles")
+      .select("id, display_name, role, is_active, created_at")
+      .order("created_at", { ascending: true });
+    if (profilesError) throw new Error("Não foi possível consultar os perfis.");
 
     const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
     const users = [];
@@ -87,10 +86,8 @@ export async function GET() {
           isActive: profile?.is_active ?? false,
           createdAt: profile?.created_at ?? user.created_at,
           emailConfirmed: Boolean(user.email_confirmed_at),
-          moduleKeys: (permissions ?? []).filter((item) => item.user_id === user.id).map((item) => item.module_key),
         };
       }),
-      moduleKeys: MODULE_KEYS,
     });
   } catch {
     return NextResponse.json({ error: "Não foi possível carregar os utilizadores." }, { status: 500 });
@@ -198,10 +195,7 @@ export async function PATCH(request: NextRequest) {
     const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
     const role = body.role;
     const isActive = body.isActive;
-    const moduleKeys = body.moduleKeys;
-
-    if (!userId || !displayName || !ROLES.includes(role) || typeof isActive !== "boolean" ||
-      !Array.isArray(moduleKeys) || moduleKeys.some((key: unknown) => !MODULE_KEYS.includes(key as (typeof MODULE_KEYS)[number]))) {
+    if (!userId || !displayName || !ROLES.includes(role) || typeof isActive !== "boolean") {
       return NextResponse.json({ error: "Os dados enviados são inválidos." }, { status: 400 });
     }
     if (userId === actor.id && (role !== "administrator" || !isActive)) {
@@ -234,13 +228,13 @@ export async function PATCH(request: NextRequest) {
     }).eq("id", userId);
     if (updateError) throw updateError;
 
-    await admin.from("user_module_permissions").delete().eq("user_id", userId);
-    if (role === "manager" && moduleKeys.length) {
-      const { error } = await admin.from("user_module_permissions").insert(
-        [...new Set(moduleKeys)].map((module_key: string) => ({ user_id: userId, module_key, granted_by: actor.id }))
-      );
-      if (error) throw error;
-    }
+    // Limpa concessões antigas: Gestores e Colaboradores já não recebem acesso
+    // a módulos pessoais, mesmo que existam permissões históricas.
+    const { error: permissionsError } = await admin
+      .from("user_module_permissions")
+      .delete()
+      .eq("user_id", userId);
+    if (permissionsError) throw permissionsError;
 
     await admin.from("audit_logs").insert({
       actor_user_id: actor.id,
@@ -250,7 +244,7 @@ export async function PATCH(request: NextRequest) {
       entity_type: "user",
       entity_id: userId,
       old_data: current,
-      new_data: { display_name: displayName, role, is_active: isActive, module_keys: role === "manager" ? moduleKeys : [] },
+      new_data: { display_name: displayName, role, is_active: isActive, module_keys: [] },
     });
 
     return NextResponse.json({ ok: true, message: "Perfil atualizado." });
