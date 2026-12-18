@@ -61,7 +61,7 @@ export async function updateSession(request: NextRequest) {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("is_active")
+    .select("role, is_active")
     .eq("id", claims.sub)
     .maybeSingle();
 
@@ -70,6 +70,42 @@ export async function updateSession(request: NextRequest) {
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";
     redirectUrl.searchParams.set("error", "account_unavailable");
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  // Gestores e colaboradores só podem navegar no módulo Projetos.
+  // A gestão de contactos externos é uma ferramenta do fluxo de Projetos,
+  // disponível apenas ao Gestor; o logout mantém-se sempre acessível.
+  const isProjectPath =
+    pathname === "/projetos" || pathname.startsWith("/projetos/");
+  const isExternalContactsPath =
+    profile.role === "manager" &&
+    (pathname === "/admin/contacts" || pathname.startsWith("/admin/contacts/"));
+  const isLogoutPath = pathname === "/auth/signout";
+  const isRestrictedProjectAdminPath =
+    profile.role === "collaborator" &&
+    (pathname === "/projetos/utilizadores" ||
+      pathname.startsWith("/projetos/utilizadores/") ||
+      pathname === "/projetos/data-quality" ||
+      pathname.startsWith("/projetos/data-quality/"));
+
+  if (
+    (profile.role === "manager" || profile.role === "collaborator") &&
+    !isProjectPath &&
+    !isExternalContactsPath &&
+    !isLogoutPath &&
+    !isRestrictedProjectAdminPath
+  ) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/projetos";
+    redirectUrl.search = "";
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  if (isRestrictedProjectAdminPath) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/projetos";
+    redirectUrl.search = "";
     return NextResponse.redirect(redirectUrl);
   }
 
