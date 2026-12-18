@@ -121,7 +121,7 @@ export default function PortalNavigation({
       className={`sticky top-0 z-40 border-b-2 border-slate-300 backdrop-blur ${
         isPreview
           ? "border-amber-300 bg-amber-50/95"
-          : "border-slate-200 bg-white/95"
+          : "border-slate-200 bg-[var(--portal-background)]"
       }`}
     >
       <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
