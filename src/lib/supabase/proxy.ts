@@ -86,8 +86,7 @@ export async function updateSession(request: NextRequest) {
     profile.role === "collaborator" &&
     (pathname === "/projetos/utilizadores" ||
       pathname.startsWith("/projetos/utilizadores/") ||
-      pathname === "/projetos/data-quality" ||
-      pathname.startsWith("/projetos/data-quality/"));
+      false);
 
   if (
     (profile.role === "manager" || profile.role === "collaborator") &&
