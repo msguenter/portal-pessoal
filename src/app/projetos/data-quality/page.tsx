@@ -38,7 +38,7 @@ export default function DataQualityPage() {
       if (!user) { router.replace('/login'); return; }
       const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
       if (!active) return;
-      if (!profile?.is_active || !['administrator', 'manager'].includes(profile.role || '')) {
+      if (!profile?.is_active || !['administrator', 'manager', 'collaborator'].includes(profile.role || '')) {
         router.replace('/projetos');
         return;
       }
