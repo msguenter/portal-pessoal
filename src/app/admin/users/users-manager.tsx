@@ -11,21 +11,12 @@ type UserRow = {
   isActive: boolean;
   createdAt: string;
   emailConfirmed: boolean;
-  moduleKeys: string[];
 };
 
 const roleLabels: Record<Role, string> = {
   administrator: "Administrador",
   manager: "Gestor",
   collaborator: "Colaborador",
-};
-const moduleLabels: Record<string, string> = {
-  saude: "Saúde",
-  obra: "Obra",
-  investimentos_br: "Investimentos Brasil",
-  financas: "Finanças",
-  planos: "Planos",
-  viagens: "Viagens",
 };
 
 export default function UsersManager({ currentUserId }: { currentUserId: string }) {
@@ -101,7 +92,6 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
           displayName: user.displayName,
           role: user.role,
           isActive: user.isActive,
-          moduleKeys: user.moduleKeys,
         }),
       });
       const result = await response.json();
@@ -210,20 +200,6 @@ export default function UsersManager({ currentUserId }: { currentUserId: string 
                     Conta ativa
                   </label>
                 </div>
-
-                {user.role === "manager" && (
-                  <fieldset className="rounded-lg border border-slate-200 p-3">
-                    <legend className="px-1 text-xs font-semibold text-slate-600">Acesso adicional a módulos</legend>
-                    <div className="flex flex-wrap gap-x-5 gap-y-2">
-                      {Object.entries(moduleLabels).map(([key, label]) => (
-                        <label key={key} className="flex items-center gap-2 text-sm text-slate-700">
-                          <input type="checkbox" checked={user.moduleKeys.includes(key)} onChange={(e) => updateLocal(user.id, { moduleKeys: e.target.checked ? [...user.moduleKeys, key] : user.moduleKeys.filter((item) => item !== key) })} />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )}
 
                 <div className="flex justify-end">
                   <button onClick={() => void save(user)} disabled={savingId === user.id || !user.role || !user.displayName.trim()} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
