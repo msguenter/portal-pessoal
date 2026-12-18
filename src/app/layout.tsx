@@ -80,7 +80,7 @@ export default async function RootLayout({
 
         <main className="w-full px-4 py-6">{children}</main>
 
-        {showAuthenticatedApp && <AssistantChat />}
+        {showAuthenticatedApp && role === "administrator" && <AssistantChat />}
       </body>
     </html>
   );
