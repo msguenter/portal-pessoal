@@ -99,17 +99,17 @@ export default function TutorialProjetosPage() {
               <tr>
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Gestor</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, mesmo sem associação individual, com consulta e edição.</td>
-                <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode acessar a área Usuário do Arcos para eliminar contas não administrativas, mas não à Configuração administrativa.</td>
+                <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode aceder à área Contas para eliminar contas não administrativas, mas não à Configuração administrativa.</td>
               </tr>
               <tr>
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
                 <td className="px-3 py-3 align-top">Apenas aos projetos que lhe forem atribuídos, com acesso de consulta e edição no âmbito do projeto.</td>
-                <td className="px-3 py-3 align-top">Não gere usuários, atribuições ou permissões; tem acesso de consulta a Data Quality, mas não gere usuários, atribuições ou Contactos externos.</td>
+                <td className="px-3 py-3 align-top">Pode consultar todos os projetos e aceder a Data Quality. Não gere usuários, atribuições ou Contactos externos.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador só visualiza os projetos aos quais foi associado.</p>
+        <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</p>
       </Section>
 
       <Section title="8. Usuários e Contactos externos: qual é a diferença?">
