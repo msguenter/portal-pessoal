@@ -75,7 +75,7 @@ export default function TutorialProjetosPage() {
       </Section>
 
       <Section title="6. Data Quality">
-        <p>Administradores e Gestores podem abrir Data Quality para identificar campos em falta. A página agrupa ocorrências por responsáveis e datas, permite filtrar por projeto/categoria e inclui uma ligação direta ao registo a corrigir.</p>
+        <p>Administradores, Gestores e Colaboradores podem abrir Data Quality para identificar campos em falta. A página agrupa ocorrências por responsáveis e datas, permite filtrar por projeto/categoria e inclui uma ligação direta ao registo a corrigir.</p>
         <p>As regras completas estão descritas na própria página Data Quality. A análise não altera os dados automaticamente.</p>
       </Section>
 
@@ -104,7 +104,7 @@ export default function TutorialProjetosPage() {
               <tr>
                 <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
                 <td className="px-3 py-3 align-top">Apenas aos projetos que lhe forem atribuídos, com acesso de consulta e edição no âmbito do projeto.</td>
-                <td className="px-3 py-3 align-top">Não gere usuários, atribuições ou permissões; não tem acesso a Data Quality nem a Contactos externos.</td>
+                <td className="px-3 py-3 align-top">Não gere usuários, atribuições ou permissões; tem acesso de consulta a Data Quality, mas não gere usuários, atribuições ou Contactos externos.</td>
               </tr>
             </tbody>
           </table>
