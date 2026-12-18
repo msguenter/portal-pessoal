@@ -93,11 +93,11 @@ export default function ProjetosPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('painel') === 'equipa' && !isCollaborator) {
+    if (!loading && params.get('painel') === 'equipa' && !isCollaborator) {
       setReportLogs([]);
       setEquipaModalOpen(true);
     }
-  }, [isCollaborator]);
+  }, [loading, isCollaborator]);
 
   // Estado do disparo manual de emails
   const [sendingReport, setSendingReport] = useState(false);
