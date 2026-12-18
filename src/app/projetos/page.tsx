@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { parseProjetoExcel, type ParsedProjeto } from '@/lib/projetos/parseExcel';
 import ProjetoExcelImportReview from '@/components/projetos/ProjetoExcelImportReview';
@@ -76,6 +77,7 @@ const ALL_COLUMNS = [
 type ColumnKey = (typeof ALL_COLUMNS)[number]['key'];
 
 export default function ProjetosPage() {
+  const searchParams = useSearchParams();
   const [projetos, setProjetos] = useState<ProjetoRow[]>([]);
   const [requerentes, setRequerentes] = useState<Requerente[]>([]);
   const [equipa, setEquipa] = useState<MembroEquipa[]>([]);
@@ -91,17 +93,16 @@ export default function ProjetosPage() {
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [equipaModalOpen, setEquipaModalOpen] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (!loading && params.get('painel') === 'equipa' && !isCollaborator) {
-      setReportLogs([]);
-      setEquipaModalOpen(true);
-    }
-  }, [loading, isCollaborator]);
-
   // Estado do disparo manual de emails
   const [sendingReport, setSendingReport] = useState(false);
   const [reportLogs, setReportLogs] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!loading && searchParams.get('painel') === 'equipa' && !isCollaborator) {
+      setReportLogs([]);
+      setEquipaModalOpen(true);
+    }
+  }, [loading, isCollaborator, searchParams]);
   // Filtros
   const [search, setSearch] = useState('');
   const [estadoFilter, setEstadoFilter] = useState('TODOS');
