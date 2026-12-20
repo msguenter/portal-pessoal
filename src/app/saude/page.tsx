@@ -215,9 +215,17 @@ export default function SaudePage() {
     }
 
     const ultimos30 = calendarioCompleto.slice(0, 30);
+    const ultimos90 = calendarioCompleto.slice(0, 90);
     const treinos30d = ultimos30.filter(
       (r) => r.exercicio_cardio || r.exercicio_forca
     ).length;
+    // Dias sem registo já são preenchidos como consumiu_acucar=false.
+    const percentualSemAcucar30d = Math.round(
+      (ultimos30.filter((r) => !r.consumiu_acucar).length / 30) * 100
+    );
+    const percentualSemAcucar90d = Math.round(
+      (ultimos90.filter((r) => !r.consumiu_acucar).length / 90) * 100
+    );
 
     return {
       pesoAtual,
@@ -226,6 +234,8 @@ export default function SaudePage() {
       streakSemAcucar,
       maiorStreakSemAcucar,
       treinos30d,
+      percentualSemAcucar30d,
+      percentualSemAcucar90d,
     };
   }, [calendarioCompleto]);
 
@@ -299,7 +309,7 @@ export default function SaudePage() {
       </div>
 
       {/* Cards de Resumo */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 text-xs sm:text-sm">
             <span>Peso Atual</span>
@@ -364,6 +374,33 @@ export default function SaudePage() {
             <div className="flex items-center gap-1 mt-1 text-xs text-amber-700 font-medium">
               <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>Recorde: {kpis.maiorStreakSemAcucar} dias</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 text-xs sm:text-sm">
+            <span>Dias Sem Açúcar</span>
+            <CandyOff className="w-4 h-4 text-emerald-600 shrink-0" />
+          </div>
+          <div className="mt-2 space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-xl sm:text-2xl font-bold text-slate-900">
+                {kpis.percentualSemAcucar30d}%
+              </span>
+              <span className="text-xs text-slate-500">Últimos 30 dias</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${kpis.percentualSemAcucar30d}%` }} />
+            </div>
+            <div className="flex items-baseline justify-between gap-2 pt-1">
+              <span className="text-lg font-bold text-slate-900">
+                {kpis.percentualSemAcucar90d}%
+              </span>
+              <span className="text-xs text-slate-500">Últimos 90 dias</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${kpis.percentualSemAcucar90d}%` }} />
             </div>
           </div>
         </div>
