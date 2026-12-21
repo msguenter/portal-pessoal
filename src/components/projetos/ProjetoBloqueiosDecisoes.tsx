@@ -97,21 +97,21 @@ export default function ProjetoBloqueiosDecisoes({
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-800">Bloqueios & Decisões</h2>
-          <p className="text-sm text-slate-400">Regista impedimentos, decisões necessárias e respetivas ações de resolução.</p>
+          <h2 className="text-lg font-bold text-slate-950">Bloqueios & Decisões</h2>
+          <p className="text-sm text-slate-700">Regista impedimentos, decisões necessárias e respetivas ações de resolução.</p>
         </div>
         <button onClick={() => setShowForm((value) => !value)} className="rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white hover:bg-slate-600">
           {showForm ? 'Cancelar' : '+ Registar ocorrência'}
         </button>
       </div>
 
-      {error && <div className="rounded-lg border border-rose-50 bg-rose-50 p-3 text-sm text-rose-500">{error}</div>}
+      {error && <div className="rounded-lg border border-rose-50 bg-rose-50 p-3 text-sm text-rose-800">{error}</div>}
 
       {showForm && (
         <form onSubmit={handleCreate} className="space-y-3 rounded-xl border border-slate-50 bg-white p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-2">
             {!isCollaborator && (
-              <label className="text-xs font-medium text-slate-500">
+              <label className="text-xs font-medium text-slate-800">
                 Tipo
                 <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value as 'bloqueio' | 'decisao' })} className="mt-1 w-full rounded-lg border border-slate-100 bg-white px-3 py-2 text-sm">
                   <option value="bloqueio">Bloqueio / Impedimento</option>
@@ -119,30 +119,30 @@ export default function ProjetoBloqueiosDecisoes({
                 </select>
               </label>
             )}
-            <label className="text-xs font-medium text-slate-500 sm:col-span-2">
+            <label className="text-xs font-medium text-slate-800 sm:col-span-2">
               Título
               <input required maxLength={180} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} placeholder="Ex.: Aguardar validação do Dono de Obra" className="mt-1 w-full rounded-lg border border-slate-100 px-3 py-2 text-sm" />
             </label>
-            <label className="text-xs font-medium text-slate-500 sm:col-span-2">
+            <label className="text-xs font-medium text-slate-800 sm:col-span-2">
               Descrição
               <textarea rows={3} value={form.descricao} onChange={(e) => setForm({ ...form, descricao: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-100 px-3 py-2 text-sm" placeholder="O que está a impedir o avanço ou que decisão é necessária?" />
             </label>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-800">
               Impacto no projeto
               <textarea rows={2} value={form.impacto} onChange={(e) => setForm({ ...form, impacto: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-100 px-3 py-2 text-sm" placeholder="Impacto em prazo, custo ou entregável" />
             </label>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-800">
               Responsável pela resolução
               <select value={form.responsavel} onChange={(e) => setForm({ ...form, responsavel: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-100 bg-white px-3 py-2 text-sm">
                 <option value="">Por atribuir</option>
                 {equipa.map((member) => <option key={member.id} value={member.nome}>{member.nome}</option>)}
               </select>
             </label>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-800">
               Data limite
               <input type="date" value={form.data_limite} onChange={(e) => setForm({ ...form, data_limite: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-100 px-3 py-2 text-sm" />
             </label>
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-800">
               Plano de recuperação / Próxima ação
               <textarea rows={2} value={form.plano_recuperacao} onChange={(e) => setForm({ ...form, plano_recuperacao: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-100 px-3 py-2 text-sm" placeholder="Ação concreta para desbloquear a situação" />
             </label>
@@ -154,9 +154,9 @@ export default function ProjetoBloqueiosDecisoes({
       )}
 
       {loading ? (
-        <p className="rounded-lg border border-slate-50 p-4 text-sm text-slate-400">A carregar registos…</p>
+        <p className="rounded-lg border border-slate-50 p-4 text-sm text-slate-700">A carregar registos…</p>
       ) : ativos.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-100 bg-white p-6 text-center text-sm text-slate-400">Não existem bloqueios ou decisões em aberto.</div>
+        <div className="rounded-xl border border-dashed border-slate-100 bg-white p-6 text-center text-sm text-slate-700">Não existem bloqueios ou decisões em aberto.</div>
       ) : (
         <div className="space-y-3">
           {ativos.map((item) => (
@@ -164,26 +164,26 @@ export default function ProjetoBloqueiosDecisoes({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.tipo === 'bloqueio' ? 'bg-rose-50 text-rose-500' : 'bg-amber-50 text-amber-600'}`}>{item.tipo === 'bloqueio' ? 'Bloqueio' : 'Decisão'}</span>
-                    <span className="text-xs text-slate-400">Registado em {new Date(item.created_at).toLocaleDateString('pt-PT')}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.tipo === 'bloqueio' ? 'bg-rose-50 text-rose-800' : 'bg-amber-50 text-amber-900'}`}>{item.tipo === 'bloqueio' ? 'Bloqueio' : 'Decisão'}</span>
+                    <span className="text-xs text-slate-700">Registado em {new Date(item.created_at).toLocaleDateString('pt-PT')}</span>
                   </div>
-                  <h3 className="font-semibold text-slate-800">{item.titulo}</h3>
+                  <h3 className="font-semibold text-slate-950">{item.titulo}</h3>
                 </div>
                 {!isCollaborator ? (
                   <select value={item.estado} onChange={(e) => updateEstado(item, e.target.value)} className="rounded-lg border border-slate-100 bg-white px-2 py-1.5 text-xs font-medium">
                     {ESTADOS.map((estado) => <option key={estado} value={estado}>{estado}</option>)}
                   </select>
                 ) : (
-                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">{item.estado}</span>
+                  <span className="rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-900">{item.estado}</span>
                 )}
               </div>
-              {item.descricao && <p className="whitespace-pre-wrap text-sm text-slate-600">{item.descricao}</p>}
+              {item.descricao && <p className="whitespace-pre-wrap text-sm text-slate-900">{item.descricao}</p>}
               <div className="grid gap-2 text-xs sm:grid-cols-3">
-                {item.impacto && <div><span className="font-semibold text-slate-400">Impacto</span><p className="mt-0.5 text-slate-600">{item.impacto}</p></div>}
-                {item.responsavel && <div><span className="font-semibold text-slate-400">Responsável</span><p className="mt-0.5 text-slate-600">{item.responsavel}</p></div>}
-                {item.data_limite && <div><span className="font-semibold text-slate-400">Data limite</span><p className="mt-0.5 text-slate-600">{new Date(`${item.data_limite}T00:00:00`).toLocaleDateString('pt-PT')}</p></div>}
+                {item.impacto && <div><span className="font-semibold text-slate-700">Impacto</span><p className="mt-0.5 text-slate-900">{item.impacto}</p></div>}
+                {item.responsavel && <div><span className="font-semibold text-slate-700">Responsável</span><p className="mt-0.5 text-slate-900">{item.responsavel}</p></div>}
+                {item.data_limite && <div><span className="font-semibold text-slate-700">Data limite</span><p className="mt-0.5 text-slate-900">{new Date(`${item.data_limite}T00:00:00`).toLocaleDateString('pt-PT')}</p></div>}
               </div>
-              {item.plano_recuperacao && <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700"><span className="font-semibold">Próxima ação / Plano de recuperação:</span><p className="mt-1 whitespace-pre-wrap">{item.plano_recuperacao}</p></div>}
+              {item.plano_recuperacao && <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-950"><span className="font-semibold">Próxima ação / Plano de recuperação:</span><p className="mt-1 whitespace-pre-wrap">{item.plano_recuperacao}</p></div>}
             </article>
           ))}
         </div>
@@ -191,12 +191,12 @@ export default function ProjetoBloqueiosDecisoes({
 
       {fechados.length > 0 && (
         <details className="rounded-xl border border-slate-50 bg-white p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-600">Histórico ({fechados.length})</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-slate-900">Histórico ({fechados.length})</summary>
           <div className="mt-3 space-y-2">
             {fechados.map((item) => (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-50 py-2 text-sm">
-                <span className="text-slate-600">{item.titulo}</span>
-                <span className="text-xs text-slate-400">{item.estado}</span>
+                <span className="text-slate-900">{item.titulo}</span>
+                <span className="text-xs text-slate-700">{item.estado}</span>
               </div>
             ))}
           </div>
