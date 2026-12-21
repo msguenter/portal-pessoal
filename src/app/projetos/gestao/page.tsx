@@ -66,12 +66,12 @@ export default function GestaoProjetosPage() {
           <h1 className="text-2xl font-bold text-slate-900">Gestão de Projetos</h1>
           <p className="text-sm text-slate-500">Visão global da carteira, riscos, prazos e prioridades ARCOS.</p>
         </div>
-        <Link href="/projetos" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        <Link href="/projetos" className="rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
           ← Lista de Projetos
         </Link>
       </div>
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">A carregar indicadores...</div>
+        <div className="rounded-xl border border-slate-300 bg-white p-8 text-center text-sm text-slate-500">A carregar indicadores...</div>
       ) : (
         <div className="space-y-5">
           <ProjetosCharts projetos={projetos} equipa={equipa} />
