@@ -46,27 +46,27 @@ export default function ProjetosUtilizadoresPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-blue-600">ARCOS · Administração</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Usuários do módulo Projetos</h1>
-          <p className="mt-1 text-sm text-slate-500">Administradores e Gestores podem eliminar contas não administrativas.</p>
+          <div className="text-xs font-semibold uppercase tracking-wide text-blue-500">ARCOS · Administração</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-800">Usuários do módulo Projetos</h1>
+          <p className="mt-1 text-sm text-slate-400">Administradores e Gestores podem eliminar contas não administrativas.</p>
         </div>
-        <button onClick={() => router.push("/projetos")} className="rounded-lg border border-slate-400 px-3 py-2 text-sm">Voltar aos projetos</button>
+        <button onClick={() => router.push("/projetos")} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">Voltar aos projetos</button>
       </div>
-      {message && <p role="status" className="rounded-lg bg-emerald-100 p-3 text-sm text-emerald-700">{message}</p>}
-      {error && <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-600">{error}</p>}
-      <section className="overflow-hidden rounded-xl border border-slate-300 bg-white">
-        <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold">Contas existentes</div>
-        {users.length === 0 ? <p className="p-5 text-sm text-slate-500">A carregar ou não existem usuários.</p> : <div className="divide-y divide-slate-200">
+      {message && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-600">{message}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-500">{error}</p>}
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold">Contas existentes</div>
+        {users.length === 0 ? <p className="p-5 text-sm text-slate-400">A carregar ou não existem usuários.</p> : <div className="divide-y divide-slate-100">
           {users.map((user) => <div key={user.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="min-w-0">
-              <div className="font-medium text-slate-900">{user.name || user.email}</div>
-              <div className="text-xs text-slate-500">{user.email} · {roleLabel[user.role || ""] || "Sem perfil"} · {user.active ? "Ativo" : "Inativo"}</div>
+              <div className="font-medium text-slate-800">{user.name || user.email}</div>
+              <div className="text-xs text-slate-400">{user.email} · {roleLabel[user.role || ""] || "Sem perfil"} · {user.active ? "Ativo" : "Inativo"}</div>
             </div>
-            {user.role === "administrator" ? <span className="text-xs font-semibold text-slate-500">Conta protegida</span> : <button disabled={busy === user.id} onClick={() => void remove(user)} className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50">{busy === user.id ? "A eliminar..." : "Eliminar usuário"}</button>}
+            {user.role === "administrator" ? <span className="text-xs font-semibold text-slate-400">Conta protegida</span> : <button disabled={busy === user.id} onClick={() => void remove(user)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 disabled:opacity-50">{busy === user.id ? "A eliminar..." : "Eliminar usuário"}</button>}
           </div>)}
         </div>}
       </section>
-      <p className="text-xs text-slate-500">As contas de Administrador são intocáveis. Não é possível eliminar a própria conta. A eliminação remove o acesso de autenticação e é registada na auditoria.</p>
+      <p className="text-xs text-slate-400">As contas de Administrador são intocáveis. Não é possível eliminar a própria conta. A eliminação remove o acesso de autenticação e é registada na auditoria.</p>
     </div>
   );
 }
