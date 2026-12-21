@@ -25,31 +25,31 @@ export default function ProjetoExcelImportReview({ projetoCodigo, existingProjec
   }
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-slate-800/50 p-4">
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-slate-600/50 p-4">
       <div className="mx-auto my-6 max-w-4xl rounded-2xl bg-white shadow-2xl">
-        <div className="border-b border-slate-100 px-5 py-4">
+        <div className="border-b border-slate-50 px-5 py-4">
           <div className="text-xs font-semibold uppercase tracking-wide text-blue-400">Importação Excel · Passo 2 de 2</div>
           <h2 className="mt-1 text-xl font-bold text-slate-700">Associar Trabalhos às Etapas</h2>
           <p className="mt-1 text-sm text-slate-400">Projeto {projetoCodigo}. Seleccione uma ou várias Etapas para cada Trabalho. A mesma linha de Trabalho será criada em todas as Etapas seleccionadas.</p>
           {existingProject && (
-            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-600">
+            <div className="mt-3 rounded-lg border border-amber-50 bg-amber-50 px-3 py-2 text-sm text-amber-600">
               <strong>Reimportação de projeto existente:</strong> ao confirmar, os Trabalhos e respectivas tarefas, bem como os Registos/Comunicações actuais, serão substituídos pelos dados do Excel. Os responsáveis das Etapas e as aprovações do projeto serão preservados.
             </div>
           )}
         </div>
         <div className="max-h-[65vh] space-y-4 overflow-y-auto p-5">
           {trabalhos.length === 0 ? (
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm text-slate-400">O Excel não contém Trabalhos para associar. Pode continuar com a importação das restantes informações.</div>
+            <div className="rounded-lg border border-slate-50 bg-slate-50 p-4 text-sm text-slate-400">O Excel não contém Trabalhos para associar. Pode continuar com a importação das restantes informações.</div>
           ) : trabalhos.map((trabalho, index) => (
-            <section key={index} className="rounded-xl border border-slate-100 p-4">
+            <section key={index} className="rounded-xl border border-slate-50 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold text-slate-700">{trabalho.nome}</h3>
                 {!trabalho.aplicavel && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-500">Não aplicável no Excel</span>}
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {etapas.map((etapa) => (
-                  <label key={etapa} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm hover:bg-slate-50">
-                    <input type="checkbox" checked={(associacoes[index] || []).includes(etapa)} onChange={(event) => toggleEtapa(index, etapa, event.target.checked)} disabled={saving} className="rounded border-slate-200" />
+                  <label key={etapa} className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-50 px-3 py-2 text-sm hover:bg-slate-50">
+                    <input type="checkbox" checked={(associacoes[index] || []).includes(etapa)} onChange={(event) => toggleEtapa(index, etapa, event.target.checked)} disabled={saving} className="rounded border-slate-50" />
                     <span>{etapa}</span>
                   </label>
                 ))}
@@ -58,11 +58,11 @@ export default function ProjetoExcelImportReview({ projetoCodigo, existingProjec
             </section>
           ))}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-50 px-5 py-4">
           <div className="text-sm text-slate-400">{totalAssociacoes} associações · {semEtapa} Trabalhos por associar</div>
           <div className="flex gap-2">
-            <button type="button" onClick={onCancel} disabled={saving} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 disabled:opacity-50">Cancelar</button>
-            <button type="button" onClick={() => onConfirm(associacoes)} disabled={saving || semEtapa > 0} className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'A importar...' : 'Confirmar associações e importar'}</button>
+            <button type="button" onClick={onCancel} disabled={saving} className="rounded-lg border border-slate-50 px-4 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50 disabled:opacity-50">Cancelar</button>
+            <button type="button" onClick={() => onConfirm(associacoes)} disabled={saving || semEtapa > 0} className="rounded-lg bg-slate-600 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-500 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'A importar...' : 'Confirmar associações e importar'}</button>
           </div>
         </div>
       </div>
