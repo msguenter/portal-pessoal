@@ -265,31 +265,31 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
     : 'Prazos, aprovações, decisões e comunicações que podem exigir intervenção.';
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+    <section className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">{title}</h3>
-          <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
+          <h3 className="text-sm font-bold text-slate-800">{title}</h3>
+          <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
         </div>
         <div className="flex gap-2 text-xs">
-          <span className="rounded-full bg-rose-100 px-2.5 py-1 font-semibold text-rose-700">{criticalCount} críticos</span>
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">{attentionCount} a acompanhar</span>
+          <span className="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-600">{criticalCount} críticos</span>
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{attentionCount} a acompanhar</span>
         </div>
       </div>
 
       {role !== 'collaborator' && !loadingIdentity && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">Semáforo da carteira</h4>
-            <div className="flex gap-3 text-[11px] text-slate-600">
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-500" />{riskRows.filter((row) => row.level === 'critico').length} críticos</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-400" />{riskRows.filter((row) => row.level === 'atencao').length} atenção</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />{riskRows.filter((row) => row.level === 'normal').length} normais</span>
+            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Semáforo da carteira</h4>
+            <div className="flex gap-3 text-[11px] text-slate-500">
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-400" />{riskRows.filter((row) => row.level === 'critico').length} críticos</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-300" />{riskRows.filter((row) => row.level === 'atencao').length} atenção</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />{riskRows.filter((row) => row.level === 'normal').length} normais</span>
             </div>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-slate-100">
+          <div className="overflow-x-auto rounded-lg border border-slate-50">
             <table className="w-full min-w-[620px] text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-slate-50 text-slate-400">
                 <tr>
                   <th className="px-3 py-2 font-semibold">Projeto</th>
                   <th className="px-3 py-2 font-semibold">Fase</th>
@@ -298,56 +298,56 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
                   <th className="px-3 py-2" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-50">
                 {riskRows.slice(0, 6).map((row) => (
                   <tr key={row.id}>
                     <td className="px-3 py-2">
-                      <span className="font-semibold text-slate-800">{row.codigo}</span>
-                      <span className="ml-1 text-slate-500">{row.designacao}</span>
+                      <span className="font-semibold text-slate-700">{row.codigo}</span>
+                      <span className="ml-1 text-slate-400">{row.designacao}</span>
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{row.fase || '—'}</td>
+                    <td className="px-3 py-2 text-slate-500">{row.fase || '—'}</td>
                     <td className="px-3 py-2">
-                      <span className={`rounded-full px-2 py-1 font-semibold ${row.level === 'critico' ? 'bg-rose-100 text-rose-700' : row.level === 'atencao' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>
+                      <span className={`rounded-full px-2 py-1 font-semibold ${row.level === 'critico' ? 'bg-rose-50 text-rose-600' : row.level === 'atencao' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-600'}`}>
                         {row.level === 'critico' ? 'Crítico' : row.level === 'atencao' ? 'Atenção' : 'Normal'}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-slate-600">{row.reason}</td>
+                    <td className="px-3 py-2 text-slate-500">{row.reason}</td>
                     <td className="px-3 py-2 text-right">
-                      <Link href={`/projetos/${row.id}`} className="font-semibold text-blue-700 hover:underline">Abrir</Link>
+                      <Link href={`/projetos/${row.id}`} className="font-semibold text-blue-600 hover:underline">Abrir</Link>
                     </td>
                   </tr>
                 ))}
                 {riskRows.length === 0 && (
-                  <tr><td colSpan={5} className="px-3 py-4 text-center text-slate-400">Não existem projetos ativos.</td></tr>
+                  <tr><td colSpan={5} className="px-3 py-4 text-center text-slate-300">Não existem projetos ativos.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
-          {riskRows.length > 6 && <p className="text-[11px] text-slate-500">A mostrar 6 de {riskRows.length} projetos ativos.</p>}
+          {riskRows.length > 6 && <p className="text-[11px] text-slate-400">A mostrar 6 de {riskRows.length} projetos ativos.</p>}
         </div>
       )}
 
       {loadingIdentity ? (
-        <p className="text-sm text-slate-400 py-3">A carregar prioridades…</p>
+        <p className="text-sm text-slate-300 py-3">A carregar prioridades…</p>
       ) : items.length === 0 ? (
-        <div className="rounded-lg bg-emerald-50 px-4 py-5 text-sm text-emerald-800">
+        <div className="rounded-lg bg-emerald-50 px-4 py-5 text-sm text-emerald-700">
           Não existem prioridades identificadas neste momento.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-50">
           {items.slice(0, 8).map((item) => (
             <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${item.prioridade === 'critica' ? 'bg-rose-100 text-rose-700' : item.prioridade === 'atencao' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${item.prioridade === 'critica' ? 'bg-rose-50 text-rose-600' : item.prioridade === 'atencao' ? 'bg-amber-50 text-amber-700' : 'bg-slate-50 text-slate-500'}`}>
                     {item.tipo}
                   </span>
-                  <span className="text-xs font-semibold text-slate-500">{item.codigo}</span>
+                  <span className="text-xs font-semibold text-slate-400">{item.codigo}</span>
                 </div>
-                <p className="mt-1 text-sm font-semibold text-slate-900">{item.titulo}</p>
-                <p className="text-xs text-slate-500">{item.detalhe} · {formatDate(item.data)}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-800">{item.titulo}</p>
+                <p className="text-xs text-slate-400">{item.detalhe} · {formatDate(item.data)}</p>
               </div>
-              <Link href={`/projetos/${item.projetoId}`} className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <Link href={`/projetos/${item.projetoId}`} className="shrink-0 rounded-lg border border-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
                 Abrir projeto
               </Link>
             </div>
@@ -355,7 +355,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
         </div>
       )}
       {items.length > 8 && (
-        <p className="text-xs text-slate-500">A mostrar 8 de {items.length} prioridades identificadas.</p>
+        <p className="text-xs text-slate-400">A mostrar 8 de {items.length} prioridades identificadas.</p>
       )}
     </section>
   );
