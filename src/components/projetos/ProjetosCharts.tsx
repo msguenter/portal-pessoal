@@ -129,32 +129,32 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
       {/* Faixa de KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Projetos Ativos</div>
-          <div className="text-2xl font-bold text-slate-800 mt-1">{kpis.totalAtivos}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Projetos Ativos</div>
+          <div className="text-2xl font-bold text-slate-950 mt-1">{kpis.totalAtivos}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Aguardam Resposta DO</div>
-          <div className="text-2xl font-bold text-amber-500 mt-1">{kpis.aguardaDO}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Aguardam Resposta DO</div>
+          <div className="text-2xl font-bold text-amber-800 mt-1">{kpis.aguardaDO}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Fases com Prazo Excedido</div>
-          <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.atrasados}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Fases com Prazo Excedido</div>
+          <div className="text-2xl font-bold text-rose-800 mt-1">{kpis.atrasados}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Comunicações Pendentes</div>
-          <div className="text-2xl font-bold text-blue-500 mt-1">{kpis.totalComAbertas}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Comunicações Pendentes</div>
+          <div className="text-2xl font-bold text-blue-800 mt-1">{kpis.totalComAbertas}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Projetos em Risco</div>
-          <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.projetosEmRisco}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Projetos em Risco</div>
+          <div className="text-2xl font-bold text-rose-800 mt-1">{kpis.projetosEmRisco}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Tarefas Atrasadas</div>
-          <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.tarefasAtrasadas}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Tarefas Atrasadas</div>
+          <div className="text-2xl font-bold text-rose-800 mt-1">{kpis.tarefasAtrasadas}</div>
         </div>
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <div className="text-xs font-semibold text-slate-400 uppercase">Aprovações Pendentes</div>
-          <div className="text-2xl font-bold text-amber-500 mt-1">{kpis.aprovacoesPendentes}</div>
+          <div className="text-xs font-semibold text-slate-700 uppercase">Aprovações Pendentes</div>
+          <div className="text-2xl font-bold text-amber-800 mt-1">{kpis.aprovacoesPendentes}</div>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
       <div className="grid grid-cols-3 gap-4">
         {/* Gráfico 1: Onde está a bola */}
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <h3 className="text-sm font-bold text-slate-700 mb-3">Com Quem Está (Gargalos)</h3>
+          <h3 className="text-sm font-bold text-slate-950 mb-3">Com Quem Está (Gargalos)</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dataComQuem} layout="vertical" margin={{ left: 10, right: 15 }}>
@@ -182,7 +182,7 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
 
         {/* Gráfico 2: Projetos por Fase (Horizontal) */}
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <h3 className="text-sm font-bold text-slate-700 mb-3">Carteira por Fase Atual</h3>
+          <h3 className="text-sm font-bold text-slate-950 mb-3">Carteira por Fase Atual</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dataFases} layout="vertical" margin={{ left: 10, right: 15 }}>
@@ -198,10 +198,10 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
 
         {/* Gráfico 3: Carga da Equipa */}
         <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
-          <h3 className="text-sm font-bold text-slate-700 mb-3">Carga por Membro da Equipa</h3>
+          <h3 className="text-sm font-bold text-slate-950 mb-3">Carga por Membro da Equipa</h3>
           <div className="h-64">
             {dataEquipa.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-slate-300">
+              <div className="h-full flex items-center justify-center text-xs text-slate-600">
                 Adiciona membros em &ldquo;Equipa &amp; Emails&rdquo; para ver a distribuição.
               </div>
             ) : (
