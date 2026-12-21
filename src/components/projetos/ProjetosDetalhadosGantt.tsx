@@ -29,18 +29,18 @@ function Gantt({ title, subtitle, rows }: { title: string; subtitle: string; row
     }));
     return { data, min, today: Math.round((todayTs.getTime() - min) / day), height: Math.max(190, data.length * 38 + 55) };
   }, [rows]);
-  if (!prepared.data.length) return <section className="rounded-xl border border-slate-200 bg-white p-4"><h3 className="text-sm font-bold">{title}</h3><p className="mt-1 text-xs text-slate-500">{subtitle}</p><p className="py-8 text-center text-sm text-slate-500">Não existem etapas com data de início definida para esta seleção.</p></section>;
+  if (!prepared.data.length) return <section className="rounded-xl border border-slate-100 bg-white p-4"><h3 className="text-sm font-bold">{title}</h3><p className="mt-1 text-xs text-slate-400">{subtitle}</p><p className="py-8 text-center text-sm text-slate-400">Não existem etapas com data de início definida para esta seleção.</p></section>;
   const tick = (offset: number) => new Date(prepared.min + offset * 86400000).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
-  return <section className="rounded-xl border border-slate-200 bg-white p-4">
-    <h3 className="text-sm font-bold text-slate-900">{title}</h3><p className="mb-3 text-xs text-slate-500">{subtitle}</p>
+  return <section className="rounded-xl border border-slate-100 bg-white p-4">
+    <h3 className="text-sm font-bold text-slate-800">{title}</h3><p className="mb-3 text-xs text-slate-400">{subtitle}</p>
     <div style={{ height: prepared.height }}><ResponsiveContainer width="100%" height="100%"><BarChart data={prepared.data} layout="vertical" margin={{ left: 8, right: 24, top: 8 }}>
-      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+      <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
       <XAxis type="number" domain={[0, (max: number) => Math.max(max, (prepared.today ?? 0) + 7)]} tickFormatter={tick} tick={{ fontSize: 11 }} />
       <YAxis type="category" dataKey="label" width={230} tick={{ fontSize: 11 }} />
       <Tooltip labelFormatter={(_, payload) => payload?.[0]?.payload?.label || ''} formatter={(value: any, name: any, props: any) => name === 'Período' ? [`${props.payload.start} → ${props.payload.end || 'por definir'}`, 'Datas'] : [props.payload.start, 'Início']} />
       <Bar dataKey="offset" stackId="timeline" fill="transparent" name="Início" />
-      <Bar dataKey="duration" stackId="timeline" fill="#2563eb" radius={[3, 3, 3, 3]} name="Período" />
-      {prepared.today !== null && <ReferenceLine x={prepared.today} stroke="#e11d48" strokeDasharray="4 4" />}
+      <Bar dataKey="duration" stackId="timeline" fill="#326cec" radius={[3, 3, 3, 3]} name="Período" />
+      {prepared.today !== null && <ReferenceLine x={prepared.today} stroke="#e32b53" strokeDasharray="4 4" />}
     </BarChart></ResponsiveContainer></div>
   </section>;
 }
@@ -93,11 +93,11 @@ export default function ProjetosDetalhadosGantt({ projetos, equipa }: Props) {
   return <div className="space-y-5">
     <Gantt title="Gantt global — todos os projetos" subtitle="Cronograma geral da carteira, considerando o início e a entrega prevista de cada projeto." rows={projetos.filter((p) => p.estado !== 'Concluído').map((p) => ({ label: `${p.codigo} · ${p.designacao}`, start: p.data_inicio || (p.projeto_prazos || []).map((x: any) => x.data_inicio).filter(Boolean).sort()[0], end: p.entrega_fase_atual || (p.projeto_prazos || []).map((x: any) => x.data_fim).filter(Boolean).sort().slice(-1)[0] }))} />
     <section className="space-y-3">
-      <div className="max-w-xl"><label className="block text-xs font-medium text-slate-600 mb-1">Selecionar projeto</label><select className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={projetoId} onChange={(e) => setProjetoId(e.target.value)}><option value="">Escolher projeto…</option>{projetos.map((p) => <option key={p.id} value={p.id}>{p.codigo} · {p.designacao}</option>)}</select></div>
+      <div className="max-w-xl"><label className="block text-xs font-medium text-slate-500 mb-1">Selecionar projeto</label><select className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" value={projetoId} onChange={(e) => setProjetoId(e.target.value)}><option value="">Escolher projeto…</option>{projetos.map((p) => <option key={p.id} value={p.id}>{p.codigo} · {p.designacao}</option>)}</select></div>
       {projetoId && <Gantt title="Gantt do projeto" subtitle="Fases, trabalhos, aprovações e tarefas do projeto selecionado." rows={projectRows} />}
     </section>
     <section className="space-y-3">
-      <div className="max-w-xl"><label className="block text-xs font-medium text-slate-600 mb-1">Selecionar colaborador</label><select className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={colaborador} onChange={(e) => setColaborador(e.target.value)}><option value="">Escolher colaborador…</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></div>
+      <div className="max-w-xl"><label className="block text-xs font-medium text-slate-500 mb-1">Selecionar colaborador</label><select className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" value={colaborador} onChange={(e) => setColaborador(e.target.value)}><option value="">Escolher colaborador…</option>{equipa.map((m) => <option key={m.id} value={m.nome}>{m.nome}</option>)}</select></div>
       {colaborador && <Gantt title={`Gantt do colaborador — ${colaborador}`} subtitle="Etapas e tarefas dos projetos em que esta pessoa é responsável, incluindo as tarefas que herdam a responsabilidade do elemento pai." rows={collaboratorRows} />}
     </section>
   </div>;
