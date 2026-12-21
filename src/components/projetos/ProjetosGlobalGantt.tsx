@@ -81,10 +81,10 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
       const offsetDias = Math.max(0, Math.round((item.startTs - min) / msPorDia));
       const duracaoDias = Math.max(1, Math.round((item.endTs - item.startTs) / msPorDia));
 
-      let cor = '#2563eb'; // Em andamento (azul)
-      if (item.atrasado) cor = '#e11d48'; // Prazo excedido (vermelho)
-      else if (item.estado === 'Aguarda resposta DO') cor = '#f59e0b'; // Aguarda DO (âmbar)
-      else if (item.estado === 'Não iniciada') cor = '#94a3b8'; // Não iniciada (cinza)
+      let cor = '#326cec'; // Em andamento (azul)
+      if (item.atrasado) cor = '#e32b53'; // Prazo excedido (vermelho)
+      else if (item.estado === 'Aguarda resposta DO') cor = '#f6a41a'; // Aguarda DO (âmbar)
+      else if (item.estado === 'Não iniciada') cor = '#9aa9bc'; // Não iniciada (cinza)
 
       return {
         ...item,
@@ -116,30 +116,30 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
   const chartHeight = Math.max(240, chartData.length * 42 + 60);
 
   return (
-    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">
+          <h3 className="text-sm font-bold text-slate-800">
             Cronograma Global dos Projetos (Início → Entrega Fase Atual)
           </h3>
-          <p className="text-xs text-slate-500">
-            Visão temporal da carteira ativa • Hoje: <strong className="text-rose-600">{hojeLabel}</strong>
+          <p className="text-xs text-slate-400">
+            Visão temporal da carteira ativa • Hoje: <strong className="text-rose-500">{hojeLabel}</strong>
           </p>
         </div>
 
         {/* Legenda de Cores */}
-        <div className="flex items-center gap-4 text-xs text-slate-600">
+        <div className="flex items-center gap-4 text-xs text-slate-500">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block" /> Em andamento
+            <span className="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block" /> Em andamento
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> Aguarda DO
+            <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block" /> Aguarda DO
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-rose-600 inline-block" /> Prazo excedido
+            <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" /> Prazo excedido
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-slate-400 inline-block" /> Não iniciada
+            <span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block" /> Não iniciada
           </span>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
       <div style={{ height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 25, top: 18 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
             <XAxis
               type="number"
               domain={[0, (dataMax: number) => Math.max(dataMax, (hojeOffsetDias || 0) + 7)]}
@@ -183,13 +183,13 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
             {hojeOffsetDias !== null && (
               <ReferenceLine
                 x={hojeOffsetDias}
-                stroke="#e11d48"
+                stroke="#e32b53"
                 strokeWidth={2}
                 strokeDasharray="4 4"
                 label={{
                   value: `Hoje (${hojeLabel})`,
                   position: 'top',
-                  fill: '#e11d48',
+                  fill: '#e32b53',
                   fontSize: 11,
                   fontWeight: 700,
                 }}
