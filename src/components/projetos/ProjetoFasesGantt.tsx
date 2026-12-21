@@ -77,20 +77,20 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
   }
 
   return (
-    <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-slate-900">
+        <h3 className="text-sm font-bold text-slate-800">
           Cronograma das Fases
         </h3>
-        <span className="text-xs text-slate-500">
-          Contrato vs. Prorrogação • Hoje: <strong className="text-rose-600">{hojeLabel}</strong>
+        <span className="text-xs text-slate-400">
+          Contrato vs. Prorrogação • Hoje: <strong className="text-rose-500">{hojeLabel}</strong>
         </span>
       </div>
 
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 25, top: 15 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
             <XAxis
               type="number"
               domain={[0, (dataMax: number) => Math.max(dataMax, (hojeOffsetDias || 0) + 5)]}
@@ -113,25 +113,25 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
             <Legend wrapperStyle={{ fontSize: 12 }} />
 
             <Bar dataKey="offsetDias" name="Início (offset)" stackId="gantt" fill="transparent" />
-            <Bar dataKey="contratoDias" name="Prazo Contratual" stackId="gantt" fill="#0f172a" />
+            <Bar dataKey="contratoDias" name="Prazo Contratual" stackId="gantt" fill="#1d2537" />
             <Bar
               dataKey="prorrogacaoDias"
               name="Prorrogação"
               stackId="gantt"
-              fill="#f59e0b"
+              fill="#f6a41a"
               radius={[0, 4, 4, 0]}
             />
 
             {hojeOffsetDias !== null && (
               <ReferenceLine
                 x={hojeOffsetDias}
-                stroke="#e11d48"
+                stroke="#e32b53"
                 strokeWidth={2}
                 strokeDasharray="4 4"
                 label={{
                   value: `Hoje (${hojeLabel})`,
                   position: 'top',
-                  fill: '#e11d48',
+                  fill: '#e32b53',
                   fontSize: 11,
                   fontWeight: 700,
                 }}
