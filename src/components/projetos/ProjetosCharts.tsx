@@ -128,31 +128,31 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
     <div className="space-y-4">
       {/* Faixa de KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Projetos Ativos</div>
           <div className="text-2xl font-bold text-slate-800 mt-1">{kpis.totalAtivos}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Aguardam Resposta DO</div>
           <div className="text-2xl font-bold text-amber-500 mt-1">{kpis.aguardaDO}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Fases com Prazo Excedido</div>
           <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.atrasados}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Comunicações Pendentes</div>
           <div className="text-2xl font-bold text-blue-500 mt-1">{kpis.totalComAbertas}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Projetos em Risco</div>
           <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.projetosEmRisco}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Tarefas Atrasadas</div>
           <div className="text-2xl font-bold text-rose-500 mt-1">{kpis.tarefasAtrasadas}</div>
         </div>
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-400 uppercase">Aprovações Pendentes</div>
           <div className="text-2xl font-bold text-amber-500 mt-1">{kpis.aprovacoesPendentes}</div>
         </div>
@@ -162,42 +162,42 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
       {/* Grelha Desktop 3 Colunas */}
       <div className="grid grid-cols-3 gap-4">
         {/* Gráfico 1: Onde está a bola */}
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <h3 className="text-sm font-bold text-slate-700 mb-3">Com Quem Está (Gargalos)</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dataComQuem} layout="vertical" margin={{ left: 10, right: 15 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7ecf3" />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
                 <YAxis dataKey="entidade" type="category" width={95} tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Em andamento" stackId="a" fill="#326cec" />
-                <Bar dataKey="Aguarda DO" stackId="a" fill="#f6a41a" />
-                <Bar dataKey="Não iniciada" stackId="a" fill="#9aa9bc" />
+                <Bar dataKey="Em andamento" stackId="a" fill="#4b7eee" />
+                <Bar dataKey="Aguarda DO" stackId="a" fill="#f7af35" />
+                <Bar dataKey="Não iniciada" stackId="a" fill="#a6b3c4" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Gráfico 2: Projetos por Fase (Horizontal) */}
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <h3 className="text-sm font-bold text-slate-700 mb-3">Carteira por Fase Atual</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dataFases} layout="vertical" margin={{ left: 10, right: 15 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e7ecf3" />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
                 <YAxis dataKey="fase" type="category" width={135} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="projetos" name="Projetos" fill="#1d2537" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="projetos" name="Projetos" fill="#383f4f" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Gráfico 3: Carga da Equipa */}
-        <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
           <h3 className="text-sm font-bold text-slate-700 mb-3">Carga por Membro da Equipa</h3>
           <div className="h-64">
             {dataEquipa.length === 0 ? (
@@ -207,14 +207,14 @@ export default function ProjetosCharts({ projetos, equipa }: ProjetosChartsProps
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dataEquipa} margin={{ left: -15, right: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e7ecf3" />
                   <XAxis dataKey="nome" tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="Coordenação" stackId="b" fill="#8446ee" />
-                  <Bar dataKey="Esp. Em Curso" stackId="b" fill="#118bca" />
-                  <Bar dataKey="Esp. Pendentes" stackId="b" fill="#ced8e3" />
+                  <Bar dataKey="Coordenação" stackId="b" fill="#935cf0" />
+                  <Bar dataKey="Esp. Em Curso" stackId="b" fill="#2e99d0" />
+                  <Bar dataKey="Esp. Pendentes" stackId="b" fill="#d4dde6" />
                 </BarChart>
               </ResponsiveContainer>
             )}
