@@ -81,10 +81,10 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
       const offsetDias = Math.max(0, Math.round((item.startTs - min) / msPorDia));
       const duracaoDias = Math.max(1, Math.round((item.endTs - item.startTs) / msPorDia));
 
-      let cor = '#326cec'; // Em andamento (azul)
-      if (item.atrasado) cor = '#e32b53'; // Prazo excedido (vermelho)
-      else if (item.estado === 'Aguarda resposta DO') cor = '#f6a41a'; // Aguarda DO (âmbar)
-      else if (item.estado === 'Não iniciada') cor = '#9aa9bc'; // Não iniciada (cinza)
+      let cor = '#4b7eee'; // Em andamento (azul)
+      if (item.atrasado) cor = '#e64468'; // Prazo excedido (vermelho)
+      else if (item.estado === 'Aguarda resposta DO') cor = '#f7af35'; // Aguarda DO (âmbar)
+      else if (item.estado === 'Não iniciada') cor = '#a6b3c4'; // Não iniciada (cinza)
 
       return {
         ...item,
@@ -116,7 +116,7 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
   const chartHeight = Math.max(240, chartData.length * 42 + 60);
 
   return (
-    <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+    <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h3 className="text-sm font-bold text-slate-800">
@@ -130,16 +130,16 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
         {/* Legenda de Cores */}
         <div className="flex items-center gap-4 text-xs text-slate-500">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block" /> Em andamento
+            <span className="w-2.5 h-2.5 rounded-sm bg-blue-300 inline-block" /> Em andamento
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block" /> Aguarda DO
+            <span className="w-2.5 h-2.5 rounded-sm bg-amber-200 inline-block" /> Aguarda DO
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" /> Prazo excedido
+            <span className="w-2.5 h-2.5 rounded-sm bg-rose-300 inline-block" /> Prazo excedido
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block" /> Não iniciada
+            <span className="w-2.5 h-2.5 rounded-sm bg-slate-100 inline-block" /> Não iniciada
           </span>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
       <div style={{ height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 25, top: 18 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e7ecf3" />
             <XAxis
               type="number"
               domain={[0, (dataMax: number) => Math.max(dataMax, (hojeOffsetDias || 0) + 7)]}
@@ -183,13 +183,13 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
             {hojeOffsetDias !== null && (
               <ReferenceLine
                 x={hojeOffsetDias}
-                stroke="#e32b53"
+                stroke="#e64468"
                 strokeWidth={2}
                 strokeDasharray="4 4"
                 label={{
                   value: `Hoje (${hojeLabel})`,
                   position: 'top',
-                  fill: '#e32b53',
+                  fill: '#e64468',
                   fontSize: 11,
                   fontWeight: 700,
                 }}
