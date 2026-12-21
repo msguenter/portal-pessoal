@@ -77,7 +77,7 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
   }
 
   return (
-    <div className="p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+    <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-slate-800">
           Cronograma das Fases
@@ -90,7 +90,7 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 25, top: 15 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e9f1" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e7ecf3" />
             <XAxis
               type="number"
               domain={[0, (dataMax: number) => Math.max(dataMax, (hojeOffsetDias || 0) + 5)]}
@@ -113,25 +113,25 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
             <Legend wrapperStyle={{ fontSize: 12 }} />
 
             <Bar dataKey="offsetDias" name="Início (offset)" stackId="gantt" fill="transparent" />
-            <Bar dataKey="contratoDias" name="Prazo Contratual" stackId="gantt" fill="#1d2537" />
+            <Bar dataKey="contratoDias" name="Prazo Contratual" stackId="gantt" fill="#383f4f" />
             <Bar
               dataKey="prorrogacaoDias"
               name="Prorrogação"
               stackId="gantt"
-              fill="#f6a41a"
+              fill="#f7af35"
               radius={[0, 4, 4, 0]}
             />
 
             {hojeOffsetDias !== null && (
               <ReferenceLine
                 x={hojeOffsetDias}
-                stroke="#e32b53"
+                stroke="#e64468"
                 strokeWidth={2}
                 strokeDasharray="4 4"
                 label={{
                   value: `Hoje (${hojeLabel})`,
                   position: 'top',
-                  fill: '#e32b53',
+                  fill: '#e64468',
                   fontSize: 11,
                   fontWeight: 700,
                 }}
