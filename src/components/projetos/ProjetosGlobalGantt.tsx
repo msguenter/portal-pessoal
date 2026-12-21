@@ -119,16 +119,16 @@ export default function ProjetosGlobalGantt({ projetos }: ProjetosGlobalGanttPro
     <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h3 className="text-sm font-bold text-slate-800">
+          <h3 className="text-sm font-bold text-slate-950">
             Cronograma Global dos Projetos (Início → Entrega Fase Atual)
           </h3>
-          <p className="text-xs text-slate-400">
-            Visão temporal da carteira ativa • Hoje: <strong className="text-rose-500">{hojeLabel}</strong>
+          <p className="text-xs text-slate-700">
+            Visão temporal da carteira ativa • Hoje: <strong className="text-rose-800">{hojeLabel}</strong>
           </p>
         </div>
 
         {/* Legenda de Cores */}
-        <div className="flex items-center gap-4 text-xs text-slate-500">
+        <div className="flex items-center gap-4 text-xs text-slate-800">
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-blue-300 inline-block" /> Em andamento
           </span>
