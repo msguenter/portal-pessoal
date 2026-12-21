@@ -2,8 +2,8 @@ import Link from "next/link";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="rounded-xl border border-slate-50 bg-white p-5">
-    <h2 className="text-base font-bold text-slate-800">{title}</h2>
-    <div className="mt-3 space-y-2 text-sm leading-6 text-slate-600">{children}</div>
+    <h2 className="text-base font-bold text-slate-950">{title}</h2>
+    <div className="mt-3 space-y-2 text-sm leading-6 text-slate-900">{children}</div>
   </section>
 );
 
@@ -12,11 +12,11 @@ export default function TutorialProjetosPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-blue-500">ARCOS · Ajuda</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-800">Tutorial de utilização do módulo Projetos</h1>
-          <p className="mt-1 text-sm text-slate-400">Guia rápido para consultar, atualizar e acompanhar os projetos.</p>
+          <div className="text-xs font-semibold uppercase tracking-wide text-blue-800">ARCOS · Ajuda</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-950">Tutorial de utilização do módulo Projetos</h1>
+          <p className="mt-1 text-sm text-slate-700">Guia rápido para consultar, atualizar e acompanhar os projetos.</p>
         </div>
-        <Link href="/projetos" className="rounded-lg border border-slate-100 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Voltar aos projetos</Link>
+        <Link href="/projetos" className="rounded-lg border border-slate-100 px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">Voltar aos projetos</Link>
       </div>
 
       <Section title="1. Consultar a carteira de projetos">
@@ -83,7 +83,7 @@ export default function TutorialProjetosPage() {
         <p>O acesso ao Portal Pessoal depende do perfil atribuído a cada usuário. No módulo Arcos, os perfis determinam quais projetos podem ser consultados e quais operações de gestão estão disponíveis.</p>
         <div className="overflow-x-auto rounded-lg border border-slate-50">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-800">
               <tr>
                 <th className="border-b border-slate-50 px-3 py-3">Perfil</th>
                 <th className="border-b border-slate-50 px-3 py-3">Projetos (Arcos)</th>
@@ -92,17 +92,17 @@ export default function TutorialProjetosPage() {
             </thead>
             <tbody className="divide-y divide-slate-50">
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-800">Administrador</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Administrador</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, com consulta e edição.</td>
                 <td className="px-3 py-3 align-top">Acesso completo, incluindo Data Quality, Contactos externos, gestão de usuários e Configuração.</td>
               </tr>
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-800">Gestor</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Gestor</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, mesmo sem associação individual, com consulta e edição.</td>
                 <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode aceder à área Contas para eliminar contas não administrativas, mas não à Configuração administrativa.</td>
               </tr>
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-800">Colaborador</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Colaborador</th>
                 <td className="px-3 py-3 align-top">Apenas aos projetos que lhe forem atribuídos, com acesso de consulta e edição no âmbito do projeto.</td>
                 <td className="px-3 py-3 align-top">Pode consultar todos os projetos e aceder a Data Quality. Não gere usuários, atribuições ou Contactos externos.</td>
               </tr>
@@ -134,7 +134,7 @@ export default function TutorialProjetosPage() {
 
       <div className="flex flex-wrap gap-3">
         <Link href="/projetos" className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-500">Abrir lista de projetos</Link>
-        <Link href="/projetos/data-quality" className="rounded-lg border border-slate-100 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Abrir Data Quality</Link>
+        <Link href="/projetos/data-quality" className="rounded-lg border border-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">Abrir Data Quality</Link>
       </div>
     </div>
   );
