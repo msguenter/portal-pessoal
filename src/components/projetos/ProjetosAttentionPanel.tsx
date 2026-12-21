@@ -265,7 +265,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
     : 'Prazos, aprovações, decisões e comunicações que podem exigir intervenção.';
 
   return (
-    <section className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm space-y-3">
+    <section className="rounded-xl border border-slate-50 bg-white p-4 shadow-sm space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-bold text-slate-800">{title}</h3>
@@ -282,9 +282,9 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Semáforo da carteira</h4>
             <div className="flex gap-3 text-[11px] text-slate-500">
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-400" />{riskRows.filter((row) => row.level === 'critico').length} críticos</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-300" />{riskRows.filter((row) => row.level === 'atencao').length} atenção</span>
-              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />{riskRows.filter((row) => row.level === 'normal').length} normais</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-rose-200" />{riskRows.filter((row) => row.level === 'critico').length} críticos</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-100" />{riskRows.filter((row) => row.level === 'atencao').length} atenção</span>
+              <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-200" />{riskRows.filter((row) => row.level === 'normal').length} normais</span>
             </div>
           </div>
           <div className="overflow-x-auto rounded-lg border border-slate-50">
@@ -347,7 +347,7 @@ export default function ProjetosAttentionPanel({ projetos }: { projetos: any[] }
                 <p className="mt-1 text-sm font-semibold text-slate-800">{item.titulo}</p>
                 <p className="text-xs text-slate-400">{item.detalhe} · {formatDate(item.data)}</p>
               </div>
-              <Link href={`/projetos/${item.projetoId}`} className="shrink-0 rounded-lg border border-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              <Link href={`/projetos/${item.projetoId}`} className="shrink-0 rounded-lg border border-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
                 Abrir projeto
               </Link>
             </div>
