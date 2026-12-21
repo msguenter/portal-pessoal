@@ -285,7 +285,7 @@ export default function ProjetoPlaneamento({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="ml-5 md:ml-10 flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Trabalhos Envolvidos</h4>
                     {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(p.id); }}>Adicionar</button></div>}
                   </div>
@@ -303,7 +303,7 @@ export default function ProjetoPlaneamento({
                           <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
                         </div>
                         <div className="space-y-2 pt-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="ml-7 md:ml-12 flex flex-wrap items-center justify-between gap-2">
                             <h5 className="font-semibold text-sm text-slate-800">Tarefas</h5>
                             {!isCollaborator && <div className="flex min-w-0 flex-1 justify-end gap-2">
                               <input className={inputClass + ' min-w-0 max-w-xs'} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/>
