@@ -563,10 +563,10 @@ export default function ProjetosPage() {
     const entregue = Boolean(phase.data_fim);
     const label = entregue ? 'Entregue' : atrasada ? 'Atraso' : 'No prazo';
     const className = entregue
-      ? 'bg-emerald-100 text-emerald-700'
+      ? 'bg-emerald-200 text-emerald-600'
       : atrasada
-        ? 'bg-red-100 text-red-700'
-        : 'bg-yellow-100 text-yellow-800';
+        ? 'bg-red-200 text-red-600'
+        : 'bg-yellow-200 text-yellow-700';
     const dataExibida = phase.data_fim || dataPrevista;
 
     return (
@@ -601,13 +601,13 @@ export default function ProjetosPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {!isCollaborator && (
-            <Link href="/projetos/gestao" className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800">
+            <Link href="/projetos/gestao" className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-300 bg-blue-100 hover:bg-blue-200 text-blue-700">
               Gestão de Projetos
             </Link>
           )}
 
           {!isCollaborator && (
-            <Link href="/projetos/atribuicao-responsaveis" className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+            <Link href="/projetos/atribuicao-responsaveis" className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-400 bg-white hover:bg-slate-100 text-slate-700">
               Atribuir Responsáveis
             </Link>
           )}
@@ -615,11 +615,11 @@ export default function ProjetosPage() {
           <button
             type="button"
             onClick={() => setFiltersOpen((v) => !v)}
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5"
+            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-400 bg-white hover:bg-slate-100 text-slate-700 flex items-center gap-1.5"
           >
             <span>Filtros</span>
             {activeFiltersCount > 0 && (
-              <span className="px-1.5 py-0.5 text-xs rounded-full bg-blue-600 text-white">
+              <span className="px-1.5 py-0.5 text-xs rounded-full bg-blue-700 text-white">
                 {activeFiltersCount}
               </span>
             )}
@@ -629,7 +629,7 @@ export default function ProjetosPage() {
           <button
             type="button"
             onClick={() => setColumnsOpen((v) => !v)}
-            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5"
+            className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-400 bg-white hover:bg-slate-100 text-slate-700 flex items-center gap-1.5"
           >
             <span>Colunas</span>
             <span className="text-xs">{columnsOpen ? '▲' : '▼'}</span>
@@ -643,7 +643,7 @@ export default function ProjetosPage() {
                   setReportLogs([]);
                   setEquipaModalOpen(true);
                 }}
-                className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800"
+                className="px-3 py-2 text-sm font-medium rounded-lg border border-blue-300 bg-blue-100 hover:bg-blue-200 text-blue-700"
               >
                 Equipa & Emails
               </button>
@@ -651,12 +651,12 @@ export default function ProjetosPage() {
               <button
                 type="button"
                 onClick={() => setNewModalOpen(true)}
-                className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900"
+                className="px-3 py-2 text-sm font-medium rounded-lg border border-slate-400 bg-white hover:bg-slate-100 text-slate-900"
               >
                 + Novo Projeto
               </button>
 
-              <label className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+              <label className="cursor-pointer px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-950 hover:bg-slate-900 text-white transition">
                 {importing ? 'A importar...' : '+ Importar .xlsx'}
                 <input
                   type="file"
@@ -673,7 +673,7 @@ export default function ProjetosPage() {
 
       {/* Painel Recolhível: Filtros */}
       {filtersOpen && (
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm grid grid-cols-5 gap-3">
+        <div className="p-4 rounded-xl border border-slate-300 bg-white shadow-sm grid grid-cols-5 gap-3">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Pesquisar</label>
             <input
@@ -681,7 +681,7 @@ export default function ProjetosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Código, designação..."
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-400"
             />
           </div>
 
@@ -690,7 +690,7 @@ export default function ProjetosPage() {
             <select
               value={coordenadorFilter}
               onChange={(e) => setCoordenadorFilter(e.target.value)}
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
             >
               <option value="TODOS">Todos</option>
               {coordenadoresUnicos.map((c) => (
@@ -704,7 +704,7 @@ export default function ProjetosPage() {
             <select
               value={faseFilter}
               onChange={(e) => setFaseFilter(e.target.value)}
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
             >
               <option value="TODAS">Todas as fases</option>
               {FASES_PADRAO.map((f) => (
@@ -718,7 +718,7 @@ export default function ProjetosPage() {
             <select
               value={estadoFilter}
               onChange={(e) => setEstadoFilter(e.target.value)}
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
             >
               <option value="TODOS">Todos os estados</option>
               {ESTADOS_PROJETO.map((est) => (
@@ -732,7 +732,7 @@ export default function ProjetosPage() {
             <select
               value={comQuemFilter}
               onChange={(e) => setComQuemFilter(e.target.value)}
-              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+              className="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
             >
               <option value="TODOS">Qualquer entidade</option>
               {COM_QUEM_ESTA_OPCOES.map((op) => (
@@ -745,7 +745,7 @@ export default function ProjetosPage() {
 
       {/* Painel Recolhível: Seletor de Colunas */}
       {columnsOpen && (
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="p-4 rounded-xl border border-slate-300 bg-white shadow-sm">
           <div className="text-xs font-semibold text-slate-600 mb-2">Colunas visíveis na tabela:</div>
           <div className="flex flex-wrap gap-4">
             {ALL_COLUMNS.map((col) => (
@@ -754,7 +754,7 @@ export default function ProjetosPage() {
                   type="checkbox"
                   checked={!!visibleCols[col.key]}
                   onChange={() => toggleColumn(col.key)}
-                  className="rounded border-slate-300 text-slate-900"
+                  className="rounded border-slate-400 text-slate-900"
                 />
                 <span>{col.label}</span>
               </label>
@@ -783,7 +783,7 @@ export default function ProjetosPage() {
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-xl bg-blue-100/70 border border-blue-300 flex items-center justify-between gap-3">
               <div>
                 <div className="font-semibold text-sm text-slate-900">Disparo Manual Imediato</div>
                 <div className="text-xs text-slate-600">
@@ -794,14 +794,14 @@ export default function ProjetosPage() {
                 type="button"
                 disabled={sendingReport}
                 onClick={() => handleDispararEmails()}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white whitespace-nowrap disabled:opacity-50"
               >
                 {sendingReport ? 'A enviar...' : 'Disparar Emails Agora'}
               </button>
             </div>
 
             {reportLogs.length > 0 && (
-              <div className="p-3 rounded-lg bg-slate-900 text-slate-100 text-xs space-y-1 font-mono">
+              <div className="p-3 rounded-lg bg-slate-950 text-slate-100 text-xs space-y-1 font-mono">
                 {reportLogs.map((l, idx) => (
                   <div key={idx}>• {l}</div>
                 ))}
@@ -811,8 +811,8 @@ export default function ProjetosPage() {
 
 
             <div className="border rounded-xl overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="bg-slate-50 text-slate-600 font-semibold">
+              <table className="min-w-full divide-y divide-slate-300 text-sm">
+                <thead className="bg-slate-100 text-slate-600 font-semibold">
                   <tr>
                     <th className="px-3 py-2 text-left">Nome</th>
                     <th className="px-3 py-2 text-left">Email</th>
@@ -822,7 +822,7 @@ export default function ProjetosPage() {
                     <th className="px-3 py-2 text-right">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {envolvidosInternos.map((m) => (
                     <tr key={m.id} className={m.ativo ? '' : 'opacity-50'}>
                       <td className="px-3 py-2 font-medium text-slate-900">{m.nome}</td>
@@ -831,8 +831,8 @@ export default function ProjetosPage() {
                         <span
                           className={`px-2 py-0.5 text-xs rounded-full font-medium ${
                             m.papel === 'coordenador'
-                              ? 'bg-purple-100 text-purple-800'
-                              : 'bg-slate-100 text-slate-700'
+                              ? 'bg-purple-200 text-purple-700'
+                              : 'bg-slate-200 text-slate-700'
                           }`}
                         >
                           {m.papel === 'coordenador' ? 'Coordenador' : 'Técnico'}
@@ -855,9 +855,9 @@ export default function ProjetosPage() {
             <div className="space-y-2">
               <h3 className="font-semibold text-sm text-slate-900">Contactos externos envolvidos em projetos</h3>
               <div className="border rounded-xl overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50 text-slate-600 font-semibold"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Email / Empresa</th><th className="px-3 py-2 text-center">Enviar mail diário</th><th className="px-3 py-2 text-center">Enviar mail avulso</th><th className="px-3 py-2 text-right">Estado</th></tr></thead>
-                  <tbody className="divide-y divide-slate-100">
+                <table className="min-w-full divide-y divide-slate-300 text-sm">
+                  <thead className="bg-slate-100 text-slate-600 font-semibold"><tr><th className="px-3 py-2 text-left">Nome</th><th className="px-3 py-2 text-left">Email / Empresa</th><th className="px-3 py-2 text-center">Enviar mail diário</th><th className="px-3 py-2 text-center">Enviar mail avulso</th><th className="px-3 py-2 text-right">Estado</th></tr></thead>
+                  <tbody className="divide-y divide-slate-200">
                     {envolvidosExternos.map((c) => <tr key={c.id} className={c.ativo ? '' : 'opacity-50'}><td className="px-3 py-2 font-medium">{c.nome}</td><td className="px-3 py-2 text-slate-600">{c.email}{c.empresa ? ' · ' + c.empresa : ''}</td><td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail diário" checked={!!c.enviar_mail_diario} disabled={!c.ativo} onChange={() => togglePreferenciaExterna(c, 'enviar_mail_diario')} /></td><td className="px-3 py-2 text-center"><input type="checkbox" aria-label="Enviar mail avulso" checked={!!c.enviar_mail_avulso} disabled={!c.ativo} onChange={() => togglePreferenciaExterna(c, 'enviar_mail_avulso')} /></td><td className="px-3 py-2 text-right text-xs">{c.ativo ? 'Ativo' : 'Inativo'}</td></tr>)}
                     {envolvidosExternos.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-400">Nenhum contacto externo envolvido em projetos.</td></tr>}
                   </tbody>
@@ -890,7 +890,7 @@ export default function ProjetosPage() {
                   placeholder="ex: P391"
                   value={novoProj.codigo}
                   onChange={(e) => setNovoProj({ ...novoProj, codigo: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400"
                 />
               </div>
               <div>
@@ -898,7 +898,7 @@ export default function ProjetosPage() {
                 <select
                   value={novoProj.coordenador}
                   onChange={(e) => setNovoProj({ ...novoProj, coordenador: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400 bg-white"
                 >
                   <option value="">Selecionar...</option>
                   {equipa.filter((m) => m.ativo).map((m) => (
@@ -912,7 +912,7 @@ export default function ProjetosPage() {
                   type="date"
                   value={novoProj.data_inicio}
                   onChange={(e) => setNovoProj({ ...novoProj, data_inicio: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400"
                 />
               </div>
             </div>
@@ -924,7 +924,7 @@ export default function ProjetosPage() {
                 placeholder="ex: Remodelação e Ampliação da EB/JI Prime"
                 value={novoProj.designacao}
                 onChange={(e) => setNovoProj({ ...novoProj, designacao: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400"
               />
             </div>
 
@@ -934,16 +934,16 @@ export default function ProjetosPage() {
                 placeholder="Morada da obra / intervenção"
                 value={novoProj.morada}
                 onChange={(e) => setNovoProj({ ...novoProj, morada: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400"
               />
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-3">
               <div className="text-xs font-bold text-slate-700 uppercase">Base 02 • Requerente / Dono de Obra</div>
               <select
                 value={novoProj.requerente_id}
                 onChange={(e) => setNovoProj({ ...novoProj, requerente_id: e.target.value })}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-400 bg-white"
               >
                 <option value="NOVO">+ Registar novo Requerente / Dono de Obra</option>
                 {requerentes.map((r) => (
@@ -959,37 +959,37 @@ export default function ProjetosPage() {
                     placeholder="Nome do Dono de Obra"
                     value={novoProj.req_nome}
                     onChange={(e) => setNovoProj({ ...novoProj, req_nome: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                   <input
                     placeholder="NIF"
                     value={novoProj.req_nif}
                     onChange={(e) => setNovoProj({ ...novoProj, req_nif: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                   <input
                     placeholder="Pessoa Responsável"
                     value={novoProj.req_responsavel}
                     onChange={(e) => setNovoProj({ ...novoProj, req_responsavel: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                   <input
                     placeholder="Telefone"
                     value={novoProj.req_telemovel}
                     onChange={(e) => setNovoProj({ ...novoProj, req_telemovel: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                   <input
                     placeholder="Email"
                     value={novoProj.req_email}
                     onChange={(e) => setNovoProj({ ...novoProj, req_email: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                   <input
                     placeholder="Morada / Sede do Requerente"
                     value={novoProj.req_sede}
                     onChange={(e) => setNovoProj({ ...novoProj, req_sede: e.target.value })}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white"
+                    className="px-3 py-1.5 text-sm rounded-lg border border-slate-400 bg-white"
                   />
                 </div>
               )}
@@ -999,11 +999,11 @@ export default function ProjetosPage() {
               <button
                 type="button"
                 onClick={() => setNewModalOpen(false)}
-                className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700"
+                className="px-4 py-2 text-sm rounded-lg border border-slate-400 text-slate-700"
               >
                 Cancelar
               </button>
-              <button type="submit" className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-900 text-white">
+              <button type="submit" className="px-4 py-2 text-sm font-medium rounded-lg bg-slate-950 text-white">
                 Criar Projeto
               </button>
             </div>
@@ -1012,9 +1012,9 @@ export default function ProjetosPage() {
       )}
 
       {/* Tabela Principal */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50 text-slate-600 font-semibold">
+      <div className="bg-white rounded-xl border border-slate-300 overflow-x-auto shadow-sm">
+        <table className="min-w-full divide-y divide-slate-300 text-sm">
+          <thead className="bg-slate-100 text-slate-600 font-semibold">
             <tr>
               {ALL_COLUMNS.filter((c) => visibleCols[c.key]).map((col) => (
                 <th key={col.key} className="px-3.5 py-3 text-left whitespace-nowrap">
@@ -1023,7 +1023,7 @@ export default function ProjetosPage() {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-200">
             {loading ? (
               <tr>
                 <td colSpan={10} className="px-4 py-8 text-center text-slate-400">
@@ -1038,17 +1038,17 @@ export default function ProjetosPage() {
               </tr>
             ) : (
               filteredProjetos.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50/80 transition">
+                <tr key={p.id} className="hover:bg-slate-100/80 transition">
                   {visibleCols.codigo && (
                     <td className="px-3.5 py-3 font-bold whitespace-nowrap">
-                      <Link href={`/projetos/${p.id}`} className="text-blue-600 hover:underline">
+                      <Link href={`/projetos/${p.id}`} className="text-blue-500 hover:underline">
                         {p.codigo}
                       </Link>
                     </td>
                   )}
                   {visibleCols.designacao && (
                     <td className="px-3.5 py-3 font-medium text-slate-900 min-w-[200px]">
-                      <Link href={`/projetos/${p.id}`} className="hover:text-blue-600">
+                      <Link href={`/projetos/${p.id}`} className="hover:text-blue-500">
                         {p.designacao}
                       </Link>
                     </td>
@@ -1059,7 +1059,7 @@ export default function ProjetosPage() {
                         value={p.coordenador || ''}
                         onChange={(e) => updateProjetoInline(p.id, { coordenador: e.target.value })}
                         disabled={isCollaborator}
-                        className="px-2 py-1 text-xs rounded-md border border-slate-200 bg-white text-slate-700"
+                        className="px-2 py-1 text-xs rounded-md border border-slate-300 bg-white text-slate-700"
                       >
                         <option value="">Definir...</option>
                         {coordenadoresUnicos.map((c) => (
@@ -1073,7 +1073,7 @@ export default function ProjetosPage() {
                       <select
                         value={p.fase_atual || 'Levantamento'}
                         onChange={(e) => updateProjetoInline(p.id, { fase_atual: e.target.value })}
-                        className="px-2 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-800"
+                        className="px-2 py-1 text-xs font-medium rounded-md border border-slate-300 bg-slate-100 text-slate-800"
                       >
                         {FASES_PADRAO.map((f) => (
                           <option key={f.nome} value={f.nome}>{f.nome}</option>
@@ -1088,12 +1088,12 @@ export default function ProjetosPage() {
                         onChange={(e) => updateProjetoInline(p.id, { estado: e.target.value })}
                         className={`px-2 py-1 text-xs font-semibold rounded-full border ${
                           p.estado === 'Concluído'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            ? 'bg-emerald-100 text-emerald-600 border-emerald-300'
                             : p.estado === 'Aguarda resposta DO'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-amber-100 text-amber-700 border-amber-300'
                             : p.estado === 'Em andamento'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                            ? 'bg-blue-100 text-blue-600 border-blue-300'
+                            : 'bg-slate-200 text-slate-600 border-slate-300'
                         }`}
                       >
                         {ESTADOS_PROJETO.map((est) => (
@@ -1115,8 +1115,8 @@ export default function ProjetosPage() {
                               disabled={isCollaborator}
                               className={`px-2 py-0.5 text-[11px] font-medium rounded-md border transition ${
                                 ativo
-                                  ? 'bg-slate-900 text-white border-slate-900'
-                                  : 'bg-white text-slate-400 border-slate-200 hover:text-slate-700'
+                                  ? 'bg-slate-950 text-white border-slate-950'
+                                  : 'bg-white text-slate-400 border-slate-300 hover:text-slate-700'
                               }`}
                             >
                               {op}
@@ -1141,7 +1141,7 @@ export default function ProjetosPage() {
                     <td className="px-3.5 py-3 whitespace-nowrap text-slate-700">
                       {p.registos_count}
                       {p.pendentes_count ? (
-                        <span className="ml-1 px-1.5 py-0.5 text-xs rounded bg-amber-100 text-amber-800">
+                        <span className="ml-1 px-1.5 py-0.5 text-xs rounded bg-amber-200 text-amber-700">
                           {p.pendentes_count}
                         </span>
                       ) : null}
