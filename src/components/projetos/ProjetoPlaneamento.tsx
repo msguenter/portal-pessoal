@@ -302,28 +302,39 @@ export default function ProjetoPlaneamento({
                           <label className="text-xs">Data início<input className={inputClass} type="date" value={item.data_inicio || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_inicio: e.target.value || null })}/></label>
                           <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
                         </div>
-                        <div className="ml-4 md:ml-8 border-l-[3px] pl-4 md:pl-6 py-1 space-y-3" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 62%, white)` }}>
-                          <div className="flex items-center gap-2"><span className="rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-800" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 28%, white)` }}>Tarefas</span><span className="text-[11px] text-slate-600">Nível 3</span></div>
-                          {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
-                            <div key={t.id} className="ml-2 md:ml-4 rounded-lg border border-l-4 bg-white/90 p-3 shadow-sm space-y-2" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)`, borderLeftColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 72%, white)` }}>
-                              <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-                                <label className="text-xs md:col-span-5">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
-                                <label className="text-xs md:col-span-2">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
-                                <label className="text-xs md:col-span-2">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
-                                <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
-                                {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
+                        <details open className="group ml-4 md:ml-8 border-l-[3px] pl-4 md:pl-6 py-1 space-y-3" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 62%, white)` }}>
+                          <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 28%, white)` }}>
+                            <span className="flex items-center gap-2">
+                              <span className="inline-block transition-transform group-open:rotate-90">▸</span>
+                              <span className="rounded-md px-1 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-800">Tarefas</span>
+                              <span className="text-[11px] text-slate-600">Nível 3</span>
+                            </span>
+                            {!isCollaborator && <div className="flex min-w-0 flex-1 justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                              <input className={inputClass + ' min-w-0 max-w-xs'} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/>
+                              <button type="button" className={buttonClass + ' shrink-0 text-slate-900'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); void adicionarTarefa('trabalho', item.id, p.id); }}>Adicionar tarefa</button>
+                            </div>}
+                          </summary>
+                          <div className="space-y-3 pt-1">
+                            {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
+                              <div key={t.id} className="ml-2 md:ml-4 rounded-lg border border-l-4 bg-white/90 p-3 shadow-sm space-y-2" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)`, borderLeftColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 72%, white)` }}>
+                                <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+                                  <label className="text-xs md:col-span-5">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
+                                  <label className="text-xs md:col-span-2">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
+                                  <label className="text-xs md:col-span-2">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
+                                  <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
+                                  {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                  <label className="text-xs">Responsável
+                                    <select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, "responsavel_equipa") as Partial<Task>)}>
+                                      <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
+                                    </select>
+                                  </label>
+                                </div>
                               </div>
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                <label className="text-xs">Responsável
-                                  <select className={inputClass} value={responsavelValue(t.responsavel_equipa, t.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, responsavelPatch(e.target.value, "responsavel_equipa") as Partial<Task>)}>
-                                    <option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
-                                  </select>
-                                </label>
-                              </div>
-                            </div>
-                          ))}
-                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' text-slate-900'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }} onClick={() => adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button></div>}
-                        </div>
+                            ))}
+                          </div>
+                        </details>
                       </div>
                     </details>
                   ))}
