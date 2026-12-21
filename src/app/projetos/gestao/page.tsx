@@ -57,21 +57,21 @@ export default function GestaoProjetosPage() {
     return () => { active = false; };
   }, [router]);
 
-  if (!authorized) return <div className="p-8 text-sm text-slate-200">A validar acesso...</div>;
+  if (!authorized) return <div className="p-8 text-sm text-slate-500">A validar acesso...</div>;
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-600">Gestão de Projetos</h1>
-          <p className="text-sm text-slate-200">Visão global da carteira, riscos, prazos e prioridades ARCOS.</p>
+          <h1 className="text-2xl font-bold text-slate-900">Gestão de Projetos</h1>
+          <p className="text-sm text-slate-500">Visão global da carteira, riscos, prazos e prioridades ARCOS.</p>
         </div>
-        <Link href="/projetos" className="rounded-lg border border-slate-100 bg-white px-3 py-2 text-sm font-medium text-slate-400 hover:bg-slate-50">
+        <Link href="/projetos" className="rounded-lg border border-slate-100 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           ← Lista de Projetos
         </Link>
       </div>
       {loading ? (
-        <div className="rounded-xl border border-slate-50 bg-white p-8 text-center text-sm text-slate-200">A carregar indicadores...</div>
+        <div className="rounded-xl border border-slate-50 bg-white p-8 text-center text-sm text-slate-500">A carregar indicadores...</div>
       ) : (
         <div className="space-y-5">
           <ProjetosCharts projetos={projetos} equipa={equipa} />
