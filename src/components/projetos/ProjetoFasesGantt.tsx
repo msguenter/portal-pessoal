@@ -79,11 +79,11 @@ export default function ProjetoFasesGantt({ prazos }: ProjetoFasesGanttProps) {
   return (
     <div className="p-4 rounded-xl border border-slate-50 bg-white shadow-sm">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-slate-800">
+        <h3 className="text-sm font-bold text-slate-950">
           Cronograma das Fases
         </h3>
-        <span className="text-xs text-slate-400">
-          Contrato vs. Prorrogação • Hoje: <strong className="text-rose-500">{hojeLabel}</strong>
+        <span className="text-xs text-slate-700">
+          Contrato vs. Prorrogação • Hoje: <strong className="text-rose-800">{hojeLabel}</strong>
         </span>
       </div>
 
