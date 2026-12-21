@@ -285,7 +285,7 @@ export default function ProjetoPlaneamento({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="ml-5 md:ml-10 flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Trabalhos Envolvidos</h4>
                     {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(p.id); }}>Adicionar</button></div>}
                   </div>
@@ -302,19 +302,15 @@ export default function ProjetoPlaneamento({
                           <label className="text-xs">Data início<input className={inputClass} type="date" value={item.data_inicio || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_inicio: e.target.value || null })}/></label>
                           <label className="text-xs">Data fim<input className={inputClass} type="date" value={item.data_fim || ''} onChange={(e) => atualizarLinha('trabalho', item.id, { data_fim: e.target.value || null })}/></label>
                         </div>
-                        <details open className="group ml-4 md:ml-8 border-l-[3px] pl-4 md:pl-6 py-1 space-y-3" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 62%, white)` }}>
-                          <summary className="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 28%, white)` }}>
-                            <span className="flex items-center gap-2">
-                              <span className="inline-block transition-transform group-open:rotate-90">▸</span>
-                              <span className="rounded-md px-1 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-800">Tarefas</span>
-                              <span className="text-[11px] text-slate-600">Nível 3</span>
-                            </span>
-                            {!isCollaborator && <div className="flex min-w-0 flex-1 justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                        <div className="space-y-2 pt-1">
+                          <div className="ml-7 md:ml-12 flex flex-wrap items-center justify-between gap-2">
+                            <h5 className="font-semibold text-sm text-slate-800">Tarefas</h5>
+                            {!isCollaborator && <div className="flex min-w-0 flex-1 justify-end gap-2">
                               <input className={inputClass + ' min-w-0 max-w-xs'} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/>
-                              <button type="button" className={buttonClass + ' shrink-0 text-slate-900'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); void adicionarTarefa('trabalho', item.id, p.id); }}>Adicionar tarefa</button>
+                              <button type="button" className={buttonClass + ' shrink-0 text-slate-900'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }} onClick={() => void adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button>
                             </div>}
-                          </summary>
-                          <div className="space-y-3 pt-1">
+                          </div>
+                          <div className="space-y-3 pl-5 md:pl-8">
                             {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
                               <div key={t.id} className="ml-2 md:ml-4 rounded-lg border border-l-4 bg-white/90 p-3 shadow-sm space-y-2" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)`, borderLeftColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 72%, white)` }}>
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
@@ -334,7 +330,7 @@ export default function ProjetoPlaneamento({
                               </div>
                             ))}
                           </div>
-                        </details>
+                        </div>
                       </div>
                     </details>
                   ))}
