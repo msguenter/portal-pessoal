@@ -148,55 +148,55 @@ export default function AtribuicaoResponsaveisPage() {
   }
 
   const selectedCount = Object.values(checked).filter(Boolean).length;
-  if (loading && authorized === null) return <div className="p-6 text-sm text-slate-500">A carregar...</div>;
-  if (authorized === false) return <div className="p-6 space-y-3"><p className="text-sm text-red-600">Não tens permissões para gerir as atribuições de responsáveis.</p><Link href="/projetos" className="text-sm text-blue-600 hover:underline">Voltar aos Projetos</Link></div>;
+  if (loading && authorized === null) return <div className="p-6 text-sm text-slate-400">A carregar...</div>;
+  if (authorized === false) return <div className="p-6 space-y-3"><p className="text-sm text-red-500">Não tens permissões para gerir as atribuições de responsáveis.</p><Link href="/projetos" className="text-sm text-blue-500 hover:underline">Voltar aos Projetos</Link></div>;
 
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/projetos" className="text-sm text-blue-600 hover:underline">← Voltar aos Projetos</Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Atribuição de Responsáveis</h1>
-        <p className="mt-1 text-sm text-slate-500">Escolhe um projeto e um responsável — interno da Equipa ARCOS ou contacto externo — para gerir todas as suas responsabilidades num único local.</p>
+        <Link href="/projetos" className="text-sm text-blue-500 hover:underline">← Voltar aos Projetos</Link>
+        <h1 className="mt-2 text-2xl font-bold text-slate-800">Atribuição de Responsáveis</h1>
+        <p className="mt-1 text-sm text-slate-400">Escolhe um projeto e um responsável — interno da Equipa ARCOS ou contacto externo — para gerir todas as suas responsabilidades num único local.</p>
       </div>
-      <section className="grid gap-3 rounded-xl border border-slate-300 bg-white p-4 md:grid-cols-2">
-        <label className="text-sm font-medium text-slate-700">Projeto
-          <select className="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm" value={projectId} onChange={(event) => void loadProject(event.target.value)}>
+      <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2">
+        <label className="text-sm font-medium text-slate-600">Projeto
+          <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={projectId} onChange={(event) => void loadProject(event.target.value)}>
             <option value="">Selecionar projeto...</option>
             {projects.map((project) => <option key={project.id} value={project.id}>{project.codigo} · {project.designacao}</option>)}
           </select>
         </label>
-        <label className="text-sm font-medium text-slate-700">Responsável
-          <select className="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm" value={memberId} onChange={(event) => setMemberId(event.target.value)}>
+        <label className="text-sm font-medium text-slate-600">Responsável
+          <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={memberId} onChange={(event) => setMemberId(event.target.value)}>
             <option value="">Selecionar responsável...</option>
             <optgroup label="Equipa ARCOS">{members.map((member) => <option key={`int:${member.id}`} value={`int:${member.id}`}>{member.nome} · Arcos</option>)}</optgroup>
             <optgroup label="Contactos externos">{contacts.map((contact) => <option key={`ext:${contact.id}`} value={`ext:${contact.id}`} disabled={!contact.ativo}>{contact.nome} · {contact.empresa || contact.email}{contact.ativo ? ' · Externo' : ' · Inativo'}</option>)}</optgroup>
           </select>
         </label>
       </section>
-      {error && <div className="whitespace-pre-line rounded-lg border border-red-300 bg-red-100 px-3 py-2 text-sm text-red-600">{error}</div>}
-      {notice && <div className="rounded-lg border border-emerald-300 bg-emerald-100 px-3 py-2 text-sm text-emerald-600">{notice}</div>}
+      {error && <div className="whitespace-pre-line rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-500">{error}</div>}
+      {notice && <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-500">{notice}</div>}
       {projectId && memberId && (
-        <section className="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 className="font-semibold text-slate-900">{selectedMember?.nome}{selectedMember?.type === 'external' ? ' · Contacto externo' : ' · Arcos'}</h2><p className="text-xs text-slate-500">{selectedCount} itens selecionados · {items.length} itens disponíveis</p></div>
-            <button type="button" disabled={saving || loading} onClick={() => void saveAssignments()} className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50">{saving ? 'A guardar...' : 'Guardar atribuições'}</button>
+            <div><h2 className="font-semibold text-slate-800">{selectedMember?.nome}{selectedMember?.type === 'external' ? ' · Contacto externo' : ' · Arcos'}</h2><p className="text-xs text-slate-400">{selectedCount} itens selecionados · {items.length} itens disponíveis</p></div>
+            <button type="button" disabled={saving || loading} onClick={() => void saveAssignments()} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50">{saving ? 'A guardar...' : 'Guardar atribuições'}</button>
           </div>
-          {loading ? <p className="text-sm text-slate-500">A carregar fases e tarefas...</p> : items.length === 0 ? <p className="text-sm text-slate-500">Este projeto ainda não tem fases, trabalhos, aprovações ou tarefas.</p> : (
+          {loading ? <p className="text-sm text-slate-400">A carregar fases e tarefas...</p> : items.length === 0 ? <p className="text-sm text-slate-400">Este projeto ainda não tem fases, trabalhos, aprovações ou tarefas.</p> : (
             <>
-              <div className="rounded-lg border border-blue-200 bg-blue-100/60 p-3 text-xs text-blue-800">Marca os itens que ficam atribuídos a este membro. Ao desmarcar um item que já lhe pertence, a atribuição é removida. Se um item estiver atribuído a outra pessoa e o marcares, a responsabilidade passa para o membro selecionado.</div>
+              <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-700">Marca os itens que ficam atribuídos a este membro. Ao desmarcar um item que já lhe pertence, a atribuição é removida. Se um item estiver atribuído a outra pessoa e o marcares, a responsabilidade passa para o membro selecionado.</div>
               {groupedItems.map((group) => group.rows.length > 0 && (
                 <div key={group.type} className="space-y-2">
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-                    <h3 className="text-sm font-semibold text-slate-800">{group.title} <span className="font-normal text-slate-400">({group.rows.length})</span></h3>
-                    <div className="flex gap-3 text-xs"><button type="button" className="text-blue-600 hover:underline" onClick={() => toggleGroup(group.type, true)}>Selecionar todos</button><button type="button" className="text-slate-500 hover:underline" onClick={() => toggleGroup(group.type, false)}>Limpar seleção</button></div>
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-1">
+                    <h3 className="text-sm font-semibold text-slate-700">{group.title} <span className="font-normal text-slate-300">({group.rows.length})</span></h3>
+                    <div className="flex gap-3 text-xs"><button type="button" className="text-blue-500 hover:underline" onClick={() => toggleGroup(group.type, true)}>Selecionar todos</button><button type="button" className="text-slate-400 hover:underline" onClick={() => toggleGroup(group.type, false)}>Limpar seleção</button></div>
                   </div>
                   <div className="grid gap-2 md:grid-cols-2">
                     {group.rows.map((item) => (
-                      <label key={item.id} className="flex items-start gap-2 rounded-lg border border-slate-300 p-3 text-sm hover:bg-slate-100">
-                        <input type="checkbox" className="mt-0.5 rounded border-slate-400" checked={Boolean(checked[item.id])} onChange={(event) => toggleItem(item.id, event.target.checked)} />
-                        <span className="min-w-0 flex-1"><span className="block font-medium text-slate-800">{item.label}</span><span className="block text-xs text-slate-500">{item.context}</span>
-                          {item.responsible && <span className="mt-1 block text-xs text-slate-500">Responsável atual: {item.responsible}</span>}
-                          {item.externalId && <span className="mt-1 block text-xs text-amber-600">Tem contacto externo associado; será removido ao atribuir a um membro interno.</span>}
+                      <label key={item.id} className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
+                        <input type="checkbox" className="mt-0.5 rounded border-slate-300" checked={Boolean(checked[item.id])} onChange={(event) => toggleItem(item.id, event.target.checked)} />
+                        <span className="min-w-0 flex-1"><span className="block font-medium text-slate-700">{item.label}</span><span className="block text-xs text-slate-400">{item.context}</span>
+                          {item.responsible && <span className="mt-1 block text-xs text-slate-400">Responsável atual: {item.responsible}</span>}
+                          {item.externalId && <span className="mt-1 block text-xs text-amber-500">Tem contacto externo associado; será removido ao atribuir a um membro interno.</span>}
                         </span>
                       </label>
                     ))}
