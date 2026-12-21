@@ -10,7 +10,7 @@ type Task = {
   data_inicio: string | null; data_fim: string | null; ordem: number;
 };
 
-const inputClass = 'w-full min-w-0 px-2 py-1.5 text-xs rounded border border-slate-300 bg-white';
+const inputClass = 'w-full min-w-0 px-2 py-1.5 text-xs rounded border border-slate-200 bg-white';
 const buttonClass = 'px-3 py-1.5 text-xs rounded-lg font-medium';
 const taskStates = ['Pendente', 'Em curso', 'Concluída', 'Bloqueada'];
 
@@ -51,16 +51,16 @@ export default function ProjetoPlaneamento({
 
   const fase = prazos.find((p) => p.id === faseAtiva) ?? prazos[0];
   const phaseLabelColors: Record<string, string> = {
-    levantamento: '#86E3CE',
-    'estudo prévio': '#D0E6A5',
-    anteprojeto: '#FFDD94',
-    'projeto de execução': '#FA897B',
-    'assistência técnica': '#CCABD8',
+    levantamento: '#8de5d1',
+    'estudo prévio': '#d3e8aa',
+    anteprojeto: '#ffdf9a',
+    'projeto de execução': '#fa9083',
+    'assistência técnica': '#cfb0da',
   };
   const phaseLabelStyle = (name: string) => {
     const normalized = name.trim().toLocaleLowerCase('pt-PT');
     const color = phaseLabelColors[normalized];
-    return color ? { backgroundColor: color, color: '#24312E' } : undefined;
+    return color ? { backgroundColor: color, color: '#313d3b' } : undefined;
   };
   const trabalhosFase = trabalhos.filter((item) => item.fase_id === fase?.id);
 
@@ -206,13 +206,13 @@ export default function ProjetoPlaneamento({
     return dias > 0 ? String(dias) : '';
   };
   const deadlineMeta = (date: string | null | undefined, progress: number) => {
-    if (progress >= 100) return { label: 'Concluído', className: 'text-emerald-700 bg-emerald-50' };
-    if (!date) return { label: 'Sem data fim', className: 'text-slate-500 bg-slate-100' };
+    if (progress >= 100) return { label: 'Concluído', className: 'text-emerald-600 bg-emerald-50' };
+    if (!date) return { label: 'Sem data fim', className: 'text-slate-400 bg-slate-50' };
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const due = new Date(`${date}T00:00:00`);
     return due < today
-      ? { label: 'Atrasado', className: 'text-red-700 bg-red-50' }
-      : { label: 'No prazo', className: 'text-emerald-700 bg-emerald-50' };
+      ? { label: 'Atrasado', className: 'text-red-600 bg-red-50' }
+      : { label: 'No prazo', className: 'text-emerald-600 bg-emerald-50' };
   };
   const deadlineMetaFase = (phase: any) => {
     let dataPrevista: string | null = null;
@@ -225,20 +225,20 @@ export default function ProjetoPlaneamento({
     const comparar = (phase.data_fim || new Date().toISOString().slice(0, 10));
     const atrasada = dataPrevista ? comparar > dataPrevista : false;
     if (phase.data_fim) {
-      return { label: 'Entregue', className: 'text-emerald-800 bg-emerald-100' };
+      return { label: 'Entregue', className: 'text-emerald-700 bg-emerald-50' };
     }
     return atrasada
-      ? { label: 'Atraso', className: 'text-red-800 bg-red-100' }
-      : { label: 'No prazo', className: 'text-yellow-800 bg-yellow-100' };
+      ? { label: 'Atraso', className: 'text-red-700 bg-red-50' }
+      : { label: 'No prazo', className: 'text-yellow-700 bg-yellow-50' };
   };
   const renderPhaseSummaryMeta = (phase: any, progress: number) => {
     const meta = deadlineMetaFase(phase);
     return (
       <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
-        <span className="text-slate-500">Fim: {formatDate(phase.data_fim)}</span>
+        <span className="text-slate-400">Fim: {formatDate(phase.data_fim)}</span>
         <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
-        <span className="font-semibold tabular-nums text-slate-700">{progress}%</span>
-        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-blue-600" style={{ width: `${progress}%` }} /></span>
+        <span className="font-semibold tabular-nums text-slate-600">{progress}%</span>
+        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-blue-500" style={{ width: `${progress}%` }} /></span>
       </span>
     );
   };
@@ -246,30 +246,30 @@ export default function ProjetoPlaneamento({
     const meta = deadlineMeta(date, progress);
     return (
       <span className="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
-        <span className="text-slate-500">Fim: {formatDate(date)}</span>
+        <span className="text-slate-400">Fim: {formatDate(date)}</span>
         <span className={`rounded-full px-2 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
-        <span className="font-semibold tabular-nums text-slate-700">{progress}%</span>
-        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><span className="block h-full rounded-full bg-blue-600" style={{ width: `${progress}%` }} /></span>
+        <span className="font-semibold tabular-nums text-slate-600">{progress}%</span>
+        <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-blue-500" style={{ width: `${progress}%` }} /></span>
       </span>
     );
   };
 
   return (
     <div className="space-y-5">
-      {erro && <div className="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm">{erro}</div>}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      {erro && <div className="rounded-lg bg-red-50 text-red-600 px-3 py-2 text-sm">{erro}</div>}
+      <section className="rounded-xl border border-slate-100 bg-white p-4 space-y-3">
         <h3 className="font-bold text-sm">Fases</h3>
         {prazos.map((p) => {
           const phaseWorks = trabalhos.filter((x) => x.fase_id === p.id);
           const phaseTaskCount = tarefas.filter((t) => t.fase_id === p.id).length;
           const phaseProgress = progressForPhase(p.id);
           return (
-            <details key={p.id} className="rounded-lg border border-slate-200 overflow-hidden" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#FFFFFF' }} onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
-              <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap items-center justify-between gap-2" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ?? '#F8FAFC', color: '#24312E' }}>
-                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-600">▸</span><span className="px-1 py-0.5">{p.fase}</span>{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-700 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-600 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
-                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
+            <details key={p.id} className="rounded-lg border border-slate-100 overflow-hidden" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#ffffff' }} onToggle={(e) => { if (e.currentTarget.open) setFaseAtiva(p.id); }}>
+              <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap items-center justify-between gap-2" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ?? '#f8fafc', color: '#313d3b' }}>
+                <span className="flex items-center gap-2 font-semibold text-sm"><span className="text-slate-500">▸</span><span className="px-1 py-0.5">{p.fase}</span>{!isCollaborator && <><button type="button" className="text-xs font-medium text-blue-600 hover:underline" title="Editar fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeFase(p.id, p.fase); }}>Editar</button><button type="button" className="text-xs font-medium text-red-500 hover:underline" title="Remover fase" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerFase(p.id, p.fase); }}>Remover</button></>}</span>
+                <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-400">{phaseWorks.length} trabalhos · {phaseTaskCount} tarefas</span>{renderPhaseSummaryMeta(p, phaseProgress)}</span>
               </summary>
-              <div className="p-3 md:p-4 space-y-3 border-t border-slate-200" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#FFFFFF' }}>
+              <div className="p-3 md:p-4 space-y-3 border-t border-slate-100" style={{ backgroundColor: phaseLabelStyle(p.fase)?.backgroundColor ? `color-mix(in srgb, ${phaseLabelStyle(p.fase)!.backgroundColor} 18%, white)` : '#ffffff' }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 rounded-lg bg-slate-50 p-3">
                   <label className="text-xs">Responsável
                     <select className={inputClass} value={responsavelValue(p.tecnico_responsavel, p.contacto_externo_id)} disabled={isCollaborator}
@@ -281,21 +281,21 @@ export default function ProjetoPlaneamento({
                   <label className="text-xs">Prorrogação (dias)<input className={inputClass} type="number" disabled={isCollaborator} value={p.prorrogacao_dias ?? 0} onChange={(e) => atualizarFase(p.id, { prorrogacao_dias: Number(e.target.value) || 0 })}/></label>
                   <label className="text-xs">Data de início<input className={inputClass} type="date" value={p.data_inicio || ''} onChange={(e) => atualizarFase(p.id, { data_inicio: e.target.value || null })}/></label>
                   <label className="text-xs">Data de fim / entrega<input className={inputClass} type="date" value={p.data_fim || ''} onChange={(e) => atualizarFase(p.id, { data_fim: e.target.value || null })}/></label>
-                  <label className="text-xs">Prazo Decorrido (dias)<input className={inputClass + ' bg-slate-100 text-slate-600 cursor-not-allowed'} type="text" value={prazoDecorrido(p.data_inicio, p.data_fim)} readOnly aria-readonly="true" tabIndex={-1}/></label>
+                  <label className="text-xs">Prazo Decorrido (dias)<input className={inputClass + ' bg-slate-50 text-slate-500 cursor-not-allowed'} type="text" value={prazoDecorrido(p.data_inicio, p.data_fim)} readOnly aria-readonly="true" tabIndex={-1}/></label>
                 </div>
 
                 <div className="space-y-2">
                   <div className="ml-5 md:ml-10 flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Trabalhos Envolvidos</h4>
-                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(p.id); }}>Adicionar</button></div>}
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Novo trabalho / especialidade" value={faseAtiva === p.id ? novoTrabalho : ''} onFocus={() => setFaseAtiva(p.id)} onChange={(e) => setNovoTrabalho(e.target.value)}/><button className={buttonClass + ' bg-slate-800 text-white'} onClick={() => { setFaseAtiva(p.id); void adicionarTrabalho(p.id); }}>Adicionar</button></div>}
                   </div>
                   {phaseWorks.map((item) => (
-                    <details key={item.id} className="ml-5 md:ml-10 overflow-hidden rounded-xl border border-l-[6px] shadow-sm" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 48%, white)`, borderLeftColor: phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8', backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 10%, white)` }}>
-                      <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap justify-between gap-2 border-b" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 24%, white)`, borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }}>
-                        <span className="flex items-center gap-2 text-sm font-bold text-slate-900"><span style={{ color: phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#64748B' }}>▸</span>{item.especialidade}{!isCollaborator && <><button type="button" className="text-xs text-blue-700 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('trabalho', item.id, item.especialidade); }}>Editar</button><button type="button" className="text-xs text-red-600 hover:underline" title="Remover trabalho" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerLinha('trabalho', item.id); }}>Remover</button></>}</span>
-                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_fim, progressForItem(item.id, 'especialidade_id', item.estado))}</span>
+                    <details key={item.id} className="ml-5 md:ml-10 overflow-hidden rounded-xl border border-l-[6px] shadow-sm" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 48%, white)`, borderLeftColor: phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc', backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 10%, white)` }}>
+                      <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap justify-between gap-2 border-b" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 24%, white)`, borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 42%, white)` }}>
+                        <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><span style={{ color: phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#6d7c92' }}>▸</span>{item.especialidade}{!isCollaborator && <><button type="button" className="text-xs text-blue-600 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('trabalho', item.id, item.especialidade); }}>Editar</button><button type="button" className="text-xs text-red-500 hover:underline" title="Remover trabalho" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerLinha('trabalho', item.id); }}>Remover</button></>}</span>
+                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-400">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.especialidade_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_fim, progressForItem(item.id, 'especialidade_id', item.estado))}</span>
                       </summary>
-                      <div className="p-3 md:p-4 space-y-3" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 10%, white)` }}>
+                      <div className="p-3 md:p-4 space-y-3" style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 10%, white)` }}>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                           <label className="text-xs">Estado<select className={inputClass} value={item.estado || 'Pendente'} onChange={(e) => atualizarLinha('trabalho', item.id, { estado: e.target.value })}><option>Pendente</option><option>Em curso</option><option>Entregue</option></select></label>
                           <label className="text-xs">Responsável<select className={inputClass} value={responsavelValue(item.tecnico_responsavel, item.contacto_externo_id)} disabled={isCollaborator} onChange={(e) => atualizarLinha('trabalho', item.id, responsavelPatch(e.target.value, 'tecnico_responsavel'))}><option value="">Sem responsável</option>{responsavelOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
@@ -304,21 +304,21 @@ export default function ProjetoPlaneamento({
                         </div>
                         <div className="space-y-2 pt-1">
                           <div className="ml-7 md:ml-12 flex flex-wrap items-center justify-between gap-2">
-                            <h5 className="font-semibold text-sm text-slate-800">Tarefas</h5>
+                            <h5 className="font-semibold text-sm text-slate-700">Tarefas</h5>
                             {!isCollaborator && <div className="flex min-w-0 flex-1 justify-end gap-2">
                               <input className={inputClass + ' min-w-0 max-w-xs'} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/>
-                              <button type="button" className={buttonClass + ' shrink-0 text-slate-900'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)` }} onClick={() => void adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button>
+                              <button type="button" className={buttonClass + ' shrink-0 text-slate-800'} style={{ backgroundColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 42%, white)` }} onClick={() => void adicionarTarefa('trabalho', item.id, p.id)}>Adicionar tarefa</button>
                             </div>}
                           </div>
                           <div className="space-y-3 pl-5 md:pl-8">
                             {tarefas.filter((t) => t.especialidade_id === item.id).map((t) => (
-                              <div key={t.id} className="ml-2 md:ml-4 rounded-lg border border-l-4 bg-white/90 p-3 shadow-sm space-y-2" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 42%, white)`, borderLeftColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#94A3B8'} 72%, white)` }}>
+                              <div key={t.id} className="ml-2 md:ml-4 rounded-lg border border-l-4 bg-white/90 p-3 shadow-sm space-y-2" style={{ borderColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 42%, white)`, borderLeftColor: `color-mix(in srgb, ${phaseLabelColors[p.fase.trim().toLocaleLowerCase('pt-PT')] ?? '#9aa9bc'} 72%, white)` }}>
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
                                   <label className="text-xs md:col-span-5">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
                                   <label className="text-xs md:col-span-2">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
                                   <label className="text-xs md:col-span-2">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
                                   <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
-                                  {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
+                                  {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-500 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                                   <label className="text-xs">Responsável
@@ -343,19 +343,19 @@ export default function ProjetoPlaneamento({
         })}
 
       </section>
-      <section className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <section className="rounded-xl border border-slate-100 bg-white p-4 space-y-3">
         <h3 className="font-bold text-sm">Aprovações</h3>
-        <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-3">
+        <div className="rounded-lg border border-amber-100 bg-amber-50/40 p-3 space-y-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <h4 className="font-semibold text-sm">Aprovações</h4>
-                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={novaAprovacao} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-900 text-white'} onClick={() => void adicionarAprovacao()}>Adicionar</button></div>}
+                    {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova aprovação / entidade" value={novaAprovacao} onChange={(e) => setNovaAprovacao(e.target.value)}/><button className={buttonClass + ' bg-slate-800 text-white'} onClick={() => void adicionarAprovacao()}>Adicionar</button></div>}
                   </div>
                   {aprovacoes.map((item) => (
-                    <details key={item.id} className="border-l-4 border-amber-300 rounded-r-lg border-y border-r border-slate-200 bg-white">
+                    <details key={item.id} className="border-l-4 border-amber-200 rounded-r-lg border-y border-r border-slate-100 bg-white">
                       <summary className="cursor-pointer list-none px-3 py-2.5 flex flex-wrap justify-between gap-2 bg-white hover:bg-slate-50">
-                        <span className="flex items-center gap-2 text-sm font-medium">▸ {item.nome}{!isCollaborator && <><button type="button" className="text-xs text-blue-700 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('aprovacao', item.id, item.nome); }}>Editar</button><button type="button" className="text-xs text-red-600 hover:underline" title="Remover aprovação" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerLinha('aprovacao', item.id); }}>Remover</button></>}</span>
-                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_aprovacao, progressForItem(item.id, 'aprovacao_id', item.estado))}</span>
+                        <span className="flex items-center gap-2 text-sm font-medium">▸ {item.nome}{!isCollaborator && <><button type="button" className="text-xs text-blue-600 hover:underline" title="Editar nome" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void editarNomeLinha('aprovacao', item.id, item.nome); }}>Editar</button><button type="button" className="text-xs text-red-500 hover:underline" title="Remover aprovação" onClick={(e) => { e.preventDefault(); e.stopPropagation(); void removerLinha('aprovacao', item.id); }}>Remover</button></>}</span>
+                        <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-400">{item.estado || 'Pendente'} · {tarefas.filter((t) => t.aprovacao_id === item.id).length} tarefas</span>{renderSummaryMeta(item.data_aprovacao, progressForItem(item.id, 'aprovacao_id', item.estado))}</span>
                       </summary>
                       <div className="p-3 space-y-3 bg-slate-50/60">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -364,21 +364,21 @@ export default function ProjetoPlaneamento({
                           <label className="text-xs">Data submissão<input className={inputClass} type="date" value={item.data_submissao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_submissao: e.target.value || null })}/></label>
                           <label className="text-xs">Data aprovação<input className={inputClass} type="date" value={item.data_aprovacao || ''} onChange={(e) => atualizarLinha('aprovacao', item.id, { data_aprovacao: e.target.value || null })}/></label>
                         </div>
-                        <div className="ml-4 md:ml-8 border-l-2 border-slate-200 pl-3 md:pl-5 space-y-2">
+                        <div className="ml-4 md:ml-8 border-l-2 border-slate-100 pl-3 md:pl-5 space-y-2">
                           <div className="font-semibold text-xs">Tarefas</div>
                           {tarefas.filter((t) => t.aprovacao_id === item.id).map((t) => (
-                            <div key={t.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm space-y-2">
+                            <div key={t.id} className="rounded-lg border border-slate-100 bg-white p-3 shadow-sm space-y-2">
                               <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
                                 <label className="text-xs md:col-span-5">Nome<input className={inputClass} value={t.nome} disabled={isCollaborator} onChange={(e) => atualizarTarefa(t.id, { nome: e.target.value })}/></label>
                                 <label className="text-xs md:col-span-2">Estado<select className={inputClass} value={t.estado} onChange={(e) => atualizarTarefa(t.id, { estado: e.target.value })}>{taskStates.map((v) => <option key={v}>{v}</option>)}</select></label>
                                 <label className="text-xs md:col-span-2">Início<input className={inputClass} type="date" value={t.data_inicio || ''} onChange={(e) => atualizarTarefa(t.id, { data_inicio: e.target.value || null })}/></label>
                                 <label className="text-xs md:col-span-2">Fim<input className={inputClass} type="date" value={t.data_fim || ''} onChange={(e) => atualizarTarefa(t.id, { data_fim: e.target.value || null })}/></label>
-                                {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-600 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
+                                {!isCollaborator && <div className="md:col-span-1 flex justify-end"><button className="text-red-500 text-xs whitespace-nowrap" onClick={() => removerTarefa(t.id)}>Apagar</button></div>}
                               </div>
                               <div className="flex justify-end">{renderSummaryMeta(t.data_fim, isCompleteState(t.estado) ? 100 : 0)}</div>
                             </div>
                           ))}
-                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-600 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id)}>Adicionar tarefa</button></div>}
+                          {!isCollaborator && <div className="flex gap-2"><input className={inputClass} placeholder="Nova tarefa" value={novasTarefas[item.id] || ''} onChange={(e) => setNovasTarefas((prev) => ({ ...prev, [item.id]: e.target.value }))}/><button className={buttonClass + ' bg-blue-500 text-white'} onClick={() => adicionarTarefa('aprovacao', item.id)}>Adicionar tarefa</button></div>}
                         </div>
                       </div>
                     </details>
