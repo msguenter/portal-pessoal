@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-xl border border-slate-200 bg-white p-5">
-    <h2 className="text-base font-bold text-slate-900">{title}</h2>
-    <div className="mt-3 space-y-2 text-sm leading-6 text-slate-700">{children}</div>
+  <section className="rounded-xl border border-slate-50 bg-white p-5">
+    <h2 className="text-base font-bold text-slate-950">{title}</h2>
+    <div className="mt-3 space-y-2 text-sm leading-6 text-slate-900">{children}</div>
   </section>
 );
 
@@ -12,11 +12,11 @@ export default function TutorialProjetosPage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">ARCOS · Ajuda</div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Tutorial de utilização do módulo Projetos</h1>
-          <p className="mt-1 text-sm text-slate-500">Guia rápido para consultar, atualizar e acompanhar os projetos.</p>
+          <div className="text-xs font-semibold uppercase tracking-wide text-blue-800">ARCOS · Ajuda</div>
+          <h1 className="mt-1 text-2xl font-bold text-slate-950">Tutorial de utilização do módulo Projetos</h1>
+          <p className="mt-1 text-sm text-slate-700">Guia rápido para consultar, atualizar e acompanhar os projetos.</p>
         </div>
-        <Link href="/projetos" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Voltar aos projetos</Link>
+        <Link href="/projetos" className="rounded-lg border border-slate-100 px-3 py-2 text-sm font-medium text-slate-900 hover:bg-slate-50">Voltar aos projetos</Link>
       </div>
 
       <Section title="1. Consultar a carteira de projetos">
@@ -81,41 +81,41 @@ export default function TutorialProjetosPage() {
 
       <Section title="7. Perfis de acesso">
         <p>O acesso ao Portal Pessoal depende do perfil atribuído a cada usuário. No módulo Arcos, os perfis determinam quais projetos podem ser consultados e quais operações de gestão estão disponíveis.</p>
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded-lg border border-slate-50">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-800">
               <tr>
-                <th className="border-b border-slate-200 px-3 py-3">Perfil</th>
-                <th className="border-b border-slate-200 px-3 py-3">Projetos (Arcos)</th>
-                <th className="border-b border-slate-200 px-3 py-3">Gestão e administração</th>
+                <th className="border-b border-slate-50 px-3 py-3">Perfil</th>
+                <th className="border-b border-slate-50 px-3 py-3">Projetos (Arcos)</th>
+                <th className="border-b border-slate-50 px-3 py-3">Gestão e administração</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-50">
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-900">Administrador</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Administrador</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, com consulta e edição.</td>
                 <td className="px-3 py-3 align-top">Acesso completo, incluindo Data Quality, Contactos externos, gestão de usuários e Configuração.</td>
               </tr>
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-900">Gestor</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Gestor</th>
                 <td className="px-3 py-3 align-top">Acesso a todos os projetos, mesmo sem associação individual, com consulta e edição.</td>
                 <td className="px-3 py-3 align-top">Acesso a Data Quality e Contactos externos. Pode aceder à área Contas para eliminar contas não administrativas, mas não à Configuração administrativa.</td>
               </tr>
               <tr>
-                <th className="px-3 py-3 align-top font-semibold text-slate-900">Colaborador</th>
+                <th className="px-3 py-3 align-top font-semibold text-slate-950">Colaborador</th>
                 <td className="px-3 py-3 align-top">Pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</td>
                 <td className="px-3 py-3 align-top">Pode consultar todos os projetos e aceder a Data Quality. Não gere usuários, atribuições ou Contactos externos.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Nota:</strong> Gestores e Colaboradores têm acesso ao módulo Projetos, sem acesso aos módulos pessoais. O Colaborador pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</p>
+        <p><strong>Nota:</strong> O Gestor recebe acesso ao módulo Projetos por padrão. O Administrador pode conceder-lhe acesso adicional a cada módulo pessoal na tela Configuração → Gestão de usuário. O Colaborador pode consultar todos os projetos, mantendo as restrições de alteração definidas para o seu perfil.</p>
       </Section>
 
       <Section title="8. Usuários e Contactos externos: qual é a diferença?">
         <p><strong>Usuários</strong> são as pessoas que têm uma conta de acesso ao Portal Pessoal. Cada usuário tem email e credenciais próprias, um perfil (Administrador, Gestor ou Colaborador) e permissões que determinam as áreas e operações a que pode aceder. A gestão de usuários permite convidar pessoas, definir o perfil, ativar ou desativar a conta e, conforme as permissões, gerir o acesso.</p>
         <p><strong>Contactos externos</strong> são pessoas ou entidades registadas num diretório de apoio aos projetos, que não precisam de ter uma conta no Portal. O registo inclui nome, email e, opcionalmente, empresa. Os contactos ativos ficam disponíveis nos campos de Responsável dos projetos e podem receber emails individuais enviados pelo coordenador.</p>
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+        <div className="rounded-lg border border-slate-50 bg-slate-50 p-3">
           <p><strong>Em resumo:</strong> criar um usuário concede uma identidade de acesso ao Portal, sujeita a um perfil e às respetivas permissões. Criar um contacto externo apenas disponibiliza os seus dados para associação e comunicação no contexto dos projetos; não cria credenciais nem concede acesso ao Portal.</p>
         </div>
         <p>Uma mesma pessoa pode, se necessário, existir nas duas listas: como usuário, para entrar no Portal, e como contacto externo, para ser selecionada como responsável ou destinatária de comunicações num projeto.</p>
@@ -133,8 +133,8 @@ export default function TutorialProjetosPage() {
       </Section>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/projetos" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Abrir lista de projetos</Link>
-        <Link href="/projetos/data-quality" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Abrir Data Quality</Link>
+        <Link href="/projetos" className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-500">Abrir lista de projetos</Link>
+        <Link href="/projetos/data-quality" className="rounded-lg border border-slate-100 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">Abrir Data Quality</Link>
       </div>
     </div>
   );
