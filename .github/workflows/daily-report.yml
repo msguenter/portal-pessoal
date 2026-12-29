@@ -11,6 +11,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Chamar endpoint de relatorio diario
+        env:
+          PORTAL_APP_URL: ${{ secrets.PORTAL_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
-          curl -f -X GET "${{ secrets.PORTAL_APP_URL }}/api/cron/daily-report" \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
+          set -euo pipefail
+
+          response_file="$(mktemp)"
+          http_status="$(curl --silent --show-error --location --max-time 60 \
+            --output "$response_file" \
+            --write-out "%{http_code}" \
+            "${PORTAL_APP_URL%/}/api/cron/daily-report" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "x-vercel-protection-bypass: ${VERCEL_AUTOMATION_BYPASS_SECRET}")"
+
+          echo "HTTP status: ${http_status}"
+          echo "Resposta recebida (máximo 2000 caracteres):"
+          head -c 2000 "$response_file" || true
+          echo
+
+          if [[ "$http_status" -lt 200 || "$http_status" -ge 300 ]]; then
+            echo "::error::O endpoint devolveu HTTP ${http_status}."
+            exit 1
+          fi
+
+          if ! jq -e '.ok == true' "$response_file" > /dev/null; then
+            echo "::error::A resposta HTTP 2xx não contém JSON válido com ok=true."
+            exit 1
+          fi
+
+          echo "Resultado do relatório diário:"
+          jq '{ok, enviados, detalhes}' "$response_file"
